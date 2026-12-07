@@ -1,3 +1,4 @@
+import { card } from './card'
 import type { Award } from './schema'
 
 /**
@@ -19,7 +20,7 @@ export const awardsData: Award[] = [
     members: [
       { name: 'Sultan Ibnu Mansiz', linkedin: 'https://id.linkedin.com/in/sultanibnumansiz' },
       { name: 'Farrel Athalla Muljawan', linkedin: 'https://id.linkedin.com/in/farrel-muljawan-ba8161289' },
-      { name: 'Erdafa Andikri' },
+      { name: card.name, linkedin: card.linkedin.href ?? undefined },
       { name: 'Ivan Jehuda Angi', linkedin: 'https://id.linkedin.com/in/ivan-jehuda-angi' },
       { name: 'Abhiseka Susanto', linkedin: 'https://id.linkedin.com/in/abhiseka-susanto' },
     ],

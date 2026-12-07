@@ -48,7 +48,7 @@ Links: https://interbio.id
 
 - **Best Presentation**, RISTEK Hackathon 2026, Fakultas Ilmu Komputer, Universitas Indonesia, 14 August 2026. Won with Talk-Active as Team FAM (5 members). RISTEK is the student tech collective at Fasilkom UI, and its hackathon ends with a live pitch to the judges. Five of us went in as Team FAM against 37 teams, shipped Talk-Active, and came out with Best Presentation.
   Huge shoutout to our mentor, [I Made Indra Mahaarta](https://id.linkedin.com/in/indramhrt)! You helped us shape our ideas and build Talk-Active, and that work paid off.
-  Team roster: [Sultan Ibnu Mansiz](https://id.linkedin.com/in/sultanibnumansiz), [Farrel Athalla Muljawan](https://id.linkedin.com/in/farrel-muljawan-ba8161289), Erdafa Andikri, [Ivan Jehuda Angi](https://id.linkedin.com/in/ivan-jehuda-angi), [Abhiseka Susanto](https://id.linkedin.com/in/abhiseka-susanto).
+  Team roster: [Sultan Ibnu Mansiz](https://id.linkedin.com/in/sultanibnumansiz), [Farrel Athalla Muljawan](https://id.linkedin.com/in/farrel-muljawan-ba8161289), [Erdafa Andikri](https://www.linkedin.com/in/dafandikri/), [Ivan Jehuda Angi](https://id.linkedin.com/in/ivan-jehuda-angi), [Abhiseka Susanto](https://id.linkedin.com/in/abhiseka-susanto).
 - **Tech Wizard Award**, PPL x Propensi 2026, Fakultas Ilmu Komputer, Universitas Indonesia, 4 June 2026. Won with SIRA — Smart Invoice Reminder AI as Kelompok C2 (9 members). PPL is the software engineering project course at Fasilkom UI: one client, one semester, one system you actually have to hand over. Nine of us built SIRA as Kelompok C2 and took the Tech Wizard Award at the exhibition that closes it.
 
 ## Skills

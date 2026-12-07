@@ -82,7 +82,7 @@ describe('VisitorCenterScene', () => {
     expect(container.querySelector('.x-leaf__event')).toHaveTextContent('RISTEK Hackathon 2026')
   })
 
-  it('names every team member and links their LinkedIn profiles when available', async () => {
+  it('links every Team FAM member to their LinkedIn profile', async () => {
     const { container } = render(<VisitorCenterScene />)
 
     const team = container.querySelector('.x-leaf__roster') as HTMLElement
@@ -90,15 +90,12 @@ describe('VisitorCenterScene', () => {
     await userEvent.setup().click(within(team).getByText('Team FAM roster'))
 
     const members = awards[0]!.members ?? []
-    expect(within(team).getAllByRole('link')).toHaveLength(4)
+    expect(within(team).getAllByRole('link')).toHaveLength(5)
     for (const { name, linkedin } of members) {
-      expect(team).toHaveTextContent(name)
-      if (linkedin) {
-        const link = within(team).getByRole('link', { name: `${name} on LinkedIn (opens in a new tab)` })
-        expect(link).toHaveAttribute('href', linkedin)
-        expect(link).toHaveAttribute('target', '_blank')
-        expect(link).toHaveAttribute('rel', 'noreferrer noopener')
-      }
+      const link = within(team).getByRole('link', { name: `${name} on LinkedIn (opens in a new tab)` })
+      expect(link).toHaveAttribute('href', linkedin)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noreferrer noopener')
     }
   })
 
