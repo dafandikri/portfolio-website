@@ -1,4 +1,5 @@
 import { act, cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import VisitorCenterScene, {
   PaddockSurfaceTransition,
@@ -81,16 +82,34 @@ describe('VisitorCenterScene', () => {
     expect(container.querySelector('.x-leaf__event')).toHaveTextContent('RISTEK Hackathon 2026')
   })
 
-  it('names the team and every member', () => {
+  it('names every team member and links their LinkedIn profiles when available', async () => {
     const { container } = render(<VisitorCenterScene />)
 
     const team = container.querySelector('.x-leaf__roster') as HTMLElement
     expect(team).toHaveTextContent('Team FAM')
+    await userEvent.setup().click(within(team).getByText('Team FAM roster'))
+
     const members = awards[0]!.members ?? []
-    expect(members.length).toBeGreaterThan(0)
-    for (const member of members) {
-      expect(team).toHaveTextContent(member)
+    expect(within(team).getAllByRole('link')).toHaveLength(4)
+    for (const { name, linkedin } of members) {
+      expect(team).toHaveTextContent(name)
+      if (linkedin) {
+        const link = within(team).getByRole('link', { name: `${name} on LinkedIn (opens in a new tab)` })
+        expect(link).toHaveAttribute('href', linkedin)
+        expect(link).toHaveAttribute('target', '_blank')
+        expect(link).toHaveAttribute('rel', 'noreferrer noopener')
+      }
     }
+  })
+
+  it('links the mentor in the Best Presentation shoutout', () => {
+    render(<VisitorCenterScene />)
+
+    const mentor = awards[0]!.mentor!
+    const shoutout = screen.getByText(/Huge shoutout to our mentor/)
+    expect(shoutout).toHaveTextContent(mentor.acknowledgment)
+    expect(within(shoutout).getByRole('link', { name: /I Made Indra Mahaarta on LinkedIn/ }))
+      .toHaveAttribute('href', mentor.linkedin)
   })
 
   it('lists every highlight of every award', () => {
@@ -248,7 +267,7 @@ describe('VisitorCenterScene', () => {
     expect(within(roster as HTMLElement).getByText('5 Team Members')).toBeInTheDocument()
     expect(roster).not.toHaveTextContent(/unfold|names/i)
     expect(rosterSheet).toHaveTextContent('RISTEK Hackathon 2026 // Team FAM')
-    for (const member of awards[0]!.members ?? []) expect(rosterSheet).toHaveTextContent(member)
+    for (const { name } of awards[0]!.members ?? []) expect(rosterSheet).toHaveTextContent(name)
   })
 
   it('keeps the file cover as scenery the content does not depend on', () => {

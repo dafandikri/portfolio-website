@@ -160,6 +160,12 @@ export const awardBrandSchema = z.object({
 })
 export type AwardBrand = z.infer<typeof awardBrandSchema>
 
+const awardPersonSchema = z.object({
+  name: z.string().min(1),
+  linkedin: z.string().url().optional(),
+})
+export type AwardPerson = z.infer<typeof awardPersonSchema>
+
 /**
  * A competition result.
  *
@@ -186,9 +192,12 @@ export const awardSchema = z.object({
    * one line of credits buries the award under its own footnote, and a
    * half-named roster is worse than an honest count.
    */
-  members: z.array(z.string().min(1)).min(1).optional(),
+  members: z.array(awardPersonSchema).min(1).optional(),
   /** Head count, for a team too large to name. */
   teamSize: z.number().int().positive().optional(),
+  mentor: awardPersonSchema.extend({
+    acknowledgment: z.string().min(1),
+  }).optional(),
   /**
    * Title of the project this was won with, matching a `projectSchema` title
    * exactly. `null` for an award that belongs to no project on the site.

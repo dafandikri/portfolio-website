@@ -17,12 +17,17 @@ export const awardsData: Award[] = [
     team: 'Team FAM',
     stage: 'Final pitch',
     members: [
-      'Sultan Ibnu Mansiz',
-      'Farrel Athalla Muljawan',
-      'Erdafa Andikri',
-      'Ivan Jehuda Angi',
-      'Abhiseka Susanto',
+      { name: 'Sultan Ibnu Mansiz', linkedin: 'https://id.linkedin.com/in/sultanibnumansiz' },
+      { name: 'Farrel Athalla Muljawan', linkedin: 'https://id.linkedin.com/in/farrel-muljawan-ba8161289' },
+      { name: 'Erdafa Andikri' },
+      { name: 'Ivan Jehuda Angi', linkedin: 'https://id.linkedin.com/in/ivan-jehuda-angi' },
+      { name: 'Abhiseka Susanto', linkedin: 'https://id.linkedin.com/in/abhiseka-susanto' },
     ],
+    mentor: {
+      name: 'I Made Indra Mahaarta',
+      linkedin: 'https://id.linkedin.com/in/indramhrt',
+      acknowledgment: 'You helped us shape our ideas and build Talk-Active, and that work paid off.',
+    },
     projectTitle: 'Talk-Active',
     story:
       'RISTEK is the student tech collective at Fasilkom UI, and its hackathon ends with a live pitch to the judges. Five of us went in as Team FAM against 37 teams, shipped Talk-Active, and came out with Best Presentation.',

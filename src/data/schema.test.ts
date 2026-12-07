@@ -41,7 +41,7 @@ const validAward = {
   date: '1 January 2025',
   team: 'Team Mock',
   stage: 'Mock final',
-  members: ['Mock Person'],
+  members: [{ name: 'Mock Person' }],
   projectTitle: 'Mock Project',
   story: 'A mock award used for testing.',
   highlights: ['won a mock thing'],

@@ -650,6 +650,21 @@ a.x-brand--linked:focus-visible {
   color: #142238;
 }
 
+.x-leaf__profile {
+  color: var(--archive-blue);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.x-leaf__profile:hover {
+  color: var(--archive-blue-lit);
+}
+
+.x-leaf__profile:focus-visible {
+  outline: 2px solid var(--archive-blue-lit);
+  outline-offset: 2px;
+}
+
 .x-leaf__lesson {
   border-left: 1px solid var(--archive-blue-lit);
   padding: 0.3rem 0 0.3rem 0.7rem;
@@ -877,6 +892,14 @@ a.x-brand--linked:focus-visible {
   font-weight: 700;
   line-height: 1.35;
   color: #24344a;
+}
+
+@media (pointer: coarse) {
+  .x-leaf__roster-sheet .x-leaf__profile {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 
 /* ---- the front board ---- */

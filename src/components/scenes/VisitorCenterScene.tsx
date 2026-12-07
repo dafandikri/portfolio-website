@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { awardsData } from '../../data/awards'
 import { projectsData } from '../../data/projects'
-import type { AwardBrand } from '../../data/schema'
+import type { AwardBrand, AwardPerson } from '../../data/schema'
 import { useInView } from '../../hooks/useInView'
 import nashtaLogo from '../../assets/img/favicon/nashta.png'
 import ristekLogo from '../../assets/img/favicon/ristek.png'
@@ -59,6 +59,22 @@ function BrandMark({ brand, placement }: {
       title={brand.label}
     >
       {content}
+    </a>
+  )
+}
+
+function AwardPersonLink({ name, linkedin }: AwardPerson) {
+  if (!linkedin) return name
+
+  return (
+    <a
+      className="x-leaf__profile"
+      href={linkedin}
+      target="_blank"
+      rel="noreferrer noopener"
+      aria-label={`${name} on LinkedIn (opens in a new tab)`}
+    >
+      {name}
     </a>
   )
 }
@@ -131,6 +147,7 @@ function AwardLeaf({ award, side, id }: {
   id: string
 }) {
   const project = projectsData.find((c) => c.title === award.projectTitle)
+  const { mentor } = award
 
   return (
     <article className={`x-book__leaf x-book__leaf--${side}`}>
@@ -165,7 +182,12 @@ function AwardLeaf({ award, side, id }: {
           className={`x-leaf__insert x-leaf__insert--${award.presentation}`}
           data-paper-reveal={award.presentation}
         >
-          <p className="x-leaf__story">{award.story}</p>
+          <p className="x-leaf__story">
+            {award.story}
+            {mentor ? (
+              <> Huge shoutout to our mentor, <AwardPersonLink {...mentor} />! {mentor.acknowledgment}</>
+            ) : null}
+          </p>
 
           {award.lesson ? (
             <aside className="x-leaf__lesson" aria-labelledby={id}>
@@ -208,7 +230,9 @@ function AwardLeaf({ award, side, id }: {
           <div className="x-leaf__roster-sheet">
             <p>{award.event} // {award.team}</p>
             <ol>
-              {award.members.map((member) => <li key={member}>{member}</li>)}
+              {award.members.map((member) => (
+                <li key={member.name}><AwardPersonLink {...member} /></li>
+              ))}
             </ol>
           </div>
         </details>

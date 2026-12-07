@@ -10,6 +10,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { card, projects, experiences, awards, skills, contacts } from '../src/data/index.ts'
+import type { AwardPerson } from '../src/data/schema.ts'
 
 const ORIGIN = 'https://dafandikri.dev'
 
@@ -18,6 +19,10 @@ const archived = projects.length - featured.length
 const cv = contacts.find((line) => line.href.endsWith('.pdf'))
 const years = Object.keys(experiences)
 const roleCount = Object.values(experiences).reduce((n, year) => n + year.entries.length, 0)
+
+function formatAwardPerson({ name, linkedin }: AwardPerson) {
+  return linkedin ? `[${name}](${linkedin})` : name
+}
 
 const lines: string[] = [
   `# ${card.name} — ${card.role}`,
@@ -62,6 +67,12 @@ if (awards.length) {
       `- **${award.title}**, ${award.event}, ${award.host}, ${award.date}. ` +
         `Won with ${award.projectTitle ?? 'no listed project'} as ${award.team} (${team}). ${award.story}`,
     )
+    if (award.mentor) {
+      lines.push(`  Huge shoutout to our mentor, ${formatAwardPerson(award.mentor)}! ${award.mentor.acknowledgment}`)
+    }
+    if (award.members) {
+      lines.push(`  Team roster: ${award.members.map(formatAwardPerson).join(', ')}.`)
+    }
   }
   lines.push('')
 }
