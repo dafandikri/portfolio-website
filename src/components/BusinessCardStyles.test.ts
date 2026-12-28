@@ -36,18 +36,14 @@ describe('business-card Safari interaction layers', () => {
 
   it('gives every printed link an exact non-layout 44px hit surface', () => {
     const link = blockOf('a.card__meta')
-    const upper = blockOf('a.card__meta:first-child')
-    const lower = blockOf('a.card__meta:last-child')
+    const hitSurface = blockOf('a.card__meta::before')
 
     expect(link).toContain('font-weight: 600')
     expect(link).toContain('text-decoration-line: underline')
-    expect(link).toContain('min-width: 44px')
-    expect(link).toContain('cursor: pointer')
-    expect(link).toContain('--hit-extra: max(var(--link-hit-lead), 44px - 1lh - var(--link-hit-lead))')
-    expect(upper).toContain('padding-block-start: var(--hit-extra)')
-    expect(upper).toContain('margin-block-start: calc(-1 * var(--hit-extra))')
-    expect(lower).toContain('padding-block-end: var(--hit-extra)')
-    expect(lower).toContain('margin-block-end: calc(-1 * var(--hit-extra))')
+    expect(hitSurface).toContain('position: absolute')
+    expect(hitSurface).toContain('block-size: 44px')
+    expect(hitSurface).toContain('pointer-events: auto')
+    expect(hitSurface).toContain('cursor: pointer')
   })
 
   it('makes link hover and keyboard focus visibly distinct without shifting layout', () => {

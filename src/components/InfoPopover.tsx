@@ -39,11 +39,7 @@ export default function InfoPopover({
       if (target instanceof Node && !rootRef.current?.contains(target)) setOpen(false)
     }
     const dismissFromKeyboard = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      if (rootRef.current?.contains(document.activeElement)) {
-        rootRef.current.querySelector('button')?.focus({ preventScroll: true })
-      }
-      setOpen(false)
+      if (event.key === 'Escape') setOpen(false)
     }
 
     document.addEventListener('pointerdown', dismissFromOutside, true)
@@ -68,15 +64,9 @@ export default function InfoPopover({
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          {open ? (
-            <path d="M5 5l14 14M5 19 19 5" stroke="currentColor" strokeWidth="2" />
-          ) : (
-            <path d="M12 5v1M12 10v9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-          )}
-        </svg>
+        i
       </button>
-      <div id={panelId} className={panelClassName} aria-hidden={!open} inert={!open}>
+      <div id={panelId} className={panelClassName} aria-hidden={!open}>
         {children}
       </div>
     </div>

@@ -11,47 +11,6 @@ import type { Award } from './schema'
  */
 export const awardsData: Award[] = [
   {
-    title: 'Favorite Finalist',
-    event: 'Jakarta AI Connect',
-    host: 'Telkom Indonesia',
-    date: '8 December 2026',
-    team: 'Bursawatch',
-    stage: 'AI Demo Day',
-    members: [
-      { name: card.name, linkedin: card.linkedin.href ?? undefined },
-      { name: 'Daffa Abhipraya Putra', linkedin: 'https://id.linkedin.com/in/daffaabhipraya' },
-    ],
-    projectTitle: 'Bursawatch',
-    story:
-      'Daffa and I demoed Bursawatch at Telkom’s Innovation in AIction. It uses AI to turn Indonesian market news into short Discord briefs with links to the original reports. We won the Favorite Finalist award.',
-    highlights: ['10 finalists from 274 submissions'],
-    recapUrl: 'https://www.vritimes.com/id/articles/b7d3f721-cbcd-11ee-a262-0a58a9feac02/ecd0428b-ed46-4971-94f8-b3605c42dcc6',
-    photo: {
-      asset: 'bursawatch-favorite-finalist',
-      alt: 'The Bursawatch team holding the FINALIS and FAVORIT signs on stage at Jakarta AI Connect',
-      caption: 'Bursawatch · Telkom Landmark Tower, Jakarta',
-      width: 900,
-      height: 1600,
-      focusY: 50,
-    },
-    lesson: {
-      title: 'How I revised the pitch',
-      body:
-        'I rewrote our opening for AI Connect to ask where Indonesian investors could find stock market news they could trust.',
-    },
-    partner: {
-      asset: 'ai-connect',
-      label: 'Telkom AI Connect',
-      href: 'https://ai-connect.id/',
-    },
-    productMark: {
-      asset: 'bursawatch',
-      label: 'Bursawatch',
-      href: 'https://bursawatch.abhipraya.dev/',
-    },
-    presentation: 'static',
-  },
-  {
     title: 'Best Presentation',
     event: 'RISTEK Hackathon 2026',
     host: 'Fakultas Ilmu Komputer, Universitas Indonesia',

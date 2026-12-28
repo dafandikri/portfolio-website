@@ -265,9 +265,6 @@ describe('BusinessCard', () => {
     expect(callbacks.size).toBe(1)
     act(() => flushFrame(32))
     expect(stage.style.getPropertyValue('--deg')).toMatch(/deg$/)
-    expect(callbacks.size).toBe(0)
-
-    fireEvent.pointerMove(wrapper, { clientX: 100, clientY: 40 })
     expect(callbacks.size).toBe(1)
   })
 

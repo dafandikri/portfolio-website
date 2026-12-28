@@ -1,8 +1,6 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import CardScene from './components/scenes/CardScene'
 import { useInView } from './hooks/useInView'
-import SceneMenu from './components/SceneMenu'
-import { useSceneNavigation } from './sceneNavigation'
 import SiteFooter from './components/SiteFooter'
 
 /**
@@ -23,19 +21,12 @@ const GateScene = lazy(() => import('./components/scenes/GateScene'))
  * most for the two Three.js scenes: code splitting alone still downloads a
  * lazy component immediately when React tries to render it.
  */
-function DeferredScene({ name, requested, children }: {
-  name: string
-  requested?: boolean
-  children: ReactNode
-}) {
+function DeferredScene({ name, children }: { name: string; children: ReactNode }) {
   const [sceneRef, shouldLoad] = useInView<HTMLDivElement>('100% 0px', true)
-  // An explicit jump can resolve before the first intersection callback.
-  const [visited, setVisited] = useState(false)
-  if (requested && !visited) setVisited(true)
 
   return (
     <div ref={sceneRef} className="deferred-scene" data-deferred-scene={name}>
-      {shouldLoad || visited ? (
+      {shouldLoad ? (
         <Suspense fallback={<div className="deferred-scene__fallback" aria-hidden="true" />}>
           {children}
         </Suspense>
@@ -45,20 +36,18 @@ function DeferredScene({ name, requested, children }: {
 }
 
 export default function App() {
-  const destination = useSceneNavigation()
-  const visitGate = destination === 'projects' || destination === 'awards' || destination === 'contact'
-
   return (
     <>
-      <SceneMenu />
       <main>
-        <CardScene />
-        <DeferredScene name="departure"><DepartureScene /></DeferredScene>
-        <DeferredScene name="experience" requested={destination === 'experience' || visitGate}>
-          <TimeCircuitsScene />
-        </DeferredScene>
-        <DeferredScene name="projects" requested={visitGate}><GateScene /></DeferredScene>
+      <CardScene />
+      <DeferredScene name="departure"><DepartureScene /></DeferredScene>
+      <DeferredScene name="experience"><TimeCircuitsScene /></DeferredScene>
+      <DeferredScene name="projects"><GateScene /></DeferredScene>
       </main>
+
+      {/* Outside <main>: the credits are about the site, not part of its
+          content. Imported eagerly rather than deferred — it is a few hundred
+          bytes, and it holds every route out of the page. */}
       <SiteFooter />
     </>
   )

@@ -35,21 +35,6 @@ describe('InfoPopover', () => {
     expect(panel).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('restores keyboard focus when a credit link is dismissed', () => {
-    render(
-      <InfoPopover className="credit" panelClassName="panel" label="Asset credit" visible>
-        <a href="https://example.org/">Source</a>
-      </InfoPopover>,
-    )
-    const trigger = screen.getByRole('button')
-    fireEvent.click(trigger)
-    const link = screen.getByRole('link')
-    link.focus()
-    fireEvent.keyDown(link, { key: 'Escape' })
-    expect(trigger).toHaveFocus()
-    expect(link.parentElement).toHaveAttribute('inert')
-  })
-
   it('closes with Escape and whenever its moving prop leaves the frame', () => {
     const { container, rerender } = render(
       <InfoPopover className="credit" panelClassName="panel" label="Credit" visible>

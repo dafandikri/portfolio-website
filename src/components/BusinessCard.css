@@ -53,8 +53,8 @@
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 43%, transparent 20%, #11070242 94%),
-    linear-gradient(#0e060347, transparent 24%, transparent 60%, #0f0704b8);
+    radial-gradient(ellipse 70% 68% at 50% 48%, rgba(82, 38, 13, 0.08), rgba(5, 2, 1, 0.56) 100%),
+    linear-gradient(rgba(12, 5, 2, 0.14), rgba(4, 2, 1, 0.34));
 }
 
 .stage__backdrop {
@@ -76,16 +76,6 @@
   /* A full-bleed photograph repainted every frame is the one thing here worth
      promoting; without the hint the stage repaints beneath the card's tilt. */
   will-change: transform;
-}
-
-/* Keep the film, pen and stationery at the edges of a portrait screen. */
-@media (orientation: portrait) {
-  .stage__backdrop {
-    inset: 50% auto auto 50%;
-    width: 100svh;
-    height: 100vw;
-    transform: translate(-50%, -50%) rotate(90deg) scale(1.02);
-  }
 }
 
 /*
@@ -644,8 +634,6 @@ a.card__meta {
   position: relative;
   z-index: 3;
   display: inline-block;
-  --hit-extra: max(var(--link-hit-lead), 44px - 1lh - var(--link-hit-lead));
-  min-width: 44px;
   padding-block: var(--link-hit-lead);
   margin-block: var(--link-hit-margin);
   padding-inline: 0.2rem;
@@ -664,17 +652,36 @@ a.card__meta {
     text-shadow 180ms ease;
 }
 
-/* The paper keeps its printed baselines. Give each real anchor a 44px
-   hit box by borrowing the space away from the other line, then cancel that
-   padding in layout. This includes keyboard focus and browser link previews. */
-a.card__meta:first-child {
-  padding-block-start: var(--hit-extra);
-  margin-block-start: calc(-1 * var(--hit-extra));
+/*
+ * A real 44px pointer/touch surface with zero layout footprint.
+ *
+ * The two printed lines keep the same baseline pitch as University/Major. The
+ * first link owns the space above their boundary and the second owns the space
+ * below it, so these larger surfaces never overlap or steal one another's
+ * click. Because the pseudo-element belongs to the anchor, native navigation,
+ * focus, context menus and status-bar URLs all remain intact.
+ */
+a.card__meta::before {
+  content: '';
+  position: absolute;
+  inset-inline: -0.35rem;
+  inset-block-start: auto;
+  inset-block-end: auto;
+  block-size: 44px;
+  pointer-events: auto;
+  /* Declare this on the generated hit surface itself rather than depending on
+     pseudo-element inheritance, which differs inside Safari 3D layers. */
+  cursor: pointer;
 }
 
-a.card__meta:last-child {
-  padding-block-end: var(--hit-extra);
-  margin-block-end: calc(-1 * var(--hit-extra));
+.card__contact a.card__meta:first-child::before,
+.card__footer-col a.card__meta:first-child::before {
+  inset-block-end: 0;
+}
+
+.card__contact a.card__meta:last-child::before,
+.card__footer-col a.card__meta:last-child::before {
+  inset-block-start: 0;
 }
 
 /* Hover darkens and thickens the restrained printed rule, so the destination
@@ -744,8 +751,11 @@ a.card__meta:active { opacity: 0.62; }
   .card-handoff-hand {
     display: none;
   }
-  /* Keep the static rotation that fills the portrait viewport. */
+  /* The hook publishes no pointer position under reduce, so --ground-x/y are
+     already zero and the desk already sits still. Said outright so it cannot
+     become untrue by accident. */
   .stage__backdrop {
+    transform: none;
     will-change: auto;
   }
   .card__reveal {

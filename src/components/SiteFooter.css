@@ -13,11 +13,11 @@
   --slate-body: #1b1d1f;
   --slate-body-lit: #2a2d30;
   --slate-edge: #0a0b0c;
-  --slate-chalk: #f9f3e6;
-  --slate-chalk-dim: #bdc1c3;
+  --slate-chalk: #eef1f2;
+  --slate-chalk-dim: #9aa3a8;
   --slate-stick: #f2f4f5;
   --slate-link: #f0b51f;
-  --slate-link-lit: #ffd589;
+  --slate-link-lit: #ffd465;
   /* Rules are the chalk itself, thinned — a chalk line on slate is the same
      material as the writing, not a separate grey. */
   --slate-rule: color-mix(in srgb, var(--slate-chalk) 16%, transparent);
@@ -29,13 +29,10 @@
 
   display: grid;
   min-height: 100svh;
-  overflow: clip;
-  grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  padding: clamp(4.75rem, 10svh, 7rem) clamp(.85rem, 3vw, 2.5rem) clamp(2rem, 6svh, 5rem);
+  padding: clamp(4rem, 14vh, 8rem) 1.25rem clamp(3.5rem, 10vh, 6rem);
   background:
-    linear-gradient(#0d0906ed, #160d07a6 42%, #130b06cc),
-    url('../assets/img/walnut-studio.webp') center / cover,
+    radial-gradient(ellipse 70% 55% at 50% 18%, rgba(240, 181, 31, 0.07), transparent 68%),
     #08090a;
 }
 
@@ -60,11 +57,11 @@
 .slate__clap {
   /* Two sticks and nothing between them: a closed clapper has the arm resting
      on the jaw, so any gap here reads as a board that never actually shut. */
-  --stick: clamp(1.35rem, 2.5vw, 2.1rem);
+  --stick: clamp(1.15rem, 2.7vw, 1.45rem);
 
   position: relative;
   height: calc(var(--stick) * 2);
-  margin-bottom: 0;
+  margin-bottom: clamp(1.2rem, 3vh, 1.8rem);
   /*
    * A camera for the stick. Without it the arm rotates flat and the board is a
    * picture of a clapper; with it the raised end is genuinely nearer than the
@@ -185,8 +182,8 @@
 
 .slate__field {
   margin: 0;
-  font-family: ui-monospace, monospace;
-  font-size: .74rem;
+  font-family: var(--font-sc);
+  font-size: 0.75rem;
   font-weight: 400;
   letter-spacing: 0.3em;
   text-transform: uppercase;
@@ -217,11 +214,13 @@
 }
 
 .slate__cta h3 {
-  max-width: 11ch;
+  max-width: 25ch;
   margin: 0;
-  font: 600 italic clamp(2.5rem, 5.6vw, 4.65rem)/.98 var(--font-text);
-  letter-spacing: -.025em;
-  text-wrap: balance;
+  font-family: var(--font-sc);
+  font-size: clamp(1.12rem, 3.6vw, 1.55rem);
+  font-weight: 500;
+  letter-spacing: 0.045em;
+  line-height: 1.2;
   color: var(--slate-chalk);
 }
 
@@ -234,10 +233,11 @@
   margin-top: 0.1rem;
   border-bottom: 1px solid color-mix(in srgb, var(--slate-link) 58%, transparent);
   font-family: var(--font-sc);
-  font-size: 1.1rem;
-  font-weight: 600;
-  letter-spacing: .045em;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
   text-decoration: none;
+  text-transform: uppercase;
   color: var(--slate-link-lit);
   transition: border-color 160ms ease-out, color 160ms ease-out;
 }
@@ -295,7 +295,7 @@
   min-height: 2.75rem;
   align-items: center;
   font-family: var(--font-text);
-  font-size: 1.09rem;
+  font-size: 0.88rem;
   font-weight: 700;
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--slate-chalk) 30%, transparent);
@@ -327,7 +327,7 @@
 /* Field name against value, ruled like a real slate rather than centred. */
 .slate__row {
   display: grid;
-  grid-template-columns: 6rem 1fr;
+  grid-template-columns: minmax(4.6rem, auto) 1fr;
   align-items: baseline;
   gap: 0.85rem;
   padding-block: 0.18rem;
@@ -341,8 +341,8 @@
   margin: 0;
   min-width: 0;
   font-family: var(--font-text);
-  font-size: clamp(1.05rem, 1.65vw, 1.33rem);
-  line-height: 1.35;
+  font-size: 1rem;
+  line-height: 1.4;
 }
 
 .slate__link {
@@ -404,10 +404,10 @@
   padding-top: clamp(0.7rem, 1.8vh, 1rem);
   border-top: 1px solid var(--slate-rule);
   font-family: var(--font-text);
-  font-size: .96rem;
+  font-size: 0.72rem;
   letter-spacing: 0.04em;
   text-align: right;
-  color: var(--slate-chalk-dim);
+  color: color-mix(in srgb, var(--slate-chalk-dim) 78%, transparent);
 }
 
 .slate__copyright a {
@@ -490,10 +490,7 @@
     grid-column: 1;
     grid-row: auto;
   }
-  .slate__cta h3 { max-width: 100%; }
   .slate__cta {
-    text-align: center;
-    justify-items: center;
     margin-top: 0;
     padding: clamp(1rem, 2.8vh, 1.45rem) 0;
     border-right: 0;
@@ -509,23 +506,9 @@
 }
 
 @media (max-width: 480px) {
-  .slate__board { transform: none; animation: none; }
-  .slate__head { grid-template-columns: 1fr auto; }
-  .slate__head .slate__field { display: none; }
-  .slate__production { grid-column: 1; font-size: clamp(1.19rem, 6vw, 1.5rem); }
-  .slate__stamp { grid-column: 2; }
-  .slate__face { padding-inline: .95rem; text-align: center; }
-  .slate__nav ul { column-gap: .5rem; justify-content: space-between; }
-  .slate__nav a { font-size: clamp(.9rem, 4.25vw, 1.12rem); }
+  .slate__board { transform: none; }
   .slate__row { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
   .slate__field { letter-spacing: 0.22em; }
   .slate__nav { grid-template-columns: minmax(0, 1fr); }
   .slate__nav > .slate__field { padding-top: 0; }
-  .slate__head { text-align: left; }
-  .slate__tail { justify-content: center; }
-  .slate__copyright { justify-self: center; text-align: center; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slate__arm { transform: none; }
 }

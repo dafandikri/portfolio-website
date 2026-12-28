@@ -12,23 +12,6 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-async function renderAward(title: string) {
-  const user = userEvent.setup()
-  const { container } = render(<VisitorCenterScene />)
-  const index = awards.findIndex((award) => award.title === title)
-  for (let i = 0; i < index; i++) {
-    await user.click(screen.getByRole('button', { name: 'Next award' }))
-  }
-  expect(screen.getByRole('heading', { level: 3, name: title })).toBeInTheDocument()
-  return { container, user, award: awards[index]! }
-}
-
-function expectExternalLink(link: HTMLElement, href: string) {
-  expect(link).toHaveAttribute('href', href)
-  expect(link).toHaveAttribute('target', '_blank')
-  expect(link).toHaveAttribute('rel', 'noreferrer noopener')
-}
-
 describe('VisitorCenterScene', () => {
   it('makes the achievements section explicit', () => {
     render(<VisitorCenterScene />)
@@ -58,7 +41,6 @@ describe('VisitorCenterScene', () => {
 
     expect(container.querySelector('.scene--archive')).toHaveAttribute('aria-hidden', 'true')
     expect(container.querySelector('.x-book')).toHaveAttribute('inert')
-    expect(container.querySelector('.x-book[inert] .x-book__turn')).toBeInTheDocument()
   })
 
   it('waits after the open spread becomes readable before Wolverine pops out', () => {
@@ -92,191 +74,161 @@ describe('VisitorCenterScene', () => {
     expect(wolverine).not.toHaveClass('is-exiting')
   })
 
-  it('opens with Bursawatch, its award photo and Telkom’s published result', () => {
+  it('shows one case per award, with the competition it was won at', () => {
     const { container } = render(<VisitorCenterScene />)
 
-    expect(screen.getByRole('heading', { level: 3, name: 'Favorite Finalist' })).toBeInTheDocument()
-    expect(container).toHaveTextContent('Telkom Indonesia')
-    expect(container).toHaveTextContent('8 December 2026')
-    expect(container).toHaveTextContent('Innovation in AIction')
-    expect(container).toHaveTextContent('10 finalists from 274 submissions')
-    const photo = screen.getByRole('img', { name: /Bursawatch.*FINALIS and FAVORIT/i })
-    expect(photo).toHaveAttribute('src', expect.stringContaining('bursawatch-favorite-finalist.webp'))
-    expect(photo).toHaveAttribute('width', '900')
-    expect(photo).toHaveAttribute('height', '1600')
-    expectExternalLink(
-      screen.getByRole('link', { name: 'View Bursawatch (opens in a new tab)' }),
-      'https://bursawatch.abhipraya.dev/',
-    )
-    expectExternalLink(
-      screen.getByRole('link', { name: /^Read event recap/i }),
-      'https://www.vritimes.com/id/articles/b7d3f721-cbcd-11ee-a262-0a58a9feac02/ecd0428b-ed46-4971-94f8-b3605c42dcc6',
-    )
-    expect(container.querySelector('a[href*=".pdf"]')).toBeNull()
+    expect(container.querySelectorAll('.x-book__leaf')).toHaveLength(awards.length)
+    expect(screen.getByRole('heading', { level: 3, name: 'Best Presentation' })).toBeInTheDocument()
+    expect(container.querySelector('.x-leaf__event')).toHaveTextContent('RISTEK Hackathon 2026')
   })
 
-  it('turns one award at a time and announces each result without wrapping at the ends', async () => {
-    const user = userEvent.setup()
+  it('links every Team FAM member to their LinkedIn profile', async () => {
     const { container } = render(<VisitorCenterScene />)
-    const previous = screen.getByRole('button', { name: 'Previous award' })
-    const next = screen.getByRole('button', { name: 'Next award' })
-    const status = container.querySelector('[aria-live="polite"]')
 
-    expect(previous).toHaveAttribute('aria-disabled', 'true')
-    await user.click(previous)
-    expect(status).toHaveTextContent('Award 1 of 3: Favorite Finalist')
-    await user.click(next)
-    expect(status).toHaveTextContent('Award 2 of 3: Best Presentation')
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
-    expect(screen.queryByRole('link', { name: /^Read event recap/i })).toBeNull()
-    await user.click(next)
-    expect(next).toHaveAttribute('aria-disabled', 'true')
-    await user.click(next)
-    expect(status).toHaveTextContent('Award 3 of 3: Tech Wizard Award')
-    await user.click(previous)
-    expect(status).toHaveTextContent('Award 2 of 3: Best Presentation')
+    const team = container.querySelector('.x-leaf__roster') as HTMLElement
+    expect(team).toHaveTextContent('Team FAM')
+    await userEvent.setup().click(within(team).getByText('Team FAM roster'))
+
+    const members = awards[0]!.members ?? []
+    expect(within(team).getAllByRole('link')).toHaveLength(5)
+    for (const { name, linkedin } of members) {
+      const link = within(team).getByRole('link', { name: `${name} on LinkedIn (opens in a new tab)` })
+      expect(link).toHaveAttribute('href', linkedin)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noreferrer noopener')
+    }
   })
 
-  it('turns the focused book with the left and right arrow keys', async () => {
-    const user = userEvent.setup()
+  it('links the mentor in the Best Presentation shoutout', () => {
     render(<VisitorCenterScene />)
 
-    screen.getByRole('button', { name: 'Next award' }).focus()
-    await user.keyboard('{ArrowRight}')
-    expect(screen.getByRole('heading', { name: 'Best Presentation' })).toBeInTheDocument()
-    await user.keyboard('{ArrowLeft}')
-    expect(screen.getByRole('heading', { name: 'Favorite Finalist' })).toBeInTheDocument()
-  })
-
-  it('resets an open roster on page changes and lets readers reopen it', async () => {
-    const { container, user } = await renderAward('Favorite Finalist')
-    const roster = () => container.querySelector('.x-leaf__roster')!
-    const toggle = () => user.click(roster().querySelector('summary')!)
-
-    await toggle()
-    expect(roster()).toHaveAttribute('open')
-    expect(roster()).toHaveTextContent('Erdafa Andikri')
-    expect(roster()).toHaveTextContent('Daffa Abhipraya Putra')
-    await user.click(screen.getByRole('button', { name: 'Next award' }))
-    expect(roster()).not.toHaveAttribute('open')
-    expect(roster()).toHaveTextContent('Team FAM')
-    await user.click(screen.getByRole('button', { name: 'Previous award' }))
-    expect(roster()).not.toHaveAttribute('open')
-    await toggle()
-    expect(roster()).toHaveAttribute('open')
-  })
-
-  it.each([
-    ['Favorite Finalist', 'Jakarta AI Connect · AI Demo Day'],
-    ['Best Presentation', 'RISTEK Hackathon 2026 · Final pitch'],
-    ['Tech Wizard Award', 'PPL x Propensi 2026 · Project exhibition'],
-  ])('gives %s a full spread with its event, stage, evidence and facts', async (title, event) => {
-    const { container, award } = await renderAward(title)
-    const spread = container.querySelector('article.x-book__spread')!
-    const verso = spread.querySelector('.x-book__leaf--verso')!
-    const recto = spread.querySelector('.x-book__leaf--recto')!
-
-    expect(container.querySelectorAll('.x-book__leaf')).toHaveLength(2)
-    expect(verso).toContainElement(screen.getByRole('img', { name: award.photo!.alt }))
-    expect(verso).toHaveTextContent(award.photo!.caption)
-    expect(recto).toHaveTextContent(event)
-    expect(recto).toHaveTextContent(award.story)
-    expect(recto).toHaveTextContent(award.lesson!.body)
-    for (const highlight of award.highlights) {
-      expect(recto.querySelector('.x-leaf__facts')).toHaveTextContent(highlight)
-    }
-  })
-
-  it.each([
-    { title: 'Favorite Finalist', size: 2 },
-    { title: 'Best Presentation', size: 5 },
-  ])('links the $title team to their LinkedIn profiles', async ({ title, size }) => {
-    const { container, user, award } = await renderAward(title)
-    const team = container.querySelector<HTMLElement>('.x-leaf__roster')!
-    await user.click(team.querySelector('summary')!)
-
-    expect(within(team).getAllByRole('link')).toHaveLength(size)
-    for (const { name, linkedin } of award.members!) {
-      const link = within(team).getByRole('link', { name: `${name} on LinkedIn (opens in a new tab)` })
-      expectExternalLink(link, linkedin!)
-    }
-  })
-
-  it('closes the roster with Escape and returns focus to the summary', async () => {
-    const { container, user } = await renderAward('Favorite Finalist')
-    const roster = container.querySelector('details')!
-    const summary = roster.querySelector('summary')!
-    await user.click(summary)
-    roster.querySelector('a')!.focus()
-    await user.keyboard('{Escape}')
-    expect(roster.open).toBe(false)
-    expect(summary).toHaveFocus()
-  })
-
-  it('links the mentor in the Best Presentation shoutout', async () => {
-    const { award } = await renderAward('Best Presentation')
-    const mentor = award.mentor!
+    const mentor = awards[0]!.mentor!
     const shoutout = screen.getByText(/Huge shoutout to our mentor/)
     expect(shoutout).toHaveTextContent(mentor.acknowledgment)
     expect(within(shoutout).getByRole('link', { name: /I Made Indra Mahaarta on LinkedIn/ }))
       .toHaveAttribute('href', mentor.linkedin)
   })
 
-  it('counts the nine SIRA team members without offering a roster', async () => {
-    const { container } = await renderAward('Tech Wizard Award')
+  it('lists every highlight of every award', () => {
+    const { container } = render(<VisitorCenterScene />)
 
-    expect(container).toHaveTextContent(/software engineering project course at Fasilkom UI/)
-    expect(container).toHaveTextContent('Kelompok C2 · 9 members')
-    expect(container.querySelector('.x-leaf__roster')).toBeNull()
-    expect(screen.queryByRole('link', { name: /^Read event recap/i })).toBeNull()
+    expect(container.querySelectorAll('.x-leaf__facts li')).toHaveLength(
+      awards.reduce((total, award) => total + award.highlights.length, 0),
+    )
+  })
+
+  it('counts a team too large to name instead of listing it', () => {
+    const { container } = render(<VisitorCenterScene />)
+
+    const counted = container.querySelector('.x-leaf__team--count')
+    expect(counted).toHaveTextContent('Kelompok C2 · 9 members')
+    // A plain line, not a <details> promising a roster it cannot open.
+    expect(counted?.tagName).toBe('P')
   })
 
   it('keeps a heading for the landmark without printing one on the folder', () => {
     const { container } = render(<VisitorCenterScene />)
 
+    // The folder's own tab and stamp identify it; a title above them said the
+    // same thing again in a second voice. The heading stays for the landmark.
     const heading = screen.getByRole('heading', { level: 2, name: 'Achievements' })
+    expect(heading).toBeInTheDocument()
     expect(container.querySelector('.x-archive__header')).toContainElement(heading)
   })
 
-  it('records the RISTEK result and business-model lesson alongside the team photograph', async () => {
-    const { container } = await renderAward('Best Presentation')
+  it('labels each award with the stage that was actually judged', () => {
+    const { container } = render(<VisitorCenterScene />)
+
+    const events = [...container.querySelectorAll('.x-leaf__event')].map((n) => n.textContent)
+    expect(events).toContain('RISTEK Hackathon 2026 · Final pitch')
+    // The PPL award went to the delivered system, not to a pitch.
+    expect(events).toContain('PPL x Propensi 2026 · Project exhibition')
+  })
+
+  it('mounts the Tech Wizard award won on the PPL course project', () => {
+    render(<VisitorCenterScene />)
+
+    expect(screen.getByRole('heading', { level: 3, name: 'Tech Wizard Award' })).toBeInTheDocument()
+    expect(screen.getByText(/software engineering project course at Fasilkom UI/)).toBeInTheDocument()
+  })
+
+  it('mounts the real team photograph as evidence with intrinsic dimensions', () => {
+    render(<VisitorCenterScene />)
 
     const photo = screen.getByRole('img', {
       name: 'Five members of Team FAM holding the Best Presentation board after the RISTEK Hackathon 2026 finals',
     })
     expect(photo).toHaveAttribute('width', '720')
     expect(photo).toHaveAttribute('height', '960')
-    expect(container).toHaveTextContent('Talk-Active · Team FAM · 14 August 2026')
-    expect(container).toHaveTextContent(/student tech collective at Fasilkom UI/)
-    expect(container).toHaveTextContent(/against 37 teams/)
-    expect(container).toHaveTextContent(/came out with Best Presentation/)
+    expect(screen.getByText('Talk-Active · Team FAM · 14 August 2026')).toBeInTheDocument()
+  })
+
+  it('records the business-model lesson as a personal field note', () => {
+    render(<VisitorCenterScene />)
+
     expect(screen.getByRole('heading', { level: 4, name: 'What we missed' })).toBeInTheDocument()
-    expect(container).toHaveTextContent(/TAM, SAM and SOM/)
-    expectExternalLink(
-      screen.getByRole('link', { name: 'View Talk-Active (opens in a new tab)' }),
-      'https://talk-active-id.vercel.app',
+    expect(screen.getByText(/TAM, SAM and SOM/)).toBeInTheDocument()
+  })
+
+  it('says what RISTEK is before saying what the team won there', () => {
+    render(<VisitorCenterScene />)
+
+    expect(screen.getByText(/student tech collective at Fasilkom UI/)).toBeInTheDocument()
+    expect(screen.getByText(/against 37 teams/)).toBeInTheDocument()
+    expect(screen.getByText(/came out with Best Presentation/)).toBeInTheDocument()
+  })
+
+  it('references the project it was won with, linked and safely targeted', () => {
+    const { container } = render(<VisitorCenterScene />)
+
+    const link = within(container.querySelector('.x-book__leaf') as HTMLElement)
+      .getByRole('link', { name: 'View Talk-Active (opens in a new tab)' })
+    expect(link).toHaveAttribute('href', 'https://talk-active-id.vercel.app')
+    expect(link).toHaveAttribute('rel', 'noreferrer noopener')
+    expect(link).toHaveAttribute('target', '_blank')
+  })
+
+  it('prints linked RISTEK, NashTa and Talk-Active brand marks as obvious actions', () => {
+    const { container } = render(<VisitorCenterScene />)
+
+    const ristek = screen.getByRole('link', {
+      name: 'Visit RISTEK (opens in a new tab)',
+    })
+    const nashta = screen.getByRole('link', {
+      name: 'Visit NashTa Group (opens in a new tab)',
+    })
+    const talkActive = screen.getByRole('link', {
+      name: 'Visit Talk-Active (opens in a new tab)',
+    })
+
+    expect(ristek).toHaveAttribute('href', 'https://ristek.cs.ui.ac.id/')
+    expect(nashta).toHaveAttribute('href', 'https://nashtagroup.co.id/')
+    expect(talkActive).toHaveAttribute('href', 'https://talk-active-id.vercel.app')
+    for (const link of [ristek, nashta, talkActive]) {
+      expect(link).toHaveClass('x-brand--linked')
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noreferrer noopener')
+    }
+
+    expect(ristek).toHaveClass('x-brand--partner')
+    expect(nashta).toHaveClass('x-brand--partner')
+    expect(talkActive).toHaveClass('x-brand--product')
+    expect(container.querySelector('[data-brand-asset="ristek"]')).toHaveAttribute(
+      'data-asset-state',
+      'ready',
+    )
+    expect(container.querySelector('[data-brand-asset="nashta-group"]')).toHaveAttribute(
+      'data-asset-state',
+      'ready',
+    )
+    expect(container.querySelector('[data-brand-asset="talk-active"]')).toHaveAttribute(
+      'data-asset-state',
+      'ready',
     )
   })
 
-  it.each(awards)('loads the partner and product marks on $title', async ({ title, partner, productMark }) => {
-    const { container } = await renderAward(title)
-
-    expect(container.querySelector('.x-brand__label')).toBeNull()
-    expect(container.querySelector('.x-brand__external')).toBeNull()
-    expect(container.querySelectorAll('.x-brand__mark img')).toHaveLength(2)
-    for (const [placement, brand] of [['partner', partner], ['product', productMark]] as const) {
-      const mark = container.querySelector<HTMLElement>(`[data-brand-asset="${brand.asset}"]`)
-      expect(mark).toHaveAttribute('data-asset-state', 'ready')
-      if (!brand.href) continue
-      const link = screen.getByRole('link', { name: `Visit ${brand.label} (opens in a new tab)` })
-      expect(link).toContainElement(mark)
-      expect(link).toHaveClass('x-brand--linked', `x-brand--${placement}`)
-      expectExternalLink(link, brand.href)
-    }
-  })
-
-  it('keeps SIRA as a separate, intentionally non-clickable product mark', async () => {
-    const { container } = await renderAward('Tech Wizard Award')
+  it('keeps SIRA as a separate, intentionally non-clickable product mark', () => {
+    const { container } = render(<VisitorCenterScene />)
 
     const sira = container.querySelector('[data-brand-asset="sira"]')?.closest('.x-brand')
     expect(sira).toHaveClass('x-brand--product', 'x-brand--static')
@@ -286,23 +238,33 @@ describe('VisitorCenterScene', () => {
     expect(screen.queryByRole('link', { name: /View SIRA/i })).not.toBeInTheDocument()
   })
 
-  it('keeps the RISTEK record still and unfolds Team FAM names on a separate roster slip', async () => {
-    const { container } = await renderAward('Best Presentation')
+  it('uses image-only brand marks inside the award file', () => {
+    const { container } = render(<VisitorCenterScene />)
 
-    const record = container.querySelector('[data-paper-reveal="pull-sheet"]')!
-    const roster = container.querySelector<HTMLElement>('.x-leaf__roster')!
-    const rosterSheet = roster.querySelector('.x-leaf__roster-sheet')
+    expect(container.querySelector('.x-brand__label')).toBeNull()
+    expect(container.querySelector('.x-brand__external')).toBeNull()
+    expect(container.querySelectorAll('.x-brand__mark img')).toHaveLength(4)
+  })
+
+  it('keeps the RISTEK record still and unfolds Team FAM names on a separate roster slip', () => {
+    const { container } = render(<VisitorCenterScene />)
+
+    const record = container.querySelector('[data-paper-reveal="pull-sheet"]')
+    const roster = container.querySelector('.x-leaf__roster')
+    const rosterSheet = container.querySelector('.x-leaf__roster-sheet')
     expect(record).toHaveClass('x-leaf__insert--pull-sheet')
-    expect(record.closest('.x-book__leaf')).toHaveClass('x-book__leaf--recto')
-    expect(record).toHaveTextContent(/against 37 teams/)
+    expect(record?.previousElementSibling).toHaveClass('x-leaf__evidence')
+    expect(record).toContainElement(screen.getByText(/against 37 teams/))
     expect(record).toContainElement(screen.getByRole('heading', { name: 'What we missed' }))
-    expect(record.querySelector('.x-leaf__facts')).toBeInTheDocument()
-    expect(record.querySelector('.x-leaf__foot')).toBeInTheDocument()
-    expect(roster.closest('.x-book__leaf')).toHaveClass('x-book__leaf--verso')
-    expect(roster).toHaveTextContent('Team FAM roster')
-    expect(roster).toHaveTextContent(/5 team members/i)
+    expect(record?.querySelector('.x-leaf__facts')).toBeInTheDocument()
+    expect(record?.querySelector('.x-leaf__foot')).toBeInTheDocument()
+    expect(record).not.toContainElement(roster as HTMLElement)
+    expect(roster?.parentElement).toHaveClass('x-book__leaf--verso')
+    expect(within(roster as HTMLElement).getByText('Team FAM roster')).toBeInTheDocument()
+    expect(within(roster as HTMLElement).getByText('5 Team Members')).toBeInTheDocument()
     expect(roster).not.toHaveTextContent(/unfold|names/i)
     expect(rosterSheet).toHaveTextContent('RISTEK Hackathon 2026 // Team FAM')
+    for (const { name } of awards[0]!.members ?? []) expect(rosterSheet).toHaveTextContent(name)
   })
 
   it('keeps the file cover as scenery the content does not depend on', () => {
@@ -327,5 +289,12 @@ describe('VisitorCenterScene', () => {
     expect(cover?.querySelectorAll('.x-book__mark-cross path')).toHaveLength(2)
     expect(cover?.querySelector('.x-book__mark-register')).toBeInTheDocument()
     expect(cover?.querySelectorAll('line')).toHaveLength(0)
+  })
+
+  it('shows no page controls while every award fits one spread', () => {
+    const { container } = render(<VisitorCenterScene />)
+
+    expect(awards.length).toBeLessThanOrEqual(2)
+    expect(container.querySelector('.x-book__turn')).toBeNull()
   })
 })

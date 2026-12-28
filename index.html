@@ -13,24 +13,23 @@
     <link rel="preload" href="/fonts/cormorant-sc-600.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" href="/fonts/cormorant-sc-500.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
 
-    <link rel="preload" as="image" href="/src/assets/img/walnut-studio.webp" fetchpriority="high" />
     <title>Erdafa Andikri — Software Engineer</title>
     <meta
       name="description"
-      content="Explore software engineer Erdafa Andikri’s work in Jakarta, from Bursawatch and Monara to hackathon awards and engineering experience."
+      content="The business card of Erdafa Andikri — software engineer in Jakarta, Indonesia."
     />
     <meta name="author" content="Erdafa Andikri" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <link rel="canonical" href="https://www.dafandikri.dev/" />
+    <link rel="canonical" href="https://dafandikri.dev/" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.dafandikri.dev/" />
+    <meta property="og:url" content="https://dafandikri.dev/" />
     <meta property="og:title" content="Erdafa Andikri — Software Engineer" />
     <meta
       property="og:description"
-      content="Explore software engineer Erdafa Andikri’s work in Jakarta, from Bursawatch and Monara to hackathon awards and engineering experience."
+      content="The business card of Erdafa Andikri — software engineer in Jakarta, Indonesia."
     />
-    <meta property="og:image" content="https://www.dafandikri.dev/og-card.png?v=20261228" />
+    <meta property="og:image" content="https://dafandikri.dev/og-card.png" />
     <meta property="og:image:alt" content="Erdafa Andikri software engineer portfolio" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -40,9 +39,9 @@
     <meta name="twitter:title" content="Erdafa Andikri — Software Engineer" />
     <meta
       name="twitter:description"
-      content="Explore software engineer Erdafa Andikri’s work in Jakarta, from Bursawatch and Monara to hackathon awards and engineering experience."
+      content="The business card of Erdafa Andikri — software engineer in Jakarta, Indonesia."
     />
-    <meta name="twitter:image" content="https://www.dafandikri.dev/og-card.png?v=20261228" />
+    <meta name="twitter:image" content="https://dafandikri.dev/og-card.png" />
     <meta name="twitter:image:alt" content="Erdafa Andikri software engineer portfolio" />
     <!-- ld+json:start -->
     <script type="application/ld+json">
@@ -50,20 +49,19 @@
       "@context": "https://schema.org",
       "@type": "Person",
       "name": "Erdafa Andikri",
-      "url": "https://www.dafandikri.dev/",
-      "image": "https://www.dafandikri.dev/profile.png",
+      "url": "https://dafandikri.dev/",
+      "image": "https://dafandikri.dev/profile.png",
       "jobTitle": "Software Engineer",
       "email": "mailto:dafandikri@gmail.com",
       "homeLocation": {
         "@type": "Place",
         "name": "Jakarta, Indonesia"
       },
-      "affiliation": {
+      "alumniOf": {
         "@type": "CollegeOrUniversity",
         "name": "Universitas Indonesia"
       },
       "award": [
-        "Favorite Finalist, Jakarta AI Connect (Telkom Indonesia, 8 December 2026)",
         "Best Presentation, RISTEK Hackathon 2026 (Fakultas Ilmu Komputer, Universitas Indonesia, 14 August 2026)",
         "Tech Wizard Award, PPL x Propensi 2026 (Fakultas Ilmu Komputer, Universitas Indonesia, 4 June 2026)"
       ],
@@ -84,7 +82,7 @@
       "subjectOf": {
         "@type": "DigitalDocument",
         "name": "Curriculum vitae",
-        "url": "https://www.dafandikri.dev/cv-erdafa-andikri-portfolio-2026-08-22.pdf"
+        "url": "https://dafandikri.dev/cv-erdafa-andikri-portfolio-2026-08-22.pdf"
       }
     }
     </script>
@@ -107,39 +105,12 @@
          the finished page rather than flashing another colour. -->
     <style>
       html {
-        background: #100a06;
+        background: #ffffff;
       }
-      /* Keep the résumé reachable if a network failure interrupts startup. */
-      #root:not(:empty) + .portfolio-fallback { display: none; }
-      .portfolio-fallback {
-        position: fixed;
-        inset: 0;
-        overflow: auto;
-        padding: 12svh 1rem 2rem;
-        color: #fff1db;
-        background: #100a06;
-        text-align: center;
-        font: 1.125rem/1.5 Georgia, serif;
-        animation: show-contact 0s 1.5s backwards;
-      }
-      .portfolio-fallback a { display: inline-block; color: #ffcf88; padding: .75rem; }
-      @keyframes show-contact { from { visibility: hidden; } }
     </style>
   </head>
   <body>
     <div id="root"></div>
-    <main class="portfolio-fallback">
-      <h1>Erdafa Andikri</h1>
-      <p>Software Engineer · Jakarta, Indonesia</p>
-      <p>The interactive portfolio needs JavaScript. You can still reach me here.</p>
-      <!-- contact:start -->
-      <a href="mailto:dafandikri@gmail.com">Email</a>
-      <a href="https://www.linkedin.com/in/dafandikri/">LinkedIn</a>
-      <a href="https://github.com/dafandikri">GitHub</a>
-      <a href="/cv-erdafa-andikri-portfolio-2026-08-22.pdf">Résumé (PDF)</a>
-      <!-- contact:end -->
-      <p><a href="/">Reload portfolio</a></p>
-    </main>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

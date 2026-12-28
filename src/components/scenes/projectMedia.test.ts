@@ -15,13 +15,6 @@ describe('project media registry', () => {
       previewSrc: '/bursawatch-preview.mp4',
       detailSrc: '/bursawatch-walkthrough.mp4',
     })
-    expect(projectMedia('monara_project')).toMatchObject({
-      kind: 'video',
-      src: '/monara-demo.mp4',
-      previewSrc: '/monara-preview.mp4',
-      detailSrc: '/monara-demo.mp4',
-      credit: { name: 'Praya', url: 'https://youtu.be/NkF_SbO0Zng' },
-    })
     expect(sira?.kind).toBe('video')
     expect(sira?.src).toBe('/sira-promo-2k-60fps.mp4')
     expect(sira).toHaveProperty('previewSrc', '/sira-preview.mp4')
@@ -34,7 +27,6 @@ describe('project media registry', () => {
       kind: 'video',
       src: '/portfolio-walkthrough.mp4',
       previewSrc: '/portfolio-preview.mp4',
-      detailSrc: '/portfolio-walkthrough.mp4',
     })
     expect(interbio).toMatchObject({
       kind: 'video',

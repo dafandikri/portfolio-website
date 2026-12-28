@@ -66,7 +66,7 @@ describe('SiteFooter', () => {
   it('closes with a clear LinkedIn call to action and a compact source route', () => {
     render(<SiteFooter />)
 
-    const cta = screen.getByRole('link', { name: /Message me on LinkedIn/i })
+    const cta = screen.getByRole('link', { name: /Start the next take.*LinkedIn/i })
     expect(cta).toHaveAttribute('href', 'https://www.linkedin.com/in/dafandikri/')
     expect(cta).toHaveAttribute('target', '_blank')
     expect(cta).toHaveAttribute('rel', 'noreferrer noopener')

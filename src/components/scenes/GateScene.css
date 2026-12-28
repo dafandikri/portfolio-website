@@ -8,7 +8,13 @@
 
 .scene--gate {
   position: relative;
-  height: var(--gate-height, 700svh);
+  /*
+   * One shared camera runway. The extra 80svh over the original 580 all goes to
+   * the paddock inspection hold, which was 82svh — under one viewport to notice,
+   * open, read and close a project before the tear started taking the scene
+   * away. The gate shot and the tear keep their previous absolute pacing.
+   */
+  height: 900svh;
   background: #050403;
 }
 
@@ -47,9 +53,7 @@
     linear-gradient(to bottom, rgba(0, 7, 8, 0.16), rgba(1, 8, 7, 0.42)),
     url('../../assets/img/jurassic-park-jungle-night.webp') center / cover no-repeat,
     #020807;
-  /* Establish the jungle during the approach, including when WebGL is off.
-     The first scroll beat brings the light up to the full gate exposure. */
-  opacity: calc(0.72 + var(--environment-strength, 0) * 0.28);
+  opacity: var(--environment-strength, 0);
   transform: scale(var(--gate-dolly-scale, 1)) translateY(var(--gate-dolly-y, 0%));
   transform-origin: 50% 56%;
   will-change: transform;
@@ -114,19 +118,20 @@
 }
 
 .gate__canvas.is-ready {
-  /* Also hide the last rendered WebGL frame during a jump to the gallery.
-     It must stay hidden through the entire book transition. */
-  opacity: calc(var(--gate-model-strength, 0) * (1 - var(--project-strength, 0)));
+  opacity: var(--gate-model-strength, 0);
   filter: none;
   transform: none;
+}
+
+.gate__stage.is-projects .gate__canvas.is-ready {
+  opacity: 0.12;
+  filter: brightness(0.45) saturate(0.62) blur(1.5px);
 }
 
 /* ParkScene keeps its own image as a standalone fallback, but inside the gate
    it becomes transparent so there is only one jungle world and no crossfade
    between two differently scaled copies of the same plate. */
-@media (min-width: 861px) and (min-height: 721px) and (prefers-reduced-motion: no-preference) {
-  .gate__projects .park { background: transparent; }
-}
+.gate__projects .park { background: transparent; }
 
 /* --------------------------------------------------------------------------
  * Asset credit
@@ -141,7 +146,7 @@
 .gate__credit {
   position: absolute;
   top: max(1rem, env(safe-area-inset-top));
-  left: max(1rem, env(safe-area-inset-left));
+  right: max(1rem, env(safe-area-inset-right));
   z-index: 40;
   width: 2.75rem;
   height: 2.75rem;
@@ -151,11 +156,9 @@
   pointer-events: none;
   transform: translateY(calc((1 - var(--credit-strength, 0)) * -0.55rem))
     scale(calc(0.92 + var(--credit-strength, 0) * 0.08));
-  transform-origin: 0 0;
+  transform-origin: 100% 0;
   will-change: opacity, transform;
 }
-
-.gate__credit[inert] { visibility: hidden; }
 
 .gate__credit:not([inert]) {
   pointer-events: auto;
@@ -229,7 +232,7 @@
   display: block;
   position: absolute;
   top: calc(100% + 0.6rem);
-  left: 0;
+  right: 0;
   width: min(21rem, calc(100vw - 2rem));
   padding: 0.75rem;
   border: 1px solid rgba(255, 218, 153, 0.2);
@@ -240,7 +243,7 @@
   opacity: 0;
   visibility: hidden;
   transform: translate3d(0.25rem, -0.7rem, 0) scale(0.82);
-  transform-origin: 1.375rem -2.425rem;
+  transform-origin: calc(100% - 1.375rem) -2.425rem;
   pointer-events: none;
   transition:
     opacity 130ms ease-in,
@@ -261,7 +264,7 @@
 
 .gate__credit-panel p {
   margin: 0.48rem 0 0;
-  font: .875rem/1.5 system-ui, sans-serif;
+  font-size: 0.56rem;
   letter-spacing: 0.05em;
   line-height: 1.55;
   opacity: 0;
@@ -282,7 +285,7 @@
 .gate__credit-panel .gate__credit-heading {
   margin-top: 0;
   color: #f3b744;
-  font-size: .8rem;
+  font-size: 0.62rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -321,13 +324,12 @@
   top: 52%;
   width: min(72vw, 52rem);
   aspect-ratio: 1;
-  margin-top: max(-36vw, -26rem);
+  margin-top: min(-36vw, -26rem);
   border: clamp(1px, 0.16vw, 2px) solid rgba(255, 206, 140, 0.62);
   border-radius: 50%;
   -webkit-mask-image: linear-gradient(to right, transparent 14%, #000 55%, transparent 96%);
   mask-image: linear-gradient(to right, transparent 14%, #000 55%, transparent 96%);
   animation: gate-echo 1.35s ease-out infinite;
-  animation-play-state: var(--roar-loop, paused);
   filter: drop-shadow(0 0 0.7rem rgba(255, 151, 52, 0.34));
 }
 
@@ -348,7 +350,6 @@
   background: radial-gradient(ellipse at left, rgba(210, 147, 70, 0.18), transparent 68%);
   filter: blur(1.4rem);
   animation: gate-roar-dust 0.48s ease-in-out infinite alternate;
-  animation-play-state: var(--roar-loop, paused);
 }
 
 @keyframes gate-echo {
@@ -395,7 +396,7 @@
 
   .gate__picture,
   .gate__roar {
-    display: none;
+    height: 100svh;
   }
 
   .gate__projects {
@@ -451,5 +452,65 @@
     transition: none;
   }
 
-  .gate__credit { display: none; }
+  /* Reduced motion skips directly to the static project state, so keep the
+     credit available there instead of fading it with an animation that never
+     had a preceding gate beat. */
+  .gate__stage.is-projects .gate__credit {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/*
+ * The inspection-hold cue.
+ *
+ * Shares ScrollCue's markup and motion with the card scene but none of its
+ * skin: that one is letterpress ink on white stock, and this one has to read
+ * against a lit night jungle. Amber is the reserve's own live colour, so the
+ * cue belongs to this set rather than arriving from another one.
+ *
+ * It is opt-in rather than opt-out — the base component animates itself in on
+ * a timer for the card, which would be wrong here, so the entrance is driven
+ * entirely by .is-holding.
+ */
+.gate__scroll-cue {
+  position: absolute;
+  bottom: clamp(1.1rem, 3.5vh, 2.2rem);
+  left: 50%;
+  z-index: 40;
+  opacity: 0;
+  transform: translate(-50%, 0.4rem);
+  transition: opacity 420ms ease-out, transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: none;
+}
+
+.gate__scroll-cue.is-holding {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.gate__scroll-cue .scroll-cue__label {
+  font-family: var(--font-tech, 'Helvetica Neue', Arial, sans-serif);
+  /* The documented label step. Orbitron at this size is the paddocks' own
+     technical voice, which is what a reserve sign would be set in. */
+  font-size: clamp(0.42rem, 0.78vw, 0.55rem);
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #ffd465;
+  text-shadow: 0 0 0.7rem rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.gate__scroll-cue .scroll-cue__rule {
+  background: linear-gradient(#f0b51f, rgba(240, 181, 31, 0));
+  box-shadow: 0 0 0.5rem rgba(240, 181, 31, 0.5);
+}
+
+.gate__scroll-cue.is-holding .scroll-cue__rule {
+  animation: cue-travel 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate__scroll-cue { transition: none; }
+  .gate__scroll-cue.is-holding .scroll-cue__rule { animation: none; }
 }

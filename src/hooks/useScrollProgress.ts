@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { useReducedMotion } from './useStaticLayout'
 
 /**
  * Time constant for scroll smoothing. Short enough to stay attached to the
@@ -59,12 +58,11 @@ export function useScrollProgress<T extends HTMLElement>(
   onProgress?: (progress: number) => void,
 ) {
   const ref = useRef<T>(null)
-  const reducedMotion = useReducedMotion()
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (reducedMotion) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       // Park it at the end state: the scene reads as arrived, never mid-flight.
       el.style.setProperty(property, '1')
       onProgress?.(1)
@@ -150,7 +148,7 @@ export function useScrollProgress<T extends HTMLElement>(
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
-  }, [property, mode, onProgress, reducedMotion])
+  }, [property, mode, onProgress])
 
   return ref
 }

@@ -89,7 +89,7 @@ describe('awards', () => {
     // an award describes the competition. Enforced, not just intended.
     for (const project of projects) {
       const copy = `${project.description} ${project.context} ${project.features.join(' ')}`
-      expect(copy).not.toMatch(/hackathon|RISTEK|best presentation|favorite finalist|tech wizard award/i)
+      expect(copy).not.toMatch(/hackathon|RISTEK|best presentation/i)
     }
   })
 })

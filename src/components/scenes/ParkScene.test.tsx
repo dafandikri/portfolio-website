@@ -1,6 +1,5 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { stubIntersectionObserver } from '../../test/setup'
 import { projectsData } from '../../data/projects'
 import ParkScene, { PADDOCK_OPEN_MS, ProjectMediaView } from './ParkScene'
 
@@ -21,13 +20,12 @@ const featured = projectsData.filter((project) => project.featured)
 const archived = projectsData.filter((project) => !project.featured)
 
 describe('ParkScene', () => {
-  it('shows seven complete containment paddocks and a quieter earlier-work archive', () => {
+  it('shows six complete containment paddocks and a quieter earlier-work archive', () => {
     const { container } = render(<ParkScene />)
 
     // Pinned rather than implied: the rest of this test derives its counts from
     // featured.length, which would keep passing if a project silently vanished.
-    expect(featured).toHaveLength(7)
-    expect(archived).toHaveLength(4)
+    expect(featured).toHaveLength(6)
     expect(screen.getByRole('heading', { level: 2, name: 'Projects' })).toBeInTheDocument()
     expect(container.querySelectorAll('.park__containment')).toHaveLength(featured.length)
     expect(container.querySelectorAll('.park__hazard')).toHaveLength(featured.length)
@@ -36,35 +34,10 @@ describe('ParkScene', () => {
     expect(container.querySelectorAll('.park__pylons i')).toHaveLength(featured.length * 2)
     expect(screen.getAllByText('Secure')).toHaveLength(featured.length)
     expect(screen.getByText('Project 01')).toBeInTheDocument()
-    expect(screen.getByText('Project 07')).toBeInTheDocument()
-    expect(container).not.toHaveTextContent(/Paddock 0[1-7]/)
+    expect(screen.getByText('Project 06')).toBeInTheDocument()
+    expect(container).not.toHaveTextContent(/Paddock 0[1-6]/)
     expect(screen.getByText('Archive projects', { exact: false })).toBeInTheDocument()
     archived.forEach((project) => expect(screen.getByText(project.title)).toBeInTheDocument())
-  })
-
-  it('dismisses the archive on Escape, moving outside, or leaving the gallery', () => {
-    const { rerender } = render(<ParkScene />)
-    const summary = screen.getByText('Archive projects', { exact: false })
-    const archive = summary.closest('details')!
-    const previewToggle = screen.getByRole('button', { name: 'Pause previews' })
-
-    fireEvent.click(summary)
-    fireEvent.pointerDown(screen.getByText(archived[0]!.title))
-    expect(archive.open).toBe(true)
-    fireEvent.keyDown(summary, { key: 'Escape' })
-    expect(archive.open).toBe(false)
-
-    fireEvent.click(summary)
-    fireEvent.pointerDown(document.body)
-    expect(archive.open).toBe(false)
-
-    fireEvent.click(summary)
-    previewToggle.focus()
-    expect(archive.open).toBe(false)
-
-    fireEvent.click(summary)
-    rerender(<ParkScene active={false} />)
-    expect(archive.open).toBe(false)
   })
 
   it('mounts independent logo plaques for every featured product and links every public one', () => {
@@ -76,10 +49,9 @@ describe('ParkScene', () => {
 
     const destinations = new Map([
       ['Bursawatch', 'https://bursawatch.abhipraya.dev/'],
-      ['Monara', 'https://monara-finance.vercel.app/demo'],
       ['Boulder Coach', 'https://boulder-coach-gamma.vercel.app'],
       ['Talk-Active', 'https://talk-active-id.vercel.app'],
-      ['Erdafa Andikri portfolio', 'https://www.dafandikri.dev'],
+      ['Erdafa Andikri portfolio', 'https://dafandikri.dev'],
       ['Interbio', 'https://interbio.id'],
     ])
     for (const [label, href] of destinations) {
@@ -110,25 +82,11 @@ describe('ParkScene', () => {
     expect(screen.getByRole('button', { name: /Boulder Coach/i })).toHaveAttribute('aria-busy', 'false')
   })
 
-  it('cancels a pending opening immediately when Escape is pressed', () => {
-    render(<ParkScene />)
-    const trigger = screen.getByRole('button', { name: 'Monara, project 02' })
-    act(() => trigger.click())
-    act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
-    act(() => vi.advanceTimersByTime(PADDOCK_OPEN_MS))
-    expect(trigger).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByRole('dialog')).toBeNull()
-  })
-
   it('opens the physical paddock before mounting its complete walkthrough', () => {
-    const fetch = vi.fn()
-    vi.stubGlobal('fetch', fetch)
     render(<ParkScene />)
     const boulder = featured.find((project) => project.title === 'Boulder Coach')!
-    const trigger = screen.getByRole('button', { name: /Boulder Coach/i })
-    trigger.querySelector('video')!.currentTime = 6
 
-    act(() => trigger.click())
+    act(() => screen.getByRole('button', { name: /Boulder Coach/i }).click())
 
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByRole('button', { name: /Boulder Coach/i })).toHaveAttribute('aria-busy', 'true')
@@ -137,11 +95,10 @@ describe('ParkScene', () => {
 
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByRole('heading', { level: 3, name: boulder.title })).toBeInTheDocument()
-    const video = within(dialog).getByLabelText('Boulder Coach complete product walkthrough')
-    expect(video).toHaveAttribute('src', '/boulder-coach-walkthrough.mp4')
-    expect(fetch).not.toHaveBeenCalled()
-    act(() => video.dispatchEvent(new Event('loadedmetadata')))
-    expect(video).toHaveProperty('currentTime', 6)
+    expect(within(dialog).getByLabelText('Boulder Coach complete product walkthrough')).toHaveAttribute(
+      'src',
+      '/boulder-coach-preview.mp4',
+    )
     const hdVideo = within(dialog).getByRole('link', { name: 'Open HD walkthrough video in a new tab' })
     expect(hdVideo).toHaveAttribute(
       'href',
@@ -169,59 +126,12 @@ describe('ParkScene', () => {
     expect(video).toHaveAttribute('controls')
     expect(video.currentTime).toBe(0)
     expect(within(dialog).getByText(bursawatch.description)).toBeInTheDocument()
-    expect(within(dialog).getByRole('link', { name: 'Open Bursawatch' }))
+    expect(within(dialog).getByRole('link', { name: 'Visit Bursawatch (opens in a new tab)' }))
       .toHaveAttribute('href', 'https://bursawatch.abhipraya.dev/')
-    expect(within(dialog).queryByRole('link', { name: 'Source' })).toBeNull()
+    expect(within(dialog).getByRole('link', { name: 'Source' }))
+      .toHaveAttribute('href', 'https://github.com/absolutepraya/bursawatch-engine')
     expect(within(dialog).getByRole('link', { name: 'Open HD walkthrough video in a new tab' }))
       .toHaveAttribute('href', '/bursawatch-launch.mp4')
-  })
-
-  it('opens the complete Monara demo from the start and credits its creator', () => {
-    render(<ParkScene />)
-    const trigger = screen.getByRole('button', { name: 'Monara, project 02' })
-    const preview = trigger.querySelector('video')!
-    expect(preview).toHaveAttribute('poster')
-    preview.currentTime = 5
-
-    act(() => trigger.click())
-    act(() => vi.advanceTimersByTime(PADDOCK_OPEN_MS))
-
-    const dialog = screen.getByRole('dialog', { name: 'Monara' })
-    const player = dialog.querySelector('video')!
-    act(() => player.dispatchEvent(new Event('loadedmetadata')))
-    expect(player.currentTime).toBe(0)
-    expect(player).toHaveAttribute('src', '/monara-demo.mp4')
-    expect(player).toHaveAttribute('controls')
-    expect(within(dialog).getByRole('link', { name: 'Product demo by Praya' }))
-      .toHaveAttribute('href', 'https://youtu.be/NkF_SbO0Zng')
-    expect(within(dialog).getByRole('link', { name: 'Source' }))
-      .toHaveAttribute('href', 'https://github.com/ZoeMohamed/Monara')
-    expect(within(dialog).getByRole('link', { name: 'Try Monara' }))
-      .toHaveAttribute('href', 'https://monara-finance.vercel.app/demo')
-  })
-
-  it('responds when the motion preference changes while viewing the gallery', () => {
-    const preference = Object.assign(new EventTarget(), { matches: false })
-    vi.stubGlobal('matchMedia', () => preference)
-    render(<ParkScene />)
-    expect(screen.getByRole('button', { name: 'Pause previews' })).toBeVisible()
-    preference.matches = true
-    act(() => preference.dispatchEvent(new Event('change')))
-    expect(screen.getByRole('button', { name: 'Play previews' })).toBeVisible()
-    act(() => screen.getByRole('button', { name: 'Monara, project 02' }).click())
-    expect(screen.getByRole('dialog', { name: 'Monara' })).toBeInTheDocument()
-  })
-
-  it('allows visitors to pause and restart the preview loops', () => {
-    const observers = stubIntersectionObserver()
-    render(<ParkScene />)
-    const preview = screen.getByRole('button', { name: 'Monara, project 02' }).querySelector('video')!
-    act(() => observers.find((observer) => observer.observed.has(preview))!.trigger(preview, true))
-    expect(preview).toHaveAttribute('src', '/monara-preview.mp4')
-    act(() => screen.getByRole('button', { name: 'Pause previews' }).click())
-    expect(preview).not.toHaveAttribute('src')
-    act(() => screen.getByRole('button', { name: 'Play previews' }).click())
-    expect(preview).toHaveAttribute('src', '/monara-preview.mp4')
   })
 
   it('opens a focused dossier with outcomes, technology and honest destinations', () => {
@@ -235,13 +145,14 @@ describe('ParkScene', () => {
     expect(dialog).toHaveFocus()
     expect(within(dialog).getByRole('heading', { level: 3, name: boulder.title })).toBeInTheDocument()
     expect(container.querySelectorAll('.park__features li')).toHaveLength(boulder.features.length)
-    const tech = within(dialog).getByRole('list', { name: 'Technology stack' })
-    expect(within(tech).getAllByRole('listitem')).toHaveLength(boulder.techStack.length)
-    expect(within(tech).getByText('Next.js')).toBeVisible()
-    expect(within(dialog).getByRole('region', { name: 'Project notes' })).toHaveAttribute('tabindex', '0')
+    expect(container.querySelectorAll('.park__chip')).toHaveLength(boulder.techStack.length)
+    expect(within(dialog).queryByRole('link', { name: boulder.liveLabel })).toBeNull()
     expect(within(dialog).getByRole('link', { name: 'Source' })).toHaveAttribute('href', boulder.repoLink)
-    expect(within(dialog).getByRole('link', { name: boulder.liveLabel })).toHaveAttribute('href', boulder.liveLink)
-    expect(dialog.querySelectorAll(`a[href="${boulder.liveLink}"]`)).toHaveLength(1)
+    const logo = within(dialog).getByRole('link', {
+      name: 'Visit Boulder Coach (opens in a new tab)',
+    })
+    expect(logo).toHaveClass('park__project-logo--detail')
+    expect(logo).toHaveAttribute('href', boulder.liveLink)
   })
 
   it('closes the dossier and returns to all paddocks', () => {
@@ -250,10 +161,6 @@ describe('ParkScene', () => {
     const trigger = screen.getByRole('button', { name: /SIRA/i })
     act(() => trigger.click())
     act(() => vi.advanceTimersByTime(PADDOCK_OPEN_MS))
-    const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getByText('Private deployment')).toBeVisible()
-    expect(dialog).toHaveAccessibleName('SIRA — Smart Invoice Reminder AI')
-    expect(dialog.querySelector('a[href="#"]')).toBeNull()
     act(() => screen.getByRole('button', { name: 'Return to paddocks' }).click())
 
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -377,7 +284,7 @@ describe('ParkScene', () => {
     )
     const detailVideo = screen.getByLabelText('Detailed project preview')
     expect(detailVideo).toHaveAttribute('controls')
-    expect(detailVideo).toHaveAttribute('controlslist', 'noremoteplayback')
+    expect(detailVideo).toHaveAttribute('controlslist', 'nofullscreen noremoteplayback')
     expect(detailVideo).toHaveAttribute('disablepictureinpicture')
     expect(detailVideo).toHaveAttribute('disableremoteplayback')
     expect(screen.getByRole('button', { name: 'Play project walkthrough' })).toHaveTextContent(

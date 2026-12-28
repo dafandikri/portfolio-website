@@ -12,6 +12,12 @@ export const GATE_SEQUENCE_END = 0.587
  * How much of the runway belongs to the gate chapter (the gate shot plus the
  * paddock inspection hold). The remainder paperizes the live paddock, cuts the
  * X across it and pushes it away from camera.
+ *
+ * Over a 900svh runway this is ~396svh of gate chapter — ~233svh of gate shot
+ * and ~164svh of inspection hold — leaving ~504svh for the tear, the camera
+ * move into the award book, and a hold on the open spread. The awards are
+ * revealed inside this stage rather than in a section below it, so that whole
+ * arrival has to fit on this clock.
  */
 export const GATE_CHAPTER_SHARE = 0.44
 
@@ -19,7 +25,7 @@ export const GATE_CHAPTER_SHARE = 0.44
  * Give the clean, closed Achievements cover an establishing frame after the
  * claw transition has cleared, then open it while the camera finishes settling.
  * The hinge still completes well before the interactive reading hold, leaving
- * the current award record fully exposed for the rest of the runway.
+ * the stationary Tech Wizard record fully exposed for the rest of the runway.
  */
 export const AWARD_BOOK_OPEN_START = 0.66
 export const AWARD_BOOK_OPEN_END = 0.82
@@ -51,12 +57,6 @@ export function smoothstep(from: number, to: number, value: number): number {
   if (from === to) return Number(value >= to)
   const t = clamp01((value - from) / (to - from))
   return t * t * (3 - 2 * t)
-}
-
-/** One pressure wave per pass. If someone stops to inspect the gate,
- * let the camera come to rest instead of shaking the page indefinitely. */
-export function roarEnvelope(elapsedMs: number): number {
-  return 1 - smoothstep(200, 1250, elapsedMs)
 }
 
 export interface AwardBookMotion {

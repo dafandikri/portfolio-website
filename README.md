@@ -1,15 +1,15 @@
 # Erdafa Andikri — Portfolio Website
 
-My portfolio as a software engineer and computer science student at Universitas Indonesia. Scroll through the film sets or use the Scenes menu to jump straight to a chapter.
+A nostalgic Windows 95-themed portfolio website built with React + Vite, showcasing my journey as a Software Engineer and CS student at Universitas Indonesia.
 
 ## Live
 
 | Environment | URL | Stack |
 |-------------|-----|-------|
-| Production | [dafandikri.dev](https://www.dafandikri.dev/) | Vercel (CDN, auto-deploy) |
+| Production | [dafandikri.dev](https://dafandikri.dev) | Vercel (CDN, auto-deploy) |
 | Infra Demo | [k8s.dafandikri.dev](https://k8s.dafandikri.dev) | k3s on DigitalOcean Droplet |
 
-## Earlier PageSpeed results
+## PageSpeed Insights
 
 ### Desktop
 
@@ -21,8 +21,8 @@ My portfolio as a software engineer and computer science student at Universitas 
 
 ## Tech Stack
 
-- React 19, TypeScript, Vite, Motion and Three.js
-- Native section links with lazy-loaded chapters
+- **Frontend**: React 19, Vite, Bootstrap 5, Framer Motion
+- **Routing**: React Router v7
 - **Containerization**: Docker (multi-stage build, nginx-unprivileged)
 - **Container Registry**: GitHub Container Registry (`ghcr.io`)
 - **Orchestration**: k3s (lightweight Kubernetes) on DigitalOcean Droplet
@@ -62,55 +62,19 @@ Internet → :80/:443
 
 ## Features
 
-- A borderless business card with live contact and résumé links.
-- Six selectable roles in a time machine, with keyboard navigation.
-- Seven featured projects and four archived projects, including a playable Monara demo.
-- A three-spread award book with team photos, side arrows and a link to the Jakarta AI Connect event recap.
-- A closing clapperboard with email, LinkedIn, GitHub and the CV.
-- Responsive and reduced-motion layouts that skip the 3D models.
-
-## Returning to the previous version
-
-The local redesign branch is `redesign/portfolio`. The local branch
-`backup/pre-redesign-20261228` preserves the original site at `57bb7ce`.
-With a clean working tree, run the following commands inside the portfolio repository.
-
-```bash
-# Restore the original site locally
-git switch backup/pre-redesign-20261228
-pnpm exec vite build
-
-# Return to the redesign
-git switch redesign/portfolio
-pnpm exec vite build
-```
-
-These commands rebuild the local output. Switching branches does not change the live site.
-
-To roll back production from the redesign release, create a new commit on
-`main` that restores the tracked site at `57bb7ce`. Review the staged diff and
-run the quality checks before pushing. The original commit stays in the
-history even if the local backup branch is unavailable.
-
-```bash
-# Run from the repository root on the clean redesign release
-git switch main
-git restore --source=57bb7ce --staged --worktree -- .
-git diff --cached --stat
-pnpm lint && pnpm typecheck && pnpm validate-data && pnpm test:cov && pnpm exec vite build
-git commit -m "Restore the pre-redesign portfolio"
-git push origin main
-```
-
-For later releases, review any work added after the redesign before restoring
-the whole tree.
+- Windows 95 aesthetic with retro UI components
+- Smooth animations with Framer Motion
+- Responsive design (mobile + desktop)
+- **Blog** — sprint/project write-ups as routed pages
+- **Letterboxd integration** — movie reviews fetched at build time via TMDB API
+- Vercel Analytics + Speed Insights
 
 ## Development
 
 ### Prerequisites
 
 - Node.js 22+
-- pnpm 10
+- npm
 
 ### Setup
 
@@ -120,10 +84,10 @@ git clone https://github.com/dafandikri/portfolio-website.git
 cd portfolio-website
 
 # Install dependencies
-pnpm install --frozen-lockfile
+npm install
 
 # Start dev server
-pnpm run dev
+npm run dev
 ```
 
 ### Fetch Letterboxd Reviews (optional)
@@ -131,20 +95,20 @@ pnpm run dev
 Requires a TMDB API key set as `TMDB_API_KEY` in your environment or `.env`.
 
 ```bash
-pnpm run fetch-reviews
+npm run fetch-reviews
 ```
 
 ### Build for Production
 
 ```bash
 # Build (without reviews)
-pnpm run build
+npm run build
 
 # Build with reviews fetched first
-pnpm run build-with-reviews
+npm run build-with-reviews
 
 # Preview production build locally
-pnpm run preview
+npm run preview
 ```
 
 ### Docker (local)
@@ -183,6 +147,15 @@ Push to `main` triggers the GitHub Actions workflow (`.github/workflows/deploy.y
 
 ## Future Updates
 
+### Awards & Achievements Section
+
+A dedicated section highlighting academic and professional accomplishments:
+
+- Competition wins and recognitions
+- Academic honors and scholarships
+- Certifications and professional achievements
+- Leadership roles and community contributions
+
 ### Interactive AI Assistant
 
 Planning to integrate an intelligent chatbot so visitors can have a more personalized way to learn about my background and experience:
@@ -202,6 +175,14 @@ Planning to showcase hobbies through embedded content:
 - Photographs I've taken
 - ~~Bouldering/climbing progress and achievements~~ ✅ Done
 
+### CV / Resume Section
+
+Planning to add a CV/Resume section for visitors and potential recruiters to read and download.
+
+### Blog Section ✅
+
+~~Planning to add a blog section to give updates about myself~~ — shipped as routed pages (`/blog`, `/blog/:slug`) with Sprint write-ups.
+
 ---
 
 ## Contact
@@ -210,7 +191,7 @@ Planning to showcase hobbies through embedded content:
 - **LinkedIn**: [linkedin.com/in/dafandikri](https://linkedin.com/in/dafandikri)
 - **GitHub**: [github.com/dafandikri](https://github.com/dafandikri)
 - **Instagram**: [@dafandikri](https://instagram.com/dafandikri)
-- **Website**: [dafandikri.dev](https://www.dafandikri.dev/)
+- **Website**: [dafandikri.dev](https://dafandikri.dev)
 
 ## License
 
@@ -218,4 +199,4 @@ MIT — see [LICENSE](LICENSE).
 
 ---
 
-**Built with React, TypeScript, Vite and Three.js.**
+**Built with React + Vite · Deployed on Vercel & k3s · Styled like it's 1995**

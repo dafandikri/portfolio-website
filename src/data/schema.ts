@@ -207,7 +207,6 @@ export const awardSchema = z.object({
   projectTitle: z.string().min(1).nullable(),
   story: z.string().min(1),
   highlights: z.array(z.string().min(1)).min(1),
-  recapUrl: z.string().url().optional(),
   /** A real field photograph mounted with the award, when one exists. */
   photo: z.object({
     asset: z.string().min(1),

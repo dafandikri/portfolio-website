@@ -10,7 +10,6 @@ import {
   gateMotion,
   gateSequenceProgress,
   projectAwardsProgress,
-  roarEnvelope,
   smoothstep,
 } from './gateMotion'
 
@@ -43,14 +42,6 @@ describe('awardBookMotion', () => {
 })
 
 describe('gateMotion', () => {
-  it('lets the pressure wave settle when scrolling stops during the roar', () => {
-    expect(roarEnvelope(0)).toBe(1)
-    expect(roarEnvelope(200)).toBe(1)
-    expect(roarEnvelope(725)).toBeCloseTo(0.5)
-    expect(roarEnvelope(1250)).toBe(0)
-    expect(roarEnvelope(60000)).toBe(0)
-  })
-
   it('reveals the world, resolves the gate, then roars before the doors and dolly', () => {
     expect(gateMotion(0).environmentStrength).toBe(0)
     expect(gateMotion(0.1).environmentStrength).toBeGreaterThan(0)

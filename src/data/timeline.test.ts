@@ -40,6 +40,6 @@ describe('timeline', () => {
 
   it('keeps the role employer name in the card button accessible name', () => {
     const totm = timeline.find(({ entry }) => entry.id === '2026-06')!.entry
-    expect(fullTitle(totm)).toBe('Solution Engineer Intern — InterBio Technologies')
+    expect(fullTitle(totm)).toBe('Solution Engineer Intern — Interbio Technologies')
   })
 })
