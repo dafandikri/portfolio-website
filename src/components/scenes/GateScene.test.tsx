@@ -3,13 +3,46 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { stubIntersectionObserver } from '../../test/setup'
 import GateScene from './GateScene'
 
+vi.mock('./gateModel', () => ({
+  createGateModel: () => ({ ready: false, dispose: vi.fn() }),
+}))
+
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
 describe('GateScene', () => {
+  it('settles after one roar and replays it on the return trip even without WebGL', () => {
+    vi.useFakeTimers()
+    const observers = stubIntersectionObserver()
+    const { container } = render(<GateScene />)
+    const gate = container.querySelector<HTMLElement>('.scene--gate')!
+    const observer = observers.find((candidate) => candidate.observed.has(gate))!
+    const rect = vi.spyOn(gate, 'getBoundingClientRect')
+    const scrollTo = (progress: number) => {
+      rect.mockReturnValue(new DOMRect(0, -6000 * progress, 1240, window.innerHeight + 6000))
+      act(() => {
+        window.dispatchEvent(new Event('scroll'))
+        vi.advanceTimersByTime(50)
+      })
+    }
+
+    act(() => observer.trigger(gate, true))
+    scrollTo(0.06)
+    expect(gate.style.getPropertyValue('--roar-loop')).toBe('running')
+    act(() => vi.advanceTimersByTime(1500))
+    expect(gate.style.getPropertyValue('--roar-loop')).toBe('paused')
+    expect(gate.style.getPropertyValue('--roar-strength')).toBe('0.000')
+    scrollTo(0.16)
+    scrollTo(0.06)
+    expect(gate.style.getPropertyValue('--roar-loop')).toBe('running')
+    scrollTo(0)
+    expect(gate.style.getPropertyValue('--roar-loop')).toBe('paused')
+  })
+
   it('avoids a CSS dinosaur mascot and carries the nearby roar as pressure waves', () => {
     stubIntersectionObserver()
     const { container } = render(<GateScene />)
@@ -51,7 +84,8 @@ describe('awards inside the stage', () => {
     const at = (position: number) => {
       rect.mockReturnValue(new DOMRect(0, -position * travel, 1240, window.innerHeight + travel))
     }
-    at(0.96)
+    // The instant the cover lands, arrows and links must already work.
+    at(0.901)
     act(() => observer.trigger(gate, true))
     await waitFor(() => expect(book).toHaveAttribute('aria-hidden', 'false'))
     expect(container.querySelector('.gate__projects')).toHaveAttribute('inert')

@@ -1,28 +1,36 @@
 .scroll-cue {
   position: absolute;
-  bottom: max(clamp(1.25rem, 4svh, 2.5rem), env(safe-area-inset-bottom));
+  bottom: max(clamp(.75rem, 3svh, 2.25rem), env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  color: #fff4e2;
-  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 75%));
+  color: #fff1db;
+  filter: drop-shadow(0 1px 3px #0e0704);
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  gap: .25rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  font: 500 .7rem/1.2 ui-monospace, monospace;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  white-space: nowrap;
   opacity: 0;
 }
 
+.scroll-cue__skip { display: none; }
+.scroll-cue:hover { color: #ffce81; }
 .scroll-cue:focus-visible {
   outline: 2px solid currentColor;
+  outline-offset: 3px;
   opacity: 1;
-  animation: none;
 }
 
 .scroll-cue.is-ready:not(:focus-visible) {
-  animation:
-    cue-in 240ms ease-out 1200ms both,
-    cue-nudge 1500ms ease-in-out 1700ms 3;
+  animation: cue-in 240ms ease-out 950ms both;
 }
+
+.scroll-cue.is-ready svg { animation: cue-nudge 1400ms ease-in-out 1300ms 3; }
 
 @keyframes cue-in {
   from { opacity: 0; }
@@ -30,21 +38,54 @@
 }
 
 @keyframes cue-nudge {
-  0%, 76%, 100% {
-    translate: 0 0;
-  }
-  16% {
-    translate: 0 -0.125rem;
-    animation-timing-function: cubic-bezier(0.32, 0, 0.3, 1);
-  }
-  43% {
-    translate: 0 0.5rem;
-  }
+  0%, 76%, 100% { transform: translateY(0); }
+  16% { transform: translateY(-2px); }
+  43% { transform: translateY(5px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scroll-cue.is-ready:not(:focus-visible) {
+  .scroll-cue .scroll-cue__play { display: none; }
+  .scroll-cue__skip { display: inline; }
+  .scroll-cue.is-ready:not(:focus-visible), .scroll-cue.is-ready svg {
     animation: none;
     opacity: 1;
+  }
+}
+
+/* Stay out of the way of the card, even in a short landscape viewport. */
+@media (max-height: 630px) {
+  .scroll-cue { bottom: .3rem; }
+  .scroll-cue span { display: none; }
+}
+@media (orientation: landscape) and (max-height: 510px) {
+  .scroll-cue {
+    left: auto;
+    right: max(.75rem, env(safe-area-inset-right));
+    transform: none;
+    bottom: .85rem;
+  }
+}
+
+/* A paused transition still shows the way out, even without a GPU. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-playing-intro]) .departure__stage::after,
+  .gate__stage:not(.is-projects, .is-awards)::after {
+    content: 'Scroll to continue  ↓';
+    position: absolute;
+    z-index: 42;
+    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    padding: .55rem .8rem;
+    border-radius: 2px;
+    background: #0b0907c7;
+    pointer-events: none;
+    white-space: pre;
+    font: 500 .7rem/1.4 ui-monospace, monospace;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: #fff1db;
+    text-shadow: 0 1px 4px #000, 0 1px 10px #000;
+    animation: cue-in .22s .55s both;
   }
 }

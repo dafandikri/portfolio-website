@@ -3,10 +3,12 @@ import { useInView } from '../../hooks/useInView'
 import { useStaticLayout } from '../../hooks/useStaticLayout'
 import type { createGateModel } from './gateModel'
 import {
+  AWARD_BOOK_OPEN_END,
   awardBookMotion,
   gateMotion,
   gateSequenceProgress,
   projectAwardsProgress,
+  roarEnvelope,
 } from './gateMotion'
 import ParkScene from './ParkScene'
 import VisitorCenterScene, {
@@ -35,6 +37,9 @@ export default function GateScene() {
     let model: ReturnType<typeof createGateModel> | undefined
     let frame = 0
     let lastProgress = -1
+    let roarStartedAt: number | null = null
+    let roaring = false
+    let lastRender = -Infinity
     let motion = gateMotion(0)
 
     // Do not load the model for visitors who jump straight to a later scene.
@@ -65,13 +70,27 @@ export default function GateScene() {
       section.style.setProperty('--gate-dolly-y', `${(motion.dollyProgress * -3.4).toFixed(3)}%`)
       section.style.setProperty('--credit-strength', motion.creditStrength.toFixed(3))
       section.style.setProperty('--project-strength', motion.projectStrength.toFixed(3))
-      section.style.setProperty('--roar-strength', motion.roarStrength.toFixed(3))
 
       setCreditVisible(motion.creditStrength > 0.05)
       setProjectsMounted(motion.projectStrength > 0.001)
       setProjectsActive(motion.projectStrength >= 0.98 && chapter.archive < 0.02)
-      setArchiveActive(chapter.archive >= 0.9)
+      setArchiveActive(chapter.archive >= AWARD_BOOK_OPEN_END)
       return motion
+    }
+
+    const updateRoar = (time: number) => {
+      if (motion.roarStrength === 0 && roarStartedAt === null) return
+      roarStartedAt ??= time
+      const elapsed = time - roarStartedAt
+      const intensity = motion.roarStrength * roarEnvelope(elapsed)
+      if (motion.roarStrength === 0) roarStartedAt = null
+      if (intensity === 0 && !roaring) return
+      roaring = intensity > 0
+      const jolt = Math.sin(elapsed * 0.075) * intensity
+      section.style.setProperty('--roar-strength', intensity.toFixed(3))
+      section.style.setProperty('--roar-loop', intensity ? 'running' : 'paused')
+      section.style.setProperty('--roar-x', (jolt * 4).toFixed(2) + 'px')
+      section.style.setProperty('--roar-y', (Math.abs(jolt) * -2).toFixed(2) + 'px')
     }
 
     const update = (time: number) => {
@@ -79,23 +98,25 @@ export default function GateScene() {
       const rect = section.getBoundingClientRect()
       const travel = rect.height - window.innerHeight
       const progress = travel <= 0 ? 0 : Math.min(1, Math.max(0, -rect.top / travel))
-      if (progress !== lastProgress) {
+      const moved = progress !== lastProgress
+      if (moved) {
         lastProgress = progress
         motion = writeScrollState(progress)
       }
+      updateRoar(time)
       // Animate the torches only during the gate shot. Outside it the page
       // wakes once per scroll or resize, with no permanent animation loop.
       if (rect.top > window.innerHeight + 100 || motion.projectStrength >= 0.999) return
       if (!requested) loadModel(canvas)
       if (motion.modelStrength === 0) return
 
-      const jolt = Math.sin(time * 0.075) * motion.roarStrength
-      section.style.setProperty('--roar-x', (jolt * 5).toFixed(2) + 'px')
-      section.style.setProperty('--roar-y', (Math.abs(jolt) * -2).toFixed(2) + 'px')
-      if (model?.ready || motion.roarStrength > 0) {
-        model?.render(time, motion)
-        schedule()
+      // Keep scroll input at native refresh rate. While the camera is still
+      // only the torches animate, and they do not need a 120 Hz full render.
+      if (model?.ready && (moved || time - lastRender >= 1000 / 30)) {
+        model.render(time, motion)
+        lastRender = time
       }
+      if (model?.ready || roaring) schedule()
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update)
@@ -110,6 +131,10 @@ export default function GateScene() {
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', schedule)
       window.removeEventListener('scroll', schedule)
+      // A size or motion preference change may interrupt the pressure wave.
+      for (const name of ['--roar-strength', '--roar-loop', '--roar-x', '--roar-y']) {
+        section.style.removeProperty(name)
+      }
       model?.dispose()
     }
   }, [hasEntered, staticLayout, sceneRef])

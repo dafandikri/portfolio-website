@@ -26,10 +26,66 @@ export function sceneTop(id: Section['id']) {
   return target ? target.getBoundingClientRect().top + window.scrollY : null
 }
 
+/** The hash records the last jump. A reader can scroll to a different scene. */
+export function visibleSection(): Section['id'] {
+  const midpoint = window.innerHeight / 2
+  const arrived = (selector: string) => {
+    const rect = document.querySelector(selector)?.getBoundingClientRect()
+    return rect && rect.height > 0 && rect.top <= midpoint
+  }
+  if (arrived('#contact')) return 'contact'
+  if (arrived('.scene--gate')) {
+    const stage = document.querySelector('.gate__stage')
+    if (stage && getComputedStyle(stage).position === 'sticky') {
+      return stage.classList.contains('is-awards') ? 'awards' : 'projects'
+    }
+    return arrived('#awards') ? 'awards' : 'projects'
+  }
+  return arrived('[data-deferred-scene="departure"]') || arrived('#experience') ? 'experience' : 'home'
+}
+
+/** Only the opening arrow plays the transition. Section links always cut
+ * straight to the work. A wheel, touch or key immediately returns control. */
+function playIntro(destination: HTMLElement, onArrival: () => void) {
+  const start = window.scrollY
+  const distance = destination.getBoundingClientRect().top
+  const began = performance.now()
+  let frame = 0
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const events = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange'] as const
+
+  document.documentElement.setAttribute('data-playing-intro', '')
+  function stop() {
+    document.documentElement.removeAttribute('data-playing-intro')
+    cancelAnimationFrame(frame)
+    for (const event of events) window.removeEventListener(event, stop)
+    motion.removeEventListener('change', stop)
+  }
+
+  function advance(now: number) {
+    const t = Math.min(1, Math.max(0, (now - began) / 2700))
+    if (t === 1) {
+      stop()
+      onArrival()
+      return
+    }
+    // Ease gently at the ends and hold a steady pace through the flame trails.
+    const position = t < .2 ? t * t / .32 : t > .8 ? 1 - (1 - t) ** 2 / .32 : (t - .1) / .8
+    window.scrollTo({ top: start + distance * position, behavior: 'instant' })
+    frame = requestAnimationFrame(advance)
+  }
+
+  for (const event of events) window.addEventListener(event, stop, { passive: true })
+  motion.addEventListener('change', stop)
+  frame = requestAnimationFrame(advance)
+  return stop
+}
+
 export function useSceneNavigation() {
   const [destination, setDestination] = useState(() => fromHash(location.hash))
 
   useEffect(() => {
+    let cancelIntro: (() => void) | undefined
     const restore = () => setDestination(fromHash(location.hash || '#home'))
     const follow = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey ||
@@ -39,12 +95,23 @@ export function useSceneNavigation() {
       const section = fromHash(link.hash)
       if (!section) return
       event.preventDefault()
-      if (location.hash !== link.hash) history.pushState(null, '', link.hash)
-      setDestination(section)
+      cancelIntro?.()
+      const jump = () => {
+        if (location.hash !== link.hash) history.pushState(null, '', link.hash)
+        setDestination(section)
+      }
+      const stage = link.hasAttribute('data-play-intro') &&
+        document.querySelector<HTMLElement>('[data-deferred-scene="experience"]')
+      if (stage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        cancelIntro = playIntro(stage, jump)
+      } else {
+        jump()
+      }
     }
     document.addEventListener('click', follow)
     window.addEventListener('hashchange', restore)
     return () => {
+      cancelIntro?.()
       document.removeEventListener('click', follow)
       window.removeEventListener('hashchange', restore)
     }

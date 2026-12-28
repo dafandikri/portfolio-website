@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
+import { useReducedMotion } from './useStaticLayout'
 
 /** Maximum rotation the card reaches when the pointer is at an edge. */
 export const MAX_TILT_DEG = 14
@@ -139,11 +140,12 @@ export function useCardTilt<T extends HTMLElement>(
   scopeRef?: RefObject<HTMLElement | null>,
 ) {
   const ref = useRef<T>(null)
+  const reducedMotion = useReducedMotion()
 
   useEffect(() => {
     const el = ref.current
     if (!el || !enabled) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (reducedMotion) return
     const scope = scopeRef?.current ?? el
 
     let frame = 0
@@ -264,13 +266,16 @@ export function useCardTilt<T extends HTMLElement>(
       current.cx += (target.cx - current.cx) * FOLLOW
       current.cy += (target.cy - current.cy) * FOLLOW
 
+      // Stop writing six custom properties every frame once the paper is
+      // still. A pointer event or a fresh intersection wakes the loop.
+      const settled = Math.max(Math.abs(target.cx - current.cx), Math.abs(target.cy - current.cy)) < 0.0001
+      if (settled) Object.assign(current, target)
       publish()
-      frame = requestAnimationFrame(tick)
+      if (!settled) frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
 
-    // Fails open: without IntersectionObserver the loop simply keeps running,
-    // which costs battery but never leaves the card frozen.
+    // Without an observer, pointer input can still wake the loop.
     const visibility =
       typeof IntersectionObserver === 'undefined'
         ? null
@@ -296,6 +301,9 @@ export function useCardTilt<T extends HTMLElement>(
     return () => {
       cancelAnimationFrame(frame)
       visibility?.disconnect()
+      for (const name of ['--ax', '--ay', '--deg', '--mx', '--my', '--card-transform']) {
+        scope.style.removeProperty(name)
+      }
       el.removeEventListener('pointerover', onPointerControl)
       el.removeEventListener('pointerdown', onPointerControl)
       el.removeEventListener('pointermove', onPointerMove)
@@ -306,7 +314,7 @@ export function useCardTilt<T extends HTMLElement>(
       el.removeEventListener('focusin', onFocusIn)
       el.removeEventListener('focusout', onFocusOut)
     }
-  }, [enabled, scopeRef])
+  }, [enabled, scopeRef, reducedMotion])
 
   return ref
 }

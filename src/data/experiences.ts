@@ -15,17 +15,17 @@ export const experiencesData: Experiences = {
         id: '2026-06',
         monthLabel: 'June 2026',
         role: 'Solution Engineer Intern',
-        org: 'Interbio',
+        org: 'InterBio',
         date: 'June 2026 - Present',
         description:
-          'I moved e-KTP dashboard queries off the live identity database. A new pipeline using Debezium, Kafka and ClickHouse cut load times from ten minutes to almost zero.',
+          'I streamed e-KTP data from MySQL to ClickHouse with Debezium and Kafka. Operations reported that refresh time fell from about four hours to three minutes.',
         achievements: [
-          'Migrated dashboard analytics off the live OLTP identity database onto a Change Data Capture pipeline, cutting load from roughly ten minutes to near zero',
+          'Moved reporting off the live database. In local tests, 1,000 events were ready to query in four seconds and summary queries took 129 ms.',
         ],
         logo: 'totm-technologies',
         company: {
-          name: 'Interbio Technologies',
-          label: 'Interbio',
+          name: 'InterBio Technologies',
+          label: 'InterBio',
           linkName: 'TOTM Technologies',
           href: 'https://totmtechnologies.com/',
         },
@@ -99,7 +99,7 @@ export const experiencesData: Experiences = {
         id: '2024-06',
         monthLabel: 'June 2024',
         role: 'Software Developer Intern',
-        org: 'Interbio',
+        org: 'InterBio',
         date: 'June 2024 - August 2024',
         description:
           'I redesigned interbio.id in WordPress and trained the communications team to publish updates. The relaunched site passed an independent security test with no critical findings.',
@@ -111,8 +111,8 @@ export const experiencesData: Experiences = {
         ],
         logo: 'interbio',
         company: {
-          name: 'Interbio Technologies',
-          label: 'Interbio',
+          name: 'InterBio Technologies',
+          label: 'InterBio',
           href: 'https://interbio.id',
         },
       },

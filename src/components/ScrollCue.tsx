@@ -5,10 +5,13 @@ export default function ScrollCue({ ready }: { ready: boolean }) {
     <a
       className={`scroll-cue${ready ? ' is-ready' : ''}`}
       href="#experience"
+      data-play-intro=""
       aria-label="Continue to experience"
     >
+      <span className="scroll-cue__play">Scroll to animate</span>
+      <span className="scroll-cue__skip">Scroll to explore</span>
       <svg
-        width="26" height="26" viewBox="0 0 24 24" fill="none"
+        width="24" height="24" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"
         strokeLinejoin="round" aria-hidden="true"
       >

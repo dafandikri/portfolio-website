@@ -151,7 +151,14 @@ function AwardTeam({ award }: { award: Award }) {
     <div className="x-leaf__team">
       <BrandMark brand={award.productMark} placement="product" />
       {award.members ? (
-        <details className="x-leaf__roster">
+        <details
+          className="x-leaf__roster"
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape' || !event.currentTarget.open) return
+            event.currentTarget.open = false
+            event.currentTarget.querySelector('summary')?.focus({ preventScroll: true })
+          }}
+        >
           <summary>
             <span>{award.team} roster</span>
             <small>{award.members.length} Team Members</small>
@@ -284,7 +291,7 @@ function PageArrow({ previous = false, disabled, onTurn }: {
       onClick={disabled ? undefined : onTurn}
     >
       <svg width="28" height="24" viewBox="0 0 28 24" fill="none" aria-hidden="true">
-        <path d="M2 12h23M15 2l10 10-10 10" stroke="currentColor" strokeWidth="3" />
+        <path d="M3 12h22M15 2l10 10-10 10" stroke="currentColor" strokeWidth="3" />
       </svg>
     </button>
   )

@@ -53,6 +53,12 @@ export function smoothstep(from: number, to: number, value: number): number {
   return t * t * (3 - 2 * t)
 }
 
+/** One pressure wave per pass. If someone stops to inspect the gate,
+ * let the camera come to rest instead of shaking the page indefinitely. */
+export function roarEnvelope(elapsedMs: number): number {
+  return 1 - smoothstep(200, 1250, elapsedMs)
+}
+
 export interface AwardBookMotion {
   openProgress: number
   angleDeg: number

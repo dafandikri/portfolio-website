@@ -492,6 +492,8 @@
   }
   .slate__cta h3 { max-width: 100%; }
   .slate__cta {
+    text-align: center;
+    justify-items: center;
     margin-top: 0;
     padding: clamp(1rem, 2.8vh, 1.45rem) 0;
     border-right: 0;
@@ -512,13 +514,16 @@
   .slate__head .slate__field { display: none; }
   .slate__production { grid-column: 1; font-size: clamp(1.19rem, 6vw, 1.5rem); }
   .slate__stamp { grid-column: 2; }
-  .slate__face { padding-inline: .95rem; }
+  .slate__face { padding-inline: .95rem; text-align: center; }
   .slate__nav ul { column-gap: .5rem; justify-content: space-between; }
   .slate__nav a { font-size: clamp(.9rem, 4.25vw, 1.12rem); }
   .slate__row { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
   .slate__field { letter-spacing: 0.22em; }
   .slate__nav { grid-template-columns: minmax(0, 1fr); }
   .slate__nav > .slate__field { padding-top: 0; }
+  .slate__head { text-align: left; }
+  .slate__tail { justify-content: center; }
+  .slate__copyright { justify-self: center; text-align: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {

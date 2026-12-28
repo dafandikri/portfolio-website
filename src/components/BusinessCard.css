@@ -644,6 +644,8 @@ a.card__meta {
   position: relative;
   z-index: 3;
   display: inline-block;
+  --hit-extra: max(var(--link-hit-lead), 44px - 1lh - var(--link-hit-lead));
+  min-width: 44px;
   padding-block: var(--link-hit-lead);
   margin-block: var(--link-hit-margin);
   padding-inline: 0.2rem;
@@ -662,36 +664,17 @@ a.card__meta {
     text-shadow 180ms ease;
 }
 
-/*
- * A real 44px pointer/touch surface with zero layout footprint.
- *
- * The two printed lines keep the same baseline pitch as University/Major. The
- * first link owns the space above their boundary and the second owns the space
- * below it, so these larger surfaces never overlap or steal one another's
- * click. Because the pseudo-element belongs to the anchor, native navigation,
- * focus, context menus and status-bar URLs all remain intact.
- */
-a.card__meta::before {
-  content: '';
-  position: absolute;
-  inset-inline: -0.35rem;
-  inset-block-start: auto;
-  inset-block-end: auto;
-  block-size: 44px;
-  pointer-events: auto;
-  /* Declare this on the generated hit surface itself rather than depending on
-     pseudo-element inheritance, which differs inside Safari 3D layers. */
-  cursor: pointer;
+/* The paper keeps its printed baselines. Give each real anchor a 44px
+   hit box by borrowing the space away from the other line, then cancel that
+   padding in layout. This includes keyboard focus and browser link previews. */
+a.card__meta:first-child {
+  padding-block-start: var(--hit-extra);
+  margin-block-start: calc(-1 * var(--hit-extra));
 }
 
-.card__contact a.card__meta:first-child::before,
-.card__footer-col a.card__meta:first-child::before {
-  inset-block-end: 0;
-}
-
-.card__contact a.card__meta:last-child::before,
-.card__footer-col a.card__meta:last-child::before {
-  inset-block-start: 0;
+a.card__meta:last-child {
+  padding-block-end: var(--hit-extra);
+  margin-block-end: calc(-1 * var(--hit-extra));
 }
 
 /* Hover darkens and thickens the restrained printed rule, so the destination
@@ -761,11 +744,8 @@ a.card__meta:active { opacity: 0.62; }
   .card-handoff-hand {
     display: none;
   }
-  /* The hook publishes no pointer position under reduce, so --ground-x/y are
-     already zero and the desk already sits still. Said outright so it cannot
-     become untrue by accident. */
+  /* Keep the static rotation that fills the portrait viewport. */
   .stage__backdrop {
-    transform: none;
     will-change: auto;
   }
   .card__reveal {

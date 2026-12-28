@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { contact } from '../data/contact'
 import { fullTitle, timeline } from '../data/timeline'
@@ -42,6 +43,21 @@ export interface ExperienceDeckProps {
 export default function ExperienceDeck({ selectedId, onSelect }: ExperienceDeckProps) {
   const selected = hand.find((stop) => stop.entry.id === selectedId)?.entry
   const reducedMotion = useReducedMotion()
+  const detail = useRef<HTMLDivElement>(null)
+
+  // After the selected story has wrapped, reveal only what is below the
+  // fold. Keep the chosen card clear of the fixed Scenes button.
+  function selectRole(id: string, button: HTMLButtonElement) {
+    onSelect(id)
+    requestAnimationFrame(() => {
+      if (!detail.current || button.getAttribute('aria-pressed') !== 'true') return
+      const overflow = detail.current.getBoundingClientRect().bottom + 16 - window.innerHeight
+      const room = button.getBoundingClientRect().top - 68
+      if (overflow > 0 && room > 0) {
+        window.scrollBy({ top: Math.min(overflow, room), behavior: reducedMotion ? 'instant' : 'smooth' })
+      }
+    })
+  }
 
   return (
     <div className="deck">
@@ -72,7 +88,7 @@ export default function ExperienceDeck({ selectedId, onSelect }: ExperienceDeckP
                 aria-pressed={isOpen}
                 aria-controls="experience-detail"
                 aria-label={fullTitle(entry)}
-                onClick={() => onSelect(entry.id)}
+                onClick={(event) => selectRole(entry.id, event.currentTarget)}
                 onKeyDown={(event) => {
                   if (event.altKey || event.ctrlKey || event.metaKey) return
                   const next = cardIndexForKey(event.key, i)
@@ -80,9 +96,10 @@ export default function ExperienceDeck({ selectedId, onSelect }: ExperienceDeckP
                   event.preventDefault()
                   const target = hand[next]
                   if (!target) return
-                  const buttons = event.currentTarget.closest('ul')?.querySelectorAll('button')
-                  buttons?.[next]?.focus()
-                  onSelect(target.entry.id)
+                  const button = event.currentTarget.closest('ul')?.querySelectorAll('button')[next]
+                  if (!button) return
+                  button.focus()
+                  selectRole(target.entry.id, button)
                 }}
               >
                 <span className="deck__stamp">
@@ -125,7 +142,7 @@ export default function ExperienceDeck({ selectedId, onSelect }: ExperienceDeckP
         })}
       </ul>
 
-      <div className="deck__detail" id="experience-detail" aria-live="polite" aria-atomic="true">
+      <div ref={detail} className="deck__detail" id="experience-detail" aria-live="polite" aria-atomic="true">
         {selected && (
           <div key={selected.id} className="deck__record">
             <p className="deck__detail-when">

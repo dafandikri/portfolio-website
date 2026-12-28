@@ -47,7 +47,9 @@
     linear-gradient(to bottom, rgba(0, 7, 8, 0.16), rgba(1, 8, 7, 0.42)),
     url('../../assets/img/jurassic-park-jungle-night.webp') center / cover no-repeat,
     #020807;
-  opacity: var(--environment-strength, 0);
+  /* Establish the jungle during the approach, including when WebGL is off.
+     The first scroll beat brings the light up to the full gate exposure. */
+  opacity: calc(0.72 + var(--environment-strength, 0) * 0.28);
   transform: scale(var(--gate-dolly-scale, 1)) translateY(var(--gate-dolly-y, 0%));
   transform-origin: 50% 56%;
   will-change: transform;
@@ -112,20 +114,19 @@
 }
 
 .gate__canvas.is-ready {
-  opacity: var(--gate-model-strength, 0);
+  /* Also hide the last rendered WebGL frame during a jump to the gallery.
+     It must stay hidden through the entire book transition. */
+  opacity: calc(var(--gate-model-strength, 0) * (1 - var(--project-strength, 0)));
   filter: none;
   transform: none;
-}
-
-.gate__stage.is-projects .gate__canvas.is-ready {
-  opacity: 0.12;
-  filter: brightness(0.45) saturate(0.62) blur(1.5px);
 }
 
 /* ParkScene keeps its own image as a standalone fallback, but inside the gate
    it becomes transparent so there is only one jungle world and no crossfade
    between two differently scaled copies of the same plate. */
-.gate__projects .park { background: transparent; }
+@media (min-width: 861px) and (min-height: 721px) and (prefers-reduced-motion: no-preference) {
+  .gate__projects .park { background: transparent; }
+}
 
 /* --------------------------------------------------------------------------
  * Asset credit
@@ -320,12 +321,13 @@
   top: 52%;
   width: min(72vw, 52rem);
   aspect-ratio: 1;
-  margin-top: min(-36vw, -26rem);
+  margin-top: max(-36vw, -26rem);
   border: clamp(1px, 0.16vw, 2px) solid rgba(255, 206, 140, 0.62);
   border-radius: 50%;
   -webkit-mask-image: linear-gradient(to right, transparent 14%, #000 55%, transparent 96%);
   mask-image: linear-gradient(to right, transparent 14%, #000 55%, transparent 96%);
   animation: gate-echo 1.35s ease-out infinite;
+  animation-play-state: var(--roar-loop, paused);
   filter: drop-shadow(0 0 0.7rem rgba(255, 151, 52, 0.34));
 }
 
@@ -346,6 +348,7 @@
   background: radial-gradient(ellipse at left, rgba(210, 147, 70, 0.18), transparent 68%);
   filter: blur(1.4rem);
   animation: gate-roar-dust 0.48s ease-in-out infinite alternate;
+  animation-play-state: var(--roar-loop, paused);
 }
 
 @keyframes gate-echo {
@@ -392,7 +395,7 @@
 
   .gate__picture,
   .gate__roar {
-    height: 100svh;
+    display: none;
   }
 
   .gate__projects {

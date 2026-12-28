@@ -251,7 +251,10 @@ export default function Hoverboard3D({ onVisibilityChange }: Hoverboard3DProps) 
         const flightProgress = (time % cycleDuration) / cycleDuration
         const flightDirection = flightCycle % 2 === 0 ? 1 : -1
         const orbitAngle = flightProgress * Math.PI * 2
-        const lateralVelocity = flightDirection + Math.cos(orbitAngle) * 0.16
+        // The derivative of the cosine flight path is zero at either turn.
+        // Let the board level out and the slipstream dissipate before it banks
+        // the other way, instead of snapping 15 degrees in a single frame.
+        const lateralVelocity = flightDirection * Math.sin(orbitAngle / 2)
         const gust = Math.sin(time * 1.74) * 0.045 + Math.sin(time * 0.53) * 0.06
         // Alternate edge-to-edge passes. A small circular offset gives each
         // crossing a loop without ever parking the prop behind the cards.
@@ -292,15 +295,13 @@ export default function Hoverboard3D({ onVisibilityChange }: Hoverboard3DProps) 
           streak.position.x = -flightDirection * (1.02 + flow * 1.55)
           streak.position.y = -0.08 - flow * 0.16 + Math.sin(time * 2.1 + phase * 8) * 0.025
           streak.scale.x = 0.45 + flow * 1.15
-          material.opacity = Math.sin(Math.PI * flow) * (0.1 + Math.abs(lateralVelocity) * 0.1)
+          material.opacity = Math.sin(Math.PI * flow) * Math.abs(lateralVelocity) * 0.2
         })
       }
       renderer.render(scene, camera)
       announceBoardVisibility()
       frame = window.requestAnimationFrame(draw)
     }
-
-    frame = window.requestAnimationFrame(draw)
 
     const textureLoader = new TextureLoader()
     Promise.all([
@@ -363,8 +364,9 @@ export default function Hoverboard3D({ onVisibilityChange }: Hoverboard3DProps) 
       loaded = true
       motionElapsed = 0
       previousFrameAt = performance.now()
-      renderer.render(scene, camera)
-      announceBoardVisibility()
+      // Start in the correct pose. Never render an empty canvas on every
+      // frame while waiting for the download or after a failed request.
+      if (visible) frame = window.requestAnimationFrame(draw)
     }).catch(() => {
       // The experience remains usable if a model request is interrupted.
     })
@@ -375,7 +377,7 @@ export default function Hoverboard3D({ onVisibilityChange }: Hoverboard3DProps) 
           const nextVisible = Boolean(entry?.isIntersecting)
           if (nextVisible === visible) return
           visible = nextVisible
-          if (visible) {
+          if (visible && loaded) {
             previousFrameAt = performance.now()
             frame = window.requestAnimationFrame(draw)
           }

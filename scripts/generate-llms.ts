@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { card, projects, experiences, awards, skills, contacts } from '../src/data/index.ts'
 import type { AwardPerson } from '../src/data/schema.ts'
 
-const ORIGIN = 'https://dafandikri.dev'
+const ORIGIN = 'https://www.dafandikri.dev'
 
 const featured = projects.filter((project) => project.featured)
 const archived = projects.length - featured.length
@@ -114,9 +114,9 @@ const structured = {
   url: `${ORIGIN}/`,
   image: `${ORIGIN}/profile.png`,
   jobTitle: card.role,
-  email: 'mailto:dafandikri@gmail.com',
+  email: card.email.href,
   homeLocation: { '@type': 'Place', name: 'Jakarta, Indonesia' },
-  alumniOf: { '@type': 'CollegeOrUniversity', name: card.affiliation.name },
+  affiliation: { '@type': 'CollegeOrUniversity', name: card.affiliation.name },
   award: awards.map((a) => `${a.title}, ${a.event} (${a.host}, ${a.date})`),
   knowsAbout: skills.map((skill) => skill.name),
   sameAs: contacts.filter((line) => line.external).map((line) => line.href),
@@ -130,7 +130,18 @@ const before = html.slice(0, html.indexOf(START) + START.length)
 const after = html.slice(html.indexOf(END))
 const block = `\n    <script type="application/ld+json">\n${JSON.stringify(structured, null, 2)
   .split('\n').map((l) => '    ' + l).join('\n')}\n    </script>\n    `
-writeFileSync('index.html', before + block + after)
+// The static contact links must stay in sync with the live résumé, including
+// when a browser cannot start React or an old tab loses a lazy scene bundle.
+const escapeHtml = (value: string) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+  .replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+const fallback = contacts.map(({ href, role }) =>
+  `      <a href="${escapeHtml(href)}">${role === 'Resume' ? 'Résumé (PDF)' : escapeHtml(role)}</a>`,
+).join('\n')
+const page = (before + block + after).replace(
+  /<!-- contact:start -->[\s\S]*?<!-- contact:end -->/,
+  () => `<!-- contact:start -->\n${fallback}\n      <!-- contact:end -->`,
+)
+writeFileSync('index.html', page)
 console.log(`\u2713 index.html JSON-LD \u2014 ${structured.award.length} awards, ${structured.knowsAbout.length} skills`)
 
 /* Same reason as the rest of this script: a hand-edited lastmod is a date that

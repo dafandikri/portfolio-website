@@ -8,6 +8,7 @@ import {
   DirectionalLight,
   Group,
   HemisphereLight,
+  LoadingManager,
   Material,
   Mesh,
   MeshBasicMaterial,
@@ -39,12 +40,14 @@ const DOLLY_NEAR = 0.12
 export function createGateModel(canvas: HTMLCanvasElement, onReady: () => void) {
   let disposed = false
   const gl = new WebGLRenderer({ canvas, antialias: true, alpha: true })
-  gl.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   gl.outputColorSpace = SRGBColorSpace
   gl.toneMapping = ACESFilmicToneMapping
   gl.toneMappingExposure = 0.76
   gl.shadowMap.enabled = true
   gl.shadowMap.type = PCFSoftShadowMap
+  // Only the doors move through the moonlight. The torch lights, camera
+  // and tiny flame meshes do not change this 1536px shadow map.
+  gl.shadowMap.autoUpdate = false
 
   const scene = new Scene()
   scene.background = null
@@ -74,7 +77,10 @@ export function createGateModel(canvas: HTMLCanvasElement, onReady: () => void) 
   rim.position.set(-1.5, 0.4, -2.2)
   scene.add(key, rim)
 
-  const textures = new TextureLoader()
+  // A small geometry download can finish before the texture maps. Keep the
+  // jungle visible until the complete gate is ready to fade in.
+  const assets = new LoadingManager()
+  const textures = new TextureLoader(assets)
   const albedo = textures.load('/gate/albedo.jpg')
   albedo.colorSpace = SRGBColorSpace
   const ao = textures.load('/gate/ao.jpg')
@@ -102,7 +108,13 @@ export function createGateModel(canvas: HTMLCanvasElement, onReady: () => void) 
     intensity: number
   }> = []
 
-  new ColladaLoader().load(
+  assets.onLoad = () => {
+    if (disposed || !leftHinge || !rightHinge) return
+    ready = true
+    onReady()
+  }
+
+  new ColladaLoader(assets).load(
     '/gate/gate.dae',
     (collada) => {
       if (disposed || !collada?.scene) return
@@ -276,8 +288,6 @@ export function createGateModel(canvas: HTMLCanvasElement, onReady: () => void) 
       }
 
       scene.add(model)
-      ready = true
-      onReady()
     },
   )
 
@@ -290,13 +300,18 @@ export function createGateModel(canvas: HTMLCanvasElement, onReady: () => void) 
     if (w !== width || h !== height) {
       width = w
       height = h
+      // Cap the full-screen multisample buffer on large Retina displays.
+      // At normal laptop sizes the gate still renders at native resolution.
+      gl.setPixelRatio(Math.min(window.devicePixelRatio, 2, Math.sqrt(4_000_000 / (w * h))))
       gl.setSize(w, h, false)
+      gl.shadowMap.needsUpdate = true
       camera.aspect = w / h
       camera.updateProjectionMatrix()
     }
 
     if (leftHinge && rightHinge) {
       // Both leaves swing away from the camera and into the park.
+      if (leftHinge.rotation.y !== motion.doorAngle) gl.shadowMap.needsUpdate = true
       leftHinge.rotation.y = motion.doorAngle
       rightHinge.rotation.y = -motion.doorAngle
     }

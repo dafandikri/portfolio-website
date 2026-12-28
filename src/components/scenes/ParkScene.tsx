@@ -74,11 +74,9 @@ export function ProjectMediaView({
 
   if (media.kind === 'video') {
     const shouldLoad = mode === 'detail' || (active && inView)
-    // A short paddock loop can have a separate complete, lightweight recording
-    // in the dossier. The HD recording remains a direct link below the player.
-    const source = mode === 'detail'
-      ? media.detailSrc ?? media.previewSrc ?? media.src
-      : media.previewSrc ?? media.src
+    // Reserve the small loops for the grid. In the larger player the product
+    // UI needs to stay legible, including when the browser enters fullscreen.
+    const source = mode === 'detail' ? media.detailSrc ?? media.src : media.previewSrc ?? media.src
 
     return (
       <>
@@ -93,7 +91,7 @@ export function ProjectMediaView({
           muted
           playsInline
           controls={mode === 'detail'}
-          controlsList={mode === 'detail' ? 'nofullscreen noremoteplayback' : undefined}
+          controlsList={mode === 'detail' ? 'noremoteplayback' : undefined}
           disablePictureInPicture={mode === 'detail'}
           disableRemotePlayback={mode === 'detail'}
           preload={mode === 'detail' ? 'auto' : 'none'}
@@ -171,51 +169,68 @@ function ProjectLogoPlaque({ project, placement }: {
   const logo = PROJECT_LOGOS[project.image]
   if (!logo) return null
 
-  const className = `park__project-logo park__project-logo--${placement} ${
-    project.liveLink === '#' ? 'park__project-logo--static' : 'park__project-logo--linked'
-  }`
-  const image = <img src={logo.src} alt={project.liveLink === '#' ? `${logo.label} logo` : ''} />
-
-  /* SIRA is a real product identity but its deployment is intentionally private.
-     Keeping the plaque as a span communicates the identity without inventing a
-     public destination. Every live product gets a native sibling anchor. */
-  if (project.liveLink === '#') {
-    return <span className={className} title={`${logo.label} · private product`}>{image}</span>
+  const className = `park__project-logo park__project-logo--${placement}`
+  // Once inside a project the labelled action below its title owns the link.
+  if (placement === 'detail' || project.liveLink === '#') {
+    return (
+      <span className={`${className} park__project-logo--static`}>
+        <img src={logo.src} alt={placement === 'detail' ? '' : `${logo.label} logo`} />
+      </span>
+    )
   }
 
   return (
     <a
-      className={className}
+      className={`${className} park__project-logo--linked`}
       href={project.liveLink}
       {...projectTarget(project.liveLink)}
       aria-label={`Visit ${logo.label} (opens in a new tab)`}
       title={`Visit ${logo.label}`}
     >
-      {image}
+      <img src={logo.src} alt="" />
     </a>
   )
 }
 
 function ProjectLinks({ project }: { project: Project }) {
-  /* The identity plaque is the one live-product destination in both views.
-     Repeating the same URL as “Open live app” beneath it made the dossier offer
-     two controls for one action. This row now exists only for source access. */
-  if (project.repoLink === '#') return null
-
   return (
     <p className="park__links">
-      <a className="park__link" href={project.repoLink} {...projectTarget(project.repoLink)}>
-        <svg className="park__source-icon" viewBox="0 0 18 18" aria-hidden="true">
-          <path d="m6.2 4.2-4 4.8 4 4.8M11.8 4.2l4 4.8-4 4.8M10.5 2.5l-3 13" />
-        </svg>
-        Source
-      </a>
+      {project.liveLink === '#' ? (
+        <span className="park__private">{project.liveLabel}</span>
+      ) : (
+        <a className="park__link" href={project.liveLink} {...projectTarget(project.liveLink)}>
+          {project.liveLabel}
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M4 14 14 4M5 4h9v9" />
+          </svg>
+        </a>
+      )}
+      {project.repoLink !== '#' && (
+        <a className="park__link" href={project.repoLink} {...projectTarget(project.repoLink)}>
+          <svg className="park__source-icon" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="m6.2 4.2-4 4.8 4 4.8M11.8 4.2l4 4.8-4 4.8M10.5 2.5l-3 13" />
+          </svg>
+          Source
+        </a>
+      )}
     </p>
+  )
+}
+
+function ProjectTitle({ title }: { title: string }) {
+  const [name, subtitle] = title.split(' — ')
+  return (
+    <h3 id="project-detail-title" className="park__detail-title" aria-label={title}>
+      {name}
+      {subtitle && <small>{subtitle}</small>}
+    </h3>
   )
 }
 
 const featuredProjects = projectsData.filter((project) => project.featured)
 const archivedProjects = projectsData.filter((project) => !project.featured)
+const techLabels: Readonly<Record<string, string>> = { nextjs: 'Next.js', tailwind: 'Tailwind CSS' }
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 export const PADDOCK_OPEN_MS = 120
 
 /**
@@ -227,17 +242,46 @@ export const PADDOCK_OPEN_MS = 120
 export default function ParkScene({ active = true }: { active?: boolean }) {
   const [openingIndex, setOpeningIndex] = useState<number | null>(null)
   const [openIndex, setOpenIndex] = useState<number | null>(null)
-  const [previewsPaused, setPreviewsPaused] = useState(
-    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
+  const [previewsPaused, setPreviewsPaused] = useState(() => window.matchMedia(reducedMotionQuery).matches)
   const [detailStartAt, setDetailStartAt] = useState(0)
-  const detailRef = useRef<HTMLElement>(null)
+  const detailRef = useRef<HTMLDivElement>(null)
+  const archiveRef = useRef<HTMLDetailsElement>(null)
   const openingTimerRef = useRef<number | null>(null)
   const openingVideoRef = useRef<HTMLVideoElement | null>(null)
   const openingTriggerRef = useRef<HTMLButtonElement | null>(null)
   const hadOpenPaddockRef = useRef(false)
   const openProject = openIndex === null ? null : featuredProjects[openIndex]!
   const openMedia = openProject ? projectMedia(openProject.image) : null
+
+  useEffect(() => {
+    const archive = archiveRef.current
+    if (!archive) return
+    if (!active) {
+      archive.open = false
+      return
+    }
+
+    // The archive overlays part of the grid. Moving on to a different control
+    // must leave its focus ring and the project underneath fully visible.
+    const dismiss = (event: Event) => {
+      if (archive.open && event.target instanceof Node && !archive.contains(event.target)) {
+        archive.open = false
+      }
+    }
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+    }
+  }, [active])
+
+  useEffect(() => {
+    const preference = window.matchMedia(reducedMotionQuery)
+    const followPreference = () => setPreviewsPaused(preference.matches)
+    preference.addEventListener('change', followPreference)
+    return () => preference.removeEventListener('change', followPreference)
+  }, [])
 
   const clearOpeningTimer = () => {
     if (openingTimerRef.current === null) return
@@ -255,14 +299,6 @@ export default function ParkScene({ active = true }: { active?: boolean }) {
     if (openingIndex !== null || openIndex !== null) return
 
     const selectedMedia = projectMedia(featuredProjects[index]!.image)
-    if (selectedMedia?.kind === 'video') {
-      // Begin filling the HTTP cache while the physical gate opens. On a cold
-      // visit this turns the transition time into useful loading time instead
-      // of showing a frozen first frame after the dossier appears.
-      void fetch(selectedMedia.detailSrc ?? selectedMedia.previewSrc ?? selectedMedia.src, { cache: 'force-cache' })
-        .catch(() => undefined)
-    }
-
     openingTriggerRef.current = button
     openingVideoRef.current = button.querySelector('video')
     // A short highlight loop and the complete launch tell different parts of
@@ -272,7 +308,7 @@ export default function ParkScene({ active = true }: { active?: boolean }) {
       && selectedMedia.detailSrc !== selectedMedia.previewSrc
       ? 0
       : openingVideoRef.current?.currentTime ?? 0
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reducedMotion = window.matchMedia(reducedMotionQuery).matches
     if (reducedMotion) {
       setDetailStartAt(detailTime())
       setOpenIndex(index)
@@ -289,11 +325,12 @@ export default function ParkScene({ active = true }: { active?: boolean }) {
   }
 
   useEffect(() => {
-    if (openIndex === null) return
+    if (openIndex === null && openingIndex === null) return
 
     detailRef.current?.focus({ preventScroll: true })
     const containDialogFocus = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        if (document.fullscreenElement) return
         if (openingTimerRef.current !== null) {
           window.clearTimeout(openingTimerRef.current)
           openingTimerRef.current = null
@@ -325,7 +362,7 @@ export default function ParkScene({ active = true }: { active?: boolean }) {
     }
     window.addEventListener('keydown', containDialogFocus)
     return () => window.removeEventListener('keydown', containDialogFocus)
-  }, [openIndex])
+  }, [openIndex, openingIndex])
 
   useEffect(() => {
     if (openIndex === null) return
@@ -479,8 +516,20 @@ export default function ParkScene({ active = true }: { active?: boolean }) {
       </ul>
 
       <div className="park__controls">
-        <details className="park__archive">
-          <summary>Archive projects <span>{String(archivedProjects.length).padStart(2, '0')}</span></summary>
+        <details
+          ref={archiveRef}
+          className="park__archive"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') event.currentTarget.open = false
+          }}
+        >
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path className="park__archive-chevron" d="M4 16 12 8 20 16" />
+              <path className="park__archive-dismiss" d="M5 5l14 14M5 19 19 5" />
+            </svg>
+            Archive projects <span>{String(archivedProjects.length).padStart(2, '0')}</span>
+          </summary>
           <ul>
             {archivedProjects.map((project) => (
               <li key={project.title}>
@@ -492,7 +541,7 @@ export default function ParkScene({ active = true }: { active?: boolean }) {
         </details>
         <button type="button" className="park__toggle" onClick={() => setPreviewsPaused(!previewsPaused)}>
           <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d={previewsPaused ? 'M4 2v12l10-6Z' : 'M3 2h3v12H3zm7 0h3v12h-3z'} />
+            <path d={previewsPaused ? 'M3 2v12l10-6Z' : 'M3 2h3v12H3zm7 0h3v12h-3z'} />
           </svg>
           {previewsPaused ? 'Play previews' : 'Pause previews'}
         </button>
@@ -507,7 +556,7 @@ export default function ParkScene({ active = true }: { active?: boolean }) {
             tabIndex={-1}
             onClick={closePaddock}
           />
-          <article
+          <div
             ref={detailRef}
             className="park__detail"
             role="dialog"
@@ -515,17 +564,24 @@ export default function ParkScene({ active = true }: { active?: boolean }) {
             aria-labelledby="project-detail-title"
             tabIndex={-1}
           >
-            <button type="button" className="park__detail-close" onClick={closePaddock}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M21 12H4m7-7-7 7 7 7" />
-              </svg>
-              Return to paddocks
-            </button>
-
-            <div className="park__detail-media">
+            <header className="park__detail-bar">
               <p className="park__detail-feed-label">
                 Project {String(openIndex + 1).padStart(2, '0')} · {openProject.year}
               </p>
+              <button
+                type="button"
+                className="park__detail-close"
+                aria-label="Return to paddocks"
+                title="Return to paddocks"
+                onClick={closePaddock}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 5l14 14M5 19 19 5" />
+                </svg>
+              </button>
+            </header>
+
+            <div className="park__detail-media">
               <div className="park__detail-viewport">
                 <ProjectMediaView media={openMedia} mode="detail" startAt={detailStartAt} />
               </div>
@@ -561,25 +617,25 @@ export default function ParkScene({ active = true }: { active?: boolean }) {
               </div>
             </div>
 
-            <div className="park__detail-copy">
+            <div className="park__detail-copy" tabIndex={0} role="region" aria-label="Project notes">
               <div className="park__detail-heading-row">
                 <div>
                   <p className="park__detail-context">{openProject.context}</p>
-                  <h3 id="project-detail-title" className="park__detail-title">{openProject.title}</h3>
+                  <ProjectTitle title={openProject.title} />
                 </div>
                 <ProjectLogoPlaque project={openProject} placement="detail" />
               </div>
+              <ProjectLinks project={openProject} />
               <p className="park__detail-text">{openProject.description}</p>
+              <ul className="park__chips" aria-label="Technology stack">
+                {openProject.techStack.map((tech) => <li key={tech}>{techLabels[tech] ?? tech}</li>)}
+              </ul>
               <p className="park__detail-section-label">Field notes</p>
               <ul className="park__features" aria-label="Project features">
                 {openProject.features.map((feature) => <li key={feature}>{feature}</li>)}
               </ul>
-              <ul className="park__chips" aria-label="Technology stack">
-                {openProject.techStack.map((tech) => <li key={tech} className="park__chip">{tech}</li>)}
-              </ul>
-              <ProjectLinks project={openProject} />
             </div>
-          </article>
+          </div>
         </>
       )}
     </section>

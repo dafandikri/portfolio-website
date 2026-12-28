@@ -1,4 +1,5 @@
-import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
+import { useInView } from '../../hooks/useInView'
 import { useScrollProgress } from '../../hooks/useScrollProgress'
 import './DepartureScene.css'
 
@@ -201,7 +202,15 @@ function Track({ side }: { side: 'left' | 'right' }) {
 }
 
 export default function DepartureScene() {
-  const ref = useScrollProgress<HTMLElement>('--progress', 'pin')
+  // Scrubbing remains reversible, but the live effects only run during their
+  // own part of the shot. The plate can remain in view after the pin releases.
+  const [stageRef, visible] = useInView<HTMLDivElement>('-32px 0px')
+  const syncEffects = useCallback((progress: number) => {
+    const stage = stageRef.current
+    stage?.toggleAttribute('data-fire', progress > LAY_FROM && progress < 0.7)
+    stage?.toggleAttribute('data-plate', progress > 0.6)
+  }, [stageRef])
+  const ref = useScrollProgress<HTMLElement>('--progress', 'pin', syncEffects)
   const { plateRef, pokePlate } = usePlateImpulse()
 
   return (
@@ -228,21 +237,13 @@ export default function DepartureScene() {
               result="goo"
             />
             {/* Then chew the merged edge so it licks rather than bulges. */}
-            <feTurbulence type="fractalNoise" baseFrequency="0.02 0.055" numOctaves="2" seed="5">
-              <animate
-                attributeName="seed"
-                dur="1.6s"
-                values="5;40;5"
-                repeatCount="indefinite"
-                calcMode="discrete"
-              />
-            </feTurbulence>
+            <feTurbulence type="fractalNoise" baseFrequency="0.02 0.055" numOctaves="2" seed="5" />
             <feDisplacementMap in="goo" scale="9" xChannelSelector="R" yChannelSelector="G" />
           </filter>
         </defs>
       </svg>
 
-      <div className="departure__stage">
+      <div ref={stageRef} className="departure__stage" data-visible={visible}>
         <div className="departure__wash" />
 
         <div className="departure__road">

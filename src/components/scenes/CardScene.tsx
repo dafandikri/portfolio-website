@@ -11,7 +11,7 @@ export default function CardScene() {
   return (
     <section id="home" className="scene scene--card" aria-label="Business card introduction">
       <BusinessCard onReady={markReady} />
-      <p className="opening-credit"><span>EA</span>Portfolio / {new Date().getFullYear()}</p>
+      <p className="opening-credit" aria-hidden="true">EA</p>
       <nav className="opening-links" aria-label="Explore the portfolio">
         {sections.slice(1).map(({ id, label }, i) => (
           <a href={'#' + id} key={id}>

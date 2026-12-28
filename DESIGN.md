@@ -271,7 +271,12 @@ thin the strokes visibly at these sizes.
 
 The opening and closing shots share a walnut desk. The business card keeps
 its borderless white stock, original type and hand delivery. The scene links
-and the clapperboard menu sit outside the card.
+and the clapperboard menu sit outside the card. Only the EA monogram appears
+in the top left. On phones the menu appears after the first 64px of scrolling.
+The opening arrow plays the departure. Scrolling, touching the screen or
+pressing a key interrupts it. The chapter links jump directly to the content.
+The menu uses stills from each scene and marks the current location even
+when the reader has scrolled away from a bookmarked chapter.
 
 Visitors can scroll or follow a chapter link. The opening is eager and later
 chapters load on approach or on request. The departure occupies 235svh.

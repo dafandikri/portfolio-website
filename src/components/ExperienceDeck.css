@@ -51,7 +51,7 @@
     0 2px 0 #0e1517, 0 3px 0 #777063, 0 5px 0 #151515,
     0 1.1rem 1.75rem -0.6rem #000e;
   color: #f7f0e4;
-  text-align: left;
+  text-align: center;
   font-family: 'Helvetica Neue', Arial, sans-serif;
   cursor: pointer;
   touch-action: manipulation;
@@ -101,6 +101,7 @@
   text-wrap: balance;
 }
 
+.deck__role { flex: 1; display: grid; place-items: center; }
 .deck__org { margin-top: auto; }
 
 /* Keep the outside link a separate target from the date itself. */
@@ -180,7 +181,7 @@
   margin: 0;
   font: 400 clamp(1rem, 1.2vw, 1.125rem)/1.55 'Helvetica Neue', Arial, sans-serif;
   color: #d3dcdf;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .deck__cv {
@@ -259,6 +260,12 @@
 }
 
 @media (max-width: 360px) {
+  .deck__card { --card-inset: 0.325rem; }
+  .deck__stamp { font-size: 0.625rem; }
+  .deck__detail { margin-top: 1.5rem; }
+}
+
+@media (max-width: 319px) {
   .deck__hand { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

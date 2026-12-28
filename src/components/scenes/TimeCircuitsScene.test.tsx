@@ -71,6 +71,25 @@ describe('TimeCircuitsScene', () => {
     expect(destination.querySelector(`[data-display="${target.year}"]`)).not.toBeNull()
   })
 
+  it('reveals an offscreen story without scrolling the selected role out of view', async () => {
+    const { container } = render(<TimeCircuitsScene />)
+    const card = screen.getByRole('button', { name: fullTitle(timeline[2]!.entry) })
+    const story = container.querySelector('#experience-detail')!
+    const scrollBy = vi.fn()
+    vi.stubGlobal('scrollBy', scrollBy)
+    vi.spyOn(card, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 200, 100, 160))
+    vi.spyOn(story, 'getBoundingClientRect')
+      .mockReturnValueOnce(new DOMRect(0, innerHeight, 300, 260))
+      .mockReturnValue(new DOMRect(0, 300, 300, 160))
+
+    fireEvent.click(card)
+    await new Promise(requestAnimationFrame)
+    expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ top: 132 }))
+    fireEvent.click(card)
+    await new Promise(requestAnimationFrame)
+    expect(scrollBy).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps focus, the selected card and its story together during keyboard navigation', () => {
     const { container } = render(<TimeCircuitsScene />)
 

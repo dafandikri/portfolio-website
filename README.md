@@ -6,7 +6,7 @@ My portfolio as a software engineer and computer science student at Universitas 
 
 | Environment | URL | Stack |
 |-------------|-----|-------|
-| Production | [dafandikri.dev](https://dafandikri.dev) | Vercel (CDN, auto-deploy) |
+| Production | [dafandikri.dev](https://www.dafandikri.dev/) | Vercel (CDN, auto-deploy) |
 | Infra Demo | [k8s.dafandikri.dev](https://k8s.dafandikri.dev) | k3s on DigitalOcean Droplet |
 
 ## Earlier PageSpeed results
@@ -85,7 +85,25 @@ git switch redesign/portfolio
 pnpm exec vite build
 ```
 
-These commands use each version’s checked-in metadata and rebuild the local output. Deployment is separate.
+These commands rebuild the local output. Switching branches does not change the live site.
+
+To roll back production from the redesign release, create a new commit on
+`main` that restores the tracked site at `57bb7ce`. Review the staged diff and
+run the quality checks before pushing. The original commit stays in the
+history even if the local backup branch is unavailable.
+
+```bash
+# Run from the repository root on the clean redesign release
+git switch main
+git restore --source=57bb7ce --staged --worktree -- .
+git diff --cached --stat
+pnpm lint && pnpm typecheck && pnpm validate-data && pnpm test:cov && pnpm exec vite build
+git commit -m "Restore the pre-redesign portfolio"
+git push origin main
+```
+
+For later releases, review any work added after the redesign before restoring
+the whole tree.
 
 ## Development
 
@@ -192,7 +210,7 @@ Planning to showcase hobbies through embedded content:
 - **LinkedIn**: [linkedin.com/in/dafandikri](https://linkedin.com/in/dafandikri)
 - **GitHub**: [github.com/dafandikri](https://github.com/dafandikri)
 - **Instagram**: [@dafandikri](https://instagram.com/dafandikri)
-- **Website**: [dafandikri.dev](https://dafandikri.dev)
+- **Website**: [dafandikri.dev](https://www.dafandikri.dev/)
 
 ## License
 
@@ -200,4 +218,4 @@ MIT — see [LICENSE](LICENSE).
 
 ---
 
-**Built with React + Vite · Deployed on Vercel & k3s · Styled like it's 1995**
+**Built with React, TypeScript, Vite and Three.js.**

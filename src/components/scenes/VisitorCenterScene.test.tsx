@@ -202,6 +202,17 @@ describe('VisitorCenterScene', () => {
     }
   })
 
+  it('closes the roster with Escape and returns focus to the summary', async () => {
+    const { container, user } = await renderAward('Favorite Finalist')
+    const roster = container.querySelector('details')!
+    const summary = roster.querySelector('summary')!
+    await user.click(summary)
+    roster.querySelector('a')!.focus()
+    await user.keyboard('{Escape}')
+    expect(roster.open).toBe(false)
+    expect(summary).toHaveFocus()
+  })
+
   it('links the mentor in the Best Presentation shoutout', async () => {
     const { award } = await renderAward('Best Presentation')
     const mentor = award.mentor!

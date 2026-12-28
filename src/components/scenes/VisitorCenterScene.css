@@ -614,7 +614,7 @@
 .x-leaf__roster summary::-webkit-details-marker { display: none; }
 
 .x-leaf__roster summary::after {
-  content: '+';
+  content: '';
   grid-column: 2;
   grid-row: 1 / 3;
   display: grid;
@@ -623,10 +623,12 @@
   height: 1.75rem;
   border: 1.5px solid currentColor;
   border-radius: 50%;
-  font: 500 1.2rem/1 var(--archive-body);
+  background:
+    linear-gradient(currentColor 0 0) center / .75rem 2px no-repeat,
+    linear-gradient(currentColor 0 0) center / 2px .75rem no-repeat;
 }
 
-.x-leaf__roster[open] summary::after { content: '\2212'; }
+.x-leaf__roster[open] summary::after { background-size: .75rem 2px, 0 0; }
 .x-leaf__roster summary:hover { background: #fff5ce80; }
 
 .x-leaf__roster summary span,
@@ -1167,9 +1169,10 @@
   }
 
   .x-book__leaf-btn { width: 2.875rem; height: 2.875rem; }
-  .x-book__leaf-btn svg { width: 1.35rem; }
+  .x-book__leaf-btn svg { width: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .x-book *, .x-book { animation: none; transition: none; }
+  .x-archive__wolverine { display: none; }
 }
