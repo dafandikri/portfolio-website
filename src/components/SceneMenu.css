@@ -1,0 +1,234 @@
+.scene-menu,
+.scene-index {
+  color: #fff2d9;
+  background: #171411;
+  border: 1px solid #e8d3af61;
+  box-shadow: 0 4px 28px #0e06063d;
+}
+
+.scene-menu {
+  position: fixed;
+  z-index: 50;
+  right: max(1.25rem, env(safe-area-inset-right));
+  top: max(.85rem, env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+  height: 2.75rem;
+  padding: 0 1rem;
+  background: #18140ffa;
+  border-radius: 3px;
+  font: 600 .69rem/1 ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+  cursor: pointer;
+}
+
+.scene-menu svg,
+.scene-index svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.scene-menu:hover,
+.scene-index button:hover {
+  background: #ffedcb;
+  color: #211608;
+}
+
+.scene-menu:focus-visible,
+.scene-index :focus-visible,
+.opening-links a:focus-visible {
+  outline: 2px solid #ffe3a3;
+  outline-offset: 3px;
+}
+
+body:has(.park.is-inspecting) .scene-menu {
+  visibility: hidden;
+}
+
+html:has(.scene-index[open]) {
+  overflow: hidden;
+}
+
+.scene-index {
+  position: fixed;
+  inset: max(.85rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) auto auto;
+  margin: 0;
+  width: min(25rem, 100% - 2.5rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border-radius: 4px;
+}
+
+.scene-index::backdrop {
+  background: #0b0705a6;
+  backdrop-filter: blur(5px);
+}
+
+.scene-index__sheet {
+  padding: .7rem 1.5rem 1.3rem;
+  background: linear-gradient(145deg, #322419, transparent 60%);
+}
+
+.scene-index header,
+.scene-index a {
+  display: flex;
+  align-items: center;
+}
+
+.scene-index h2,
+.scene-index small,
+.opening-credit {
+  font: 500 .72rem/1.4 ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+
+.scene-index button {
+  margin: 0 -.6rem 0 auto;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: none;
+  color: inherit;
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+}
+
+.scene-index a {
+  padding: clamp(.5rem, 2svh, 1rem) 0;
+  gap: 1.1rem;
+  border-top: 1px solid #e7cba43b;
+  color: inherit;
+  font: 400 clamp(1.65rem, 7vw, 2.4rem)/1.18 var(--font-text);
+  text-decoration: none;
+}
+
+.scene-index small {
+  color: #dfb476;
+}
+
+.scene-index a svg {
+  margin-left: auto;
+}
+
+.scene-index a:is(:hover, :focus-visible) {
+  color: #ffcd88;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-index[open] { animation: scene-index-in .18s ease-out; }
+  .scene-index a svg { transition: transform .18s; }
+  .scene-index a:hover svg { transform: translateX(.25rem); }
+}
+
+@keyframes scene-index-in {
+  from { opacity: 0; transform: translateY(-.5rem); }
+}
+
+.opening-credit,
+.opening-links {
+  position: absolute;
+  color: #ffefd9;
+  text-shadow: 0 1px 5px #100600;
+}
+
+.opening-credit {
+  left: max(2rem, env(safe-area-inset-left));
+  top: max(.85rem, env(safe-area-inset-top));
+  height: 2.75rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+}
+
+.opening-credit span {
+  font: 600 2rem/.9 var(--font-sc);
+  letter-spacing: -.08em;
+  padding-right: .95rem;
+  border-right: 1px solid #ffdba279;
+}
+
+.opening-links {
+  bottom: max(10.5svh, 4.65rem);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.25rem, 3.5vw, 3.75rem);
+  white-space: nowrap;
+}
+
+.opening-links a {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 2.75rem;
+  color: inherit;
+  font: 500 clamp(1.125rem, 1.65vw, 1.6rem)/1.25 var(--font-sc);
+  letter-spacing: .025em;
+  text-decoration: none;
+}
+
+.opening-links small {
+  font: 400 .66rem/1 ui-monospace, monospace;
+  letter-spacing: .1em;
+  color: #edc68e;
+}
+
+.opening-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+
+@media (max-width: 760px) {
+  .scene-menu {
+    right: max(.75rem, env(safe-area-inset-right));
+    width: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .scene-menu span { display: none; }
+  .opening-credit { left: 1.15rem; font-size: .64rem; }
+  .opening-links { gap: 0 1.5rem; display: grid; grid-template-columns: 1fr 1fr; }
+  .opening-links a { font-size: 1.2rem; }
+}
+
+@media (max-height: 630px) {
+  .opening-links { bottom: 1.2rem; display: flex; gap: 1rem; }
+  .opening-links a { font-size: 1rem; }
+  .opening-links small, .scroll-cue { display: none; }
+}
+
+@media (max-height: 400px), (max-width: 350px) and (max-height: 630px) {
+  .opening-links { display: none; }
+}
+
+@media (min-width: 580px) and (max-width: 760px) and (max-height: 740px) {
+  .opening-links { display: flex; }
+}
+
+/* In short landscape viewports leave the entire card clear for tapping. */
+@media (orientation: landscape) and (max-height: 510px) {
+  .opening-links, .opening-credit, .scene-menu span { display: none; }
+  .scene-menu {
+    right: max(.75rem, env(safe-area-inset-right));
+    width: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .scene--card .stage {
+    padding-block: .625rem;
+    --card-w: min(100vw - 8rem, 40rem, 152svh);
+  }
+}

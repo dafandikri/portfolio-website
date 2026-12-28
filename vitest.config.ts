@@ -11,6 +11,7 @@ export default defineConfig({
       provider: 'v8',
       include: [
         'src/App.tsx',
+        'src/sceneNavigation.ts',
         'src/data/**/*.ts',
         'src/hooks/**/*.ts',
         'src/components/**/*.tsx',

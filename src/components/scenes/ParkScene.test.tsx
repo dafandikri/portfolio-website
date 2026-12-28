@@ -1,5 +1,6 @@
 import { act, cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { stubIntersectionObserver } from '../../test/setup'
 import { projectsData } from '../../data/projects'
 import ParkScene, { PADDOCK_OPEN_MS, ProjectMediaView } from './ParkScene'
 
@@ -20,12 +21,13 @@ const featured = projectsData.filter((project) => project.featured)
 const archived = projectsData.filter((project) => !project.featured)
 
 describe('ParkScene', () => {
-  it('shows six complete containment paddocks and a quieter earlier-work archive', () => {
+  it('shows seven complete containment paddocks and a quieter earlier-work archive', () => {
     const { container } = render(<ParkScene />)
 
     // Pinned rather than implied: the rest of this test derives its counts from
     // featured.length, which would keep passing if a project silently vanished.
-    expect(featured).toHaveLength(6)
+    expect(featured).toHaveLength(7)
+    expect(archived).toHaveLength(4)
     expect(screen.getByRole('heading', { level: 2, name: 'Projects' })).toBeInTheDocument()
     expect(container.querySelectorAll('.park__containment')).toHaveLength(featured.length)
     expect(container.querySelectorAll('.park__hazard')).toHaveLength(featured.length)
@@ -34,8 +36,8 @@ describe('ParkScene', () => {
     expect(container.querySelectorAll('.park__pylons i')).toHaveLength(featured.length * 2)
     expect(screen.getAllByText('Secure')).toHaveLength(featured.length)
     expect(screen.getByText('Project 01')).toBeInTheDocument()
-    expect(screen.getByText('Project 06')).toBeInTheDocument()
-    expect(container).not.toHaveTextContent(/Paddock 0[1-6]/)
+    expect(screen.getByText('Project 07')).toBeInTheDocument()
+    expect(container).not.toHaveTextContent(/Paddock 0[1-7]/)
     expect(screen.getByText('Archive projects', { exact: false })).toBeInTheDocument()
     archived.forEach((project) => expect(screen.getByText(project.title)).toBeInTheDocument())
   })
@@ -49,6 +51,7 @@ describe('ParkScene', () => {
 
     const destinations = new Map([
       ['Bursawatch', 'https://bursawatch.abhipraya.dev/'],
+      ['Monara', 'https://monara-finance.vercel.app/demo'],
       ['Boulder Coach', 'https://boulder-coach-gamma.vercel.app'],
       ['Talk-Active', 'https://talk-active-id.vercel.app'],
       ['Erdafa Andikri portfolio', 'https://dafandikri.dev'],
@@ -132,6 +135,42 @@ describe('ParkScene', () => {
       .toHaveAttribute('href', 'https://github.com/absolutepraya/bursawatch-engine')
     expect(within(dialog).getByRole('link', { name: 'Open HD walkthrough video in a new tab' }))
       .toHaveAttribute('href', '/bursawatch-launch.mp4')
+  })
+
+  it('opens the complete Monara demo from the start and credits its creator', () => {
+    render(<ParkScene />)
+    const trigger = screen.getByRole('button', { name: 'Monara, project 02' })
+    const preview = trigger.querySelector('video')!
+    expect(preview).toHaveAttribute('poster')
+    preview.currentTime = 5
+
+    act(() => trigger.click())
+    act(() => vi.advanceTimersByTime(PADDOCK_OPEN_MS))
+
+    const dialog = screen.getByRole('dialog', { name: 'Monara' })
+    const player = dialog.querySelector('video')!
+    act(() => player.dispatchEvent(new Event('loadedmetadata')))
+    expect(player.currentTime).toBe(0)
+    expect(player).toHaveAttribute('src', '/monara-demo.mp4')
+    expect(player).toHaveAttribute('controls')
+    expect(within(dialog).getByRole('link', { name: 'Product demo by Praya' }))
+      .toHaveAttribute('href', 'https://youtu.be/NkF_SbO0Zng')
+    expect(within(dialog).getByRole('link', { name: 'Source' }))
+      .toHaveAttribute('href', 'https://github.com/ZoeMohamed/Monara')
+    expect(within(dialog).getByRole('link', { name: 'Visit Monara (opens in a new tab)' }))
+      .toHaveAttribute('href', 'https://monara-finance.vercel.app/demo')
+  })
+
+  it('allows visitors to pause and restart the preview loops', () => {
+    const observers = stubIntersectionObserver()
+    render(<ParkScene />)
+    const preview = screen.getByRole('button', { name: 'Monara, project 02' }).querySelector('video')!
+    act(() => observers.find((observer) => observer.observed.has(preview))!.trigger(preview, true))
+    expect(preview).toHaveAttribute('src', '/monara-preview.mp4')
+    act(() => screen.getByRole('button', { name: 'Pause previews' }).click())
+    expect(preview).not.toHaveAttribute('src')
+    act(() => screen.getByRole('button', { name: 'Play previews' }).click())
+    expect(preview).toHaveAttribute('src', '/monara-preview.mp4')
   })
 
   it('opens a focused dossier with outcomes, technology and honest destinations', () => {

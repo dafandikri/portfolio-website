@@ -5,15 +5,23 @@
   transform: translateX(-50%);
   color: #fff4e2;
   filter: drop-shadow(0 1px 3px rgb(0 0 0 / 75%));
-  pointer-events: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
   opacity: 0;
 }
 
-/* The blood finishes landing at 3.12s on the same loaded-asset clock. */
-.scroll-cue.is-ready {
+.scroll-cue:focus-visible {
+  outline: 2px solid currentColor;
+  opacity: 1;
+  animation: none;
+}
+
+.scroll-cue.is-ready:not(:focus-visible) {
   animation:
-    cue-in 240ms ease-out 3200ms both,
-    cue-nudge 1500ms ease-in-out 3500ms 3;
+    cue-in 240ms ease-out 1200ms both,
+    cue-nudge 1500ms ease-in-out 1700ms 3;
 }
 
 @keyframes cue-in {
@@ -34,21 +42,8 @@
   }
 }
 
-/* The card can fill the viewport vertically on short landscape screens. */
-@media (orientation: landscape) and (max-height: 29rem) {
-  .scroll-cue {
-    top: calc(100svh - max(0.875rem, env(safe-area-inset-bottom)) - 1.375rem);
-    right: max(0.125rem, env(safe-area-inset-right));
-    bottom: auto;
-    left: auto;
-    width: 1.375rem;
-    height: 1.375rem;
-    transform: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .scroll-cue.is-ready {
+  .scroll-cue.is-ready:not(:focus-visible) {
     animation: none;
     opacity: 1;
   }

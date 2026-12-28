@@ -63,15 +63,19 @@ if (awards.length) {
   lines.push('## Awards', '')
   for (const award of awards) {
     const team = award.members ? `${award.members.length} members` : `${award.teamSize} members`
+    const project = award.projectTitle && award.projectTitle !== award.team ? ` for ${award.projectTitle}` : ''
     lines.push(
       `- **${award.title}**, ${award.event}, ${award.host}, ${award.date}. ` +
-        `Won with ${award.projectTitle ?? 'no listed project'} as ${award.team} (${team}). ${award.story}`,
+        `${award.team} (${team}) won${project}. ${award.story}`,
     )
     if (award.mentor) {
       lines.push(`  Huge shoutout to our mentor, ${formatAwardPerson(award.mentor)}! ${award.mentor.acknowledgment}`)
     }
     if (award.members) {
       lines.push(`  Team roster: ${award.members.map(formatAwardPerson).join(', ')}.`)
+    }
+    if (award.recapUrl) {
+      lines.push(`  [Event recap by ${award.partner.label}](${award.recapUrl})`)
     }
   }
   lines.push('')

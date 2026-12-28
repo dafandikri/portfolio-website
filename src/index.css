@@ -10,24 +10,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  height: 100%;
-}
-
-/*
- * The magnetism behind the timeline. `proximity` rather than `mandatory`:
- * mandatory can trap a visitor between snap points when a section is taller
- * than the viewport, whereas proximity settles when you are close and otherwise
- * leaves the scroll alone. Only elements that opt in with scroll-snap-align
- * actually catch.
- */
-html {
-  scroll-snap-type: y proximity;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-snap-type: none;
-  }
+  min-height: 100%;
 }
 
 #home,
@@ -42,8 +25,7 @@ body {
   background: var(--backdrop);
   color: var(--ink);
   font-family: var(--font-text);
-  /* The card is no longer the whole page — scenes follow it. */
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -68,8 +50,8 @@ body {
 }
 
 /* Match every unloaded chapter to the set that is about to arrive. Suspense
-   can then take as long as it needs without flashing the card scene's white
-   body background between two dark scenes. */
+   can then take as long as it needs without flashing the page background
+   between two dark scenes. */
 .deferred-scene[data-deferred-scene='departure'],
 .deferred-scene[data-deferred-scene='projects'] {
   --scene-fallback: #050403;
@@ -77,6 +59,23 @@ body {
 
 .deferred-scene[data-deferred-scene='experience'] {
   --scene-fallback: #030405;
+}
+
+/* Keep direct links in place while the intervening scenes load. */
+.deferred-scene[data-deferred-scene='departure'] {
+  --departure-height: 235svh;
+  min-height: var(--departure-height);
+}
+
+@media (min-width: 861px) and (min-height: 721px) and (prefers-reduced-motion: no-preference) {
+  .deferred-scene[data-deferred-scene='projects'] {
+    --gate-height: 700svh;
+    min-height: var(--gate-height);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deferred-scene[data-deferred-scene='departure'] { display: none; }
 }
 
 .deferred-scene__fallback {
@@ -109,4 +108,9 @@ body {
 ::selection {
   background: rgba(0, 0, 0, 0.82);
   color: var(--stock);
+}
+
+/* Programmatic chapter focus moves the next Tab into its controls. */
+:where(.scene, .park, .slate)[tabindex="-1"]:focus {
+  outline: none;
 }

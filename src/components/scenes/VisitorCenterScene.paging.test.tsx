@@ -1,59 +1,54 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { awardsData } from '../../data/awards'
+import type { Award } from '../../data/schema'
+import VisitorCenterScene from './VisitorCenterScene'
 
-/**
- * Paging only exists past a full spread, which the real data does not reach.
- * Stubbing the module is the only way to exercise the branch that visitors will
- * hit the moment a third award is added.
- */
-vi.mock('../../data/awards', async () => {
-  const actual = await vi.importActual<typeof import('../../data/awards')>('../../data/awards')
-  const first = actual.awardsData[0]!
-  const second = actual.awardsData[1]!
-  return {
-    awardsData: [
-      first,
-      second,
-      { ...first, title: 'Third Award', event: 'Third Event 2026' },
-    ],
-  }
-})
-
-const VisitorCenterScene = (await import('./VisitorCenterScene')).default
+// An award may precede its project page and photos. Exercise that state
+// independently of the complete, multi-award collection in the live archive.
+vi.mock('../../data/awards', () => ({
+  awardsData: [{
+    title: 'Jury Prize',
+    event: 'Campus Hackathon',
+    stage: 'Demo day',
+    host: 'Universitas Indonesia',
+    date: '1 June 2026',
+    team: 'Team Blue',
+    teamSize: 4,
+    projectTitle: null,
+    story: 'We presented a new way to explore campus.',
+    highlights: ['First public demo'],
+    productMark: { asset: 'sira', label: 'Campus map', href: null },
+    partner: { asset: 'ristek', label: 'RISTEK', href: 'https://ristek.cs.ui.ac.id/' },
+    presentation: 'static',
+  }] satisfies Award[],
+}))
 
 afterEach(cleanup)
 
-describe('VisitorCenterScene paging', () => {
-  it('offers controls once the awards outgrow a single spread', () => {
-    expect(awardsData).toHaveLength(3)
-    render(<VisitorCenterScene />)
-
-    expect(screen.getByRole('navigation', { name: 'Award pages' })).toBeInTheDocument()
-    expect(screen.getByText('Spread 1 of 2')).toBeInTheDocument()
-  })
-
-  it('shows one spread at a time and turns to the next', async () => {
+describe('a single award', () => {
+  it('omits paging controls and leaves keyboard focus on the active link', async () => {
     const user = userEvent.setup()
-    const { container } = render(<VisitorCenterScene />)
-
-    expect(container.querySelectorAll('.x-book__leaf')).toHaveLength(2)
-    expect(screen.getByRole('button', { name: /Previous/ })).toBeDisabled()
-
-    await user.click(screen.getByRole('button', { name: /Next/ }))
-
-    expect(screen.getByText('Spread 2 of 2')).toBeInTheDocument()
-    expect(container.querySelectorAll('.x-book__leaf')).toHaveLength(1)
-    expect(screen.getByRole('button', { name: /Next/ })).toBeDisabled()
-    expect(screen.getByRole('button', { name: /Previous/ })).toBeEnabled()
-  })
-
-  it('keeps both controls mounted so the row does not jump as you turn', () => {
     render(<VisitorCenterScene />)
 
-    // Disabled rather than removed at the ends.
-    expect(screen.getByRole('button', { name: /Previous/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Next/ })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Award pages' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /award/i })).toBeNull()
+    const partner = screen.getByRole('link', { name: /Visit RISTEK/ })
+    partner.focus()
+    await user.keyboard('{ArrowRight}{ArrowLeft}')
+    expect(partner).toHaveFocus()
+    expect(screen.getByRole('article', { name: 'Jury Prize' })).toBeInTheDocument()
+  })
+
+  it('keeps the team and record legible without a photo, roster, lesson or project URL', () => {
+    render(<VisitorCenterScene />)
+    const record = screen.getByRole('article', { name: 'Jury Prize' })
+
+    expect(record).toHaveTextContent('Team Blue · 4 members')
+    expect(record).toHaveTextContent('We presented a new way to explore campus.')
+    expect(within(record).getByRole('list', { name: 'Award facts' })).toHaveTextContent('First public demo')
+    expect(within(record).queryByRole('figure')).toBeNull()
+    expect(within(record).queryByRole('complementary')).toBeNull()
+    expect(within(record).getAllByRole('link')).toHaveLength(1)
   })
 })

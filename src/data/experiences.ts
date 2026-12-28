@@ -18,7 +18,7 @@ export const experiencesData: Experiences = {
         org: 'Interbio',
         date: 'June 2026 - Present',
         description:
-          'Analytics infrastructure for the facial-recognition middleware behind e-KTP. Moved dashboards off the live identity database onto a Debezium, Kafka and ClickHouse pipeline, cutting load from ten minutes to near zero.',
+          'I moved e-KTP dashboard queries off the live identity database. A new pipeline using Debezium, Kafka and ClickHouse cut load times from ten minutes to almost zero.',
         achievements: [
           'Migrated dashboard analytics off the live OLTP identity database onto a Change Data Capture pipeline, cutting load from roughly ten minutes to near zero',
         ],
@@ -37,7 +37,7 @@ export const experiencesData: Experiences = {
         org: 'Systatum',
         date: 'January 2026 - February 2026',
         description:
-          'Contributing to backend development using Crystal and Marten Framework, focusing on building scalable and efficient web application.',
+          'I built and optimized backend services for a web application using Crystal and the Marten framework.',
         achievements: [
           'Developed and optimized backend services using Crystal programming language',
         ],
@@ -59,7 +59,7 @@ export const experiencesData: Experiences = {
         org: 'Kementrans',
         date: 'July 2025 - August 2025',
         description:
-          'Collaborated with 2 other interns to build an automated training evaluation system using Google tools and scripting, speeding up admin tasks and certificate delivery.',
+          'Two other interns and I automated training evaluations and certificate delivery with Google Forms, Sheets and Slides. Our scripts made the admin process 75% faster.',
         achievements: [
           'Automated certificate design process using programming skills, increasing output efficiency by 4x and eliminating manual formatting',
           'Built automated evaluation system for training, integrating Google Forms, Sheets, Slides, and Autocrat',
@@ -80,7 +80,7 @@ export const experiencesData: Experiences = {
         role: 'Software Engineer Intern',
         org: 'VICII',
         date: 'August 2025 - September 2025',
-        description: 'Joined VICII as an intern to contribute to web development.',
+        description: 'I worked with the design, marketing and IT teams to build an online store and connect it to Shopify.',
         achievements: [
           'Collaborated with cross-functional teams (IT, Design, and Marketing) to deliver high-quality e-commerce website integrating with Shopify',
         ],
@@ -102,7 +102,7 @@ export const experiencesData: Experiences = {
         org: 'Interbio',
         date: 'June 2024 - August 2024',
         description:
-          'Redesigned and relaunched interbio.id on WordPress, modernizing UI and streamlining navigation to elevate user engagement and brand credibility.',
+          'I redesigned interbio.id in WordPress and trained the communications team to publish updates. The relaunched site passed an independent security test with no critical findings.',
         achievements: [
           'Passed ISO 27001 standards test implementing SSL/TLS best practices',
           'Passed independent penetration test with 0 critical vulnerabilities',
@@ -127,7 +127,7 @@ export const experiencesData: Experiences = {
         org: 'RISTEK UI',
         date: '2023',
         description:
-          'Deepened understanding of Data Management for its applications in AI and Machine Learning Development, taught by an industry expert Data Scientist at Tiket.com.',
+          'I studied how to manage data for machine learning projects with a data scientist from Tiket.com.',
         achievements: [
           'Gained comprehensive knowledge in data management principles',
           'Learned AI and Machine Learning development applications',

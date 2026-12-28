@@ -41,7 +41,7 @@ colors:
   newsprint-deep: "#d8c79c"
   newsprint-ink: "#0e1c2e"
   slate-body: "#1b1d1f"
-  slate-chalk: "#eef1f2"
+  slate-chalk: "#f9f3e6"
   slate-stick: "#f2f4f5"
   slate-pin: "#6d7478"
   jungle-night: "#020807"
@@ -98,16 +98,15 @@ typography:
     lineHeight: 1.2
     letterSpacing: "0.08em"
   slate-field:
-    fontFamily: "Cormorant SC, Cormorant Garamond, Georgia, serif"
+    fontFamily: "ui-monospace, monospace"
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.2
     letterSpacing: "0.3em"
-  # A leaf of the mutant file. Denser than the archive spread it replaced,
-  # because two documents now share one viewport instead of scrolling.
+  # One result fills the open spread.
   leaf-title:
-    fontFamily: "Arial Black, Helvetica Neue, Arial, sans-serif"
-    fontSize: "clamp(1.05rem, 2.1vw, 1.55rem)"
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "min(6.6vw, 9.4vh, 5.5rem)"
     fontWeight: 900
     lineHeight: 1
     letterSpacing: "-0.03em"
@@ -246,7 +245,7 @@ field dossier rather than another Jurassic control surface.
 
 - **Display** (Cormorant SC, 500, `clamp(1.5rem, 4vw, 2.6rem)`, tracking 0.1em):
   the business card's name, and painted signage. Real small-caps glyphs only.
-- **Headline** (Orbitron in the paddocks; Arial Black in the archive): scene
+- **Headline** (Barlow Condensed in the paddocks and archive): scene
   titles. Archive headlines stay below `3.6rem` and body copy remains `1rem`.
 - **Title** (Orbitron, 700, `clamp(1.05rem, 2.6vw, 1.7rem)`, uppercase): the
   name of a single object — a project dossier, an award.
@@ -270,42 +269,25 @@ thin the strokes visibly at these sizes.
 
 ## Layout
 
-Each scene owns a **full-viewport stage**, but the duration belongs to the shot.
-Static chapters fill one viewport. Choreographed chapters use a tall relative
-runway holding a `position: sticky` viewport-height stage, so scroll advances a
-camera move without making the set itself drift. Projects and Awards now share
-one 580svh runway and one stage: the first 260svh preserves the gate shot and
-its deliberate paddock inspection hold, while the remaining 220svh is the
-comic transition. The live paddock DOM holds untouched, then two sequential
-fields of three scroll-scrubbed gouges form an X. An opacity-only paper wash
-follows the first pass and the Ben-Day layer follows the second, turning that
-exact frame into print without character art covering the work. The
-camera then pushes the scratched paddock away to reveal the settled newsprint
-spread behind it. This is one continuous, reversible event—not a chain of
-entrance animations or a duplicated jungle plate.
+The opening and closing shots share a walnut desk. The business card keeps
+its borderless white stock, original type and hand delivery. The scene links
+and the clapperboard menu sit outside the card.
 
-`DeferredScene` is the containing block and stacking boundary for every chapter.
-It reserves at least one viewport and carries a set-matched fallback colour, so
-an absolutely positioned stage or a slow lazy chunk can never expose the card
-scene's white body background between dark sets.
+Visitors can scroll or follow a chapter link. The opening is eager and later
+chapters load on approach or on request. The departure occupies 235svh.
+Projects and Awards share a 700svh section containing a sticky stage. The
+first 44% of its travel covers the gate and gallery. The rest takes the
+gallery through the X tear into the award book. The scene links enter the
+interactive parts of that sequence at 30% and 96% of the total travel.
 
-Scenes are code-split and gated on approach. `App.tsx` wraps each in a
-`DeferredScene` that reserves full height and only requests the scene's
-JavaScript when the visitor is within one viewport of it. Awards deliberately
-lives inside the deferred Gate chapter because both layers must share one
-camera and one live project frame; it does not get a second sibling wrapper.
+The project gallery shows three wide previews over four smaller ones. Tablets
+give the first project a full row and phones stack the gallery. A pause control
+stops the preview videos. The Monara detail view starts Praya’s product demo
+from the beginning.
 
-Grids are asymmetric where the content is asymmetric. The paddock grid runs six
-tracks with each unit spanning two, so five enclosures sit three-over-two with
-the bottom row centred — a centring that two or three tracks cannot express
-without a wrapper element.
-
-Below **860px**, at `max-height: 720px`, and under
-`prefers-reduced-motion`, the shared Projects/Awards stage releases. The
-paddocks occupy one viewport, Awards follows in natural document flow, the
-generated strike is removed, and a small static six-gouge X keeps the visual
-language without a scrub trap. The archive grid becomes one column and all
-content renders in its finished, interactive state.
+At 860px wide or less, at 720px high or less, or with reduced motion enabled,
+the projects and award book return to document flow. The 3D models stay
+unloaded. Reduced motion also skips the decorative departure.
 
 Content columns import their data from the raw data modules
 (`../../data/projects`), never the validating barrel (`../../data`) — the barrel
@@ -367,47 +349,30 @@ lamps, control boxes.
 - **Behaviour:** mounts through `DeferredScene`; camera beats are scroll-scrubbed
   and reversible, while ordinary content settles once and then rests.
 
-### Containment paddock (signature)
+### Project gallery
 
-- **Shape:** `aspect-ratio: 1.48`, irregular timber radii, `overflow: visible`.
-- **Structure:** hazard lintel with serial, media cell behind welded bars, lock
-  box with status lamp and keypad, carved sill plaque, ground pylons.
-- **Colour:** timber family for the frame, `{colors.amber}` for the live lamp,
-  `{colors.hazard}` for the warning tape.
-- **States:** hover and focus lift the unit (`translateY(-0.28rem) scale(1.018)`)
-  with a smooth ease-out; focus draws a 2px amber outline offset outside the
-  frame. Opening runs a 120ms gate cycle before the dossier mounts.
+A numbered beam, preview, product icon, title and category identify each project.
+Focus and hover lift the grille. Opening a project brings up its recording,
+notes and links. Escape returns focus to the project. Earlier work stays in
+the expandable archive.
 
-### Achievement record (signature)
+### Achievement record
 
-- **Shape:** one clipped evidence print beside one field note on a warm,
-  full-viewport newsprint spread. It is an authored comic page, not a dashboard
-  card grid.
-- **Structure:** real team photograph, award identity, a short story that names
-  the competition before the placing, compact business lesson,
-  and progressive-disclosure team credits.
-- **Voice:** first person, plain and specific. Name the thing, give the number,
-  admit the miss. No superlatives the record does not already earn.
-- **Colour:** warm paper and near-black ink sit inside an archive-navy stage;
-  comic yellow remains reserved for status and action. Halftone belongs only to
-  the paper edge and transition impact—not faces or running copy. Body copy
-  stays at 16px.
+One award occupies a two-page spread. The left page holds the team photograph,
+roster and any mentor acknowledgment. The right page gives the event, result,
+first-person story, lesson and available links. Barlow Condensed sets the
+result in heavy italic with a yellow print shadow.
 
-### Slate (closing)
+The previous and next controls sit beside the book. In the stacked layout
+they flank the photograph. Both stay in the same position at the ends of the
+collection, with unavailable directions dimmed. Left and right arrow keys
+work while focus is in the book.
 
-- **Shape:** a built clapperboard, not a credit paragraph. Two halves of one
-  stick whose diagonals run as a single geometry, so shutting the arm completes
-  each stripe rather than butting two offset patterns together; a pin the arm
-  actually turns around; a board with thickness and a real cast shadow.
-- **Why an object:** the site's first principle is to build the real thing. A
-  slate is also structurally a contact block — field names against values — so
-  the form already matches the content instead of decorating it.
-- **Set:** none. A slate belongs to the production, not to a place the camera
-  visits, which is the same answer the One Place Rule gives for the opening
-  card. It shares that card's Cormorant for the same reason.
-- **Motion:** one snap. The arm closes as the board enters view, with a small
-  stop at the bottom rather than a glide, driven by a `view()` timeline. Where
-  that is unsupported the board is simply present, shut.
+### Contact slate
+
+The clapperboard closes on the same desk as the opening shot. The arm turns
+around the hinge as the visitor scrolls. The board shows all four contact
+routes and a direct LinkedIn invitation. Reduced motion presents it closed.
 
 ### Paddock-to-comic X tear (signature)
 

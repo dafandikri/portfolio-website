@@ -83,9 +83,9 @@
   --ink: #000000;
   --ink-soft: #000000;
 
-  /* The white surface the card is lying on --------------------------------- */
-  --backdrop: #ffffff;
-  --backdrop-lit: #ffffff;
+  /* The desk behind and between scenes. */
+  --backdrop: #100a06;
+  --backdrop-lit: #381e0b;
 
   /*
    * Small caps must come from real SC glyphs. Setting font-variant-caps against

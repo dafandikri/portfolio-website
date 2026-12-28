@@ -22,7 +22,7 @@
  */
 .scene--departure {
   position: relative;
-  height: 320svh;
+  height: var(--departure-height, 235svh);
   background: #050403;
 }
 
@@ -698,7 +698,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scene--departure {
-    min-height: 60svh;
+    height: 60svh;
   }
   .departure__wash,
   .departure__track,

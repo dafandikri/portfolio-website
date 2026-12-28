@@ -1,449 +1,268 @@
-/*
- * The hand of roles.
- *
- * Cards overlap and fan; only the springs in ExperienceDeck.tsx move them, so
- * nothing here animates position — CSS would fight the spring for control of
- * the same transform.
- */
-
+/* Six short, engraved date cards. The whole fan fits on a tablet without
+   stacking another card over a role or its independent company link. */
 .deck {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(1.5rem, 4vw, 2.5rem);
-  width: 100%;
+  width: min(100%, 64rem);
+  margin-inline: auto;
+  pointer-events: none;
 }
 
 .deck__hand {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(0.25rem, 0.55vw, 0.6rem);
   list-style: none;
+  width: 100%;
   margin: 0;
-  padding: clamp(0.7rem, 1.8vw, 1.15rem) 0 0;
-  /* Negative gap: the cards overlap the way a held hand does. */
-  gap: clamp(-2rem, -3vw, -1rem);
+  padding: 0;
 }
 
 .deck__card {
   position: relative;
-  /*
-   * Enough overlap to read as a held hand, little enough that every card keeps a
-   * legible strip. At the old -1.5rem a side, neighbours ate a third of each
-   * card and the ones in the middle showed nothing but their edge.
-   */
-  margin-inline: clamp(-0.85rem, -1.1vw, -0.35rem);
-  /* Springs write transform; the origin decides where the card pivots from. */
-  transform-origin: 50% 120%;
-  will-change: transform;
+  transform-origin: 50% 110%;
+  min-width: 0;
+  pointer-events: auto;
+  --plate-height: 3rem;
+  --card-inset: clamp(0.6rem, 1vw, 1rem);
+}
+
+.deck__card.is-open,
+.deck__card:focus-within {
+  z-index: 1;
 }
 
 .deck__face {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 0.35rem;
-  width: clamp(6.5rem, 16vw, 9.5rem);
-  aspect-ratio: 5 / 7;
-  padding: clamp(0.6rem, 1.6vw, 0.9rem);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 0.6rem;
-  background: linear-gradient(160deg, #1b1713 0%, #0d0b09 62%, #14100c 100%);
+  gap: 0.7rem;
+  width: 100%;
+  height: 100%;
+  min-height: clamp(10rem, 21vh, 11.75rem);
+  padding: var(--card-inset) var(--card-inset) calc(var(--plate-height) + 0.9rem);
+  border: 1px solid #626769;
+  border-radius: 0.45rem;
+  background:
+    repeating-linear-gradient(173deg, transparent 0 1px, #98bac206 2px 3px),
+    linear-gradient(150deg, #303539, #14191c 55%, #0e1215);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 1.2rem 2.4rem -0.8rem rgba(0, 0, 0, 0.85);
-  color: rgba(255, 255, 255, 0.9);
-  font-family: var(--font-tech);
+    inset 0 1px 0 #ffffff30, inset 0 -3px 0 #070e11,
+    0 2px 0 #0e1517, 0 3px 0 #777063, 0 5px 0 #151515,
+    0 1.1rem 1.75rem -0.6rem #000e;
+  color: #f7f0e4;
   text-align: left;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.deck__face:focus-visible {
-  outline: 2px solid #ffb01f;
-  outline-offset: 3px;
+.deck__face:hover { border-color: #ffe6b9; }
+.is-open .deck__face {
+  border-color: #ffc65f;
+  background:
+    repeating-linear-gradient(173deg, transparent 0 1px, #ffeca207 2px 3px),
+    linear-gradient(150deg, #49351e, #221d18 63%, #201a12);
+  box-shadow:
+    inset 0 1px 0 #ffcf8280, inset 0 -3px 0 #c57523,
+    0 3px 0 #4b2c15, 0 5px 0 #e79631, 0 8px 0 #19110b,
+    0 0.35rem 2rem -0.4rem #ff9c224d, 0 1.5rem 2rem -0.6rem #000e;
+}
+
+.deck__stamp {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 0.16rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid #f8f3dc4d;
+  color: #ffd18c;
+  font: 700 0.8rem/1 var(--circuit-mono);
+  letter-spacing: 0.05em;
 }
 
 .deck__year {
-  font-size: clamp(1.05rem, 2.8vw, 1.5rem);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #ff2d1c;
-  text-shadow: 0 0 0.7em rgba(255, 45, 28, 0.55);
+  font: 700 clamp(1.1rem, 1.75vw, 1.55rem)/1.1 var(--font-tech);
+  color: #fff2d7;
 }
 
-.deck__month {
-  font-size: clamp(0.5rem, 1.2vw, 0.62rem);
-  font-weight: 500;
-  letter-spacing: 0.28em;
-  color: #ffb01f;
+.is-open .deck__year {
+  color: #ffbc50;
+  text-shadow: 0 0 0.65rem #ff901a66;
 }
 
-/* The position belongs on the card, not only in the detail readout. Keeping it
-   as a compact engraved line makes every stop understandable before selection
-   while the larger neon sign below still owns the active role. */
-.deck__role {
-  width: 100%;
-  margin-top: 0.18rem;
-  padding-top: 0.42rem;
-  border-top: 1px solid rgba(96, 240, 255, 0.2);
-  font-size: clamp(0.48rem, 1.08vw, 0.62rem);
-  font-weight: 700;
-  letter-spacing: 0.055em;
-  line-height: 1.28;
-  text-wrap: balance;
-  text-transform: uppercase;
-  color: rgba(218, 250, 255, 0.88);
-  text-shadow: 0 0 0.55rem rgba(96, 240, 255, 0.2);
-}
-
-/*
- * The organisation only. The role used to sit here as well and wrapped to four
- * lines on a card five units wide; it now reads out in neon under the deck,
- * where there is a whole line for it.
- */
-.deck__org {
-  margin-top: auto;
-  font-size: clamp(0.56rem, 1.35vw, 0.74rem);
+.deck__role, .deck__org {
   font-weight: 600;
-  letter-spacing: 0.14em;
-  line-height: 1.2;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.82);
+  font-size: clamp(0.875rem, 1.1vw, 1rem);
+  line-height: 1.21;
+  text-wrap: balance;
 }
 
-/*
- * Company identity is a sibling of the card-selection button, never an anchor
- * nested inside a button. The inset plate reads as a physical maker's badge:
- * logo first, then the employer name, rather than loose text at the card edge.
- * It stays inside the existing card bounds, so the fan and mobile geometry do
- * not move when a company receives a link.
- */
+.deck__org { margin-top: auto; }
+
+/* Keep the outside link a separate target from the date itself. */
 .deck__company {
   position: absolute;
-  z-index: 2;
-  inset-inline: clamp(0.6rem, 1.6vw, 0.9rem);
-  bottom: clamp(0.6rem, 1.6vw, 0.9rem);
-  min-height: 3.7rem;
-  display: grid;
-  grid-template-rows: 1.75rem auto;
-  justify-items: center;
+  inset-inline: 0.4rem;
+  bottom: 0.43rem;
+  height: var(--plate-height);
+  display: flex;
+  gap: 0.45rem;
   align-items: center;
-  gap: 0.22rem;
-  padding: 0.38rem 0.36rem 0.34rem;
-  border: 1px solid rgba(255, 176, 31, 0.28);
-  border-radius: 0.34rem;
-  background:
-    linear-gradient(180deg, rgba(28, 24, 18, 0.9), rgba(7, 8, 9, 0.88)),
-    repeating-linear-gradient(90deg, transparent 0 8px, rgba(255, 255, 255, 0.025) 8px 9px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 0.45rem 0.9rem -0.55rem rgba(0, 0, 0, 0.9);
-  color: rgba(255, 255, 255, 0.86);
+  padding: 0 0.35rem;
+  border-top: 1px solid #ffebc326;
+  border-radius: 0 0 0.16rem 0.16rem;
+  background: #0002;
+  color: #f6e6c8;
+  font: 500 0.825rem/1.14 'Helvetica Neue', Arial, sans-serif;
   text-decoration: none;
-  cursor: pointer;
   touch-action: manipulation;
-  transition:
-    border-color 180ms ease,
-    background-color 180ms ease,
-    box-shadow 180ms ease;
-}
-
-.deck__company::after {
-  content: '\2197';
-  position: absolute;
-  top: 0.25rem;
-  right: 0.3rem;
-  color: rgba(255, 176, 31, 0.62);
-  font-family: var(--font-tech);
-  font-size: 0.52rem;
-  line-height: 1;
+  transition: color 180ms ease, background 180ms ease;
 }
 
 .deck__company-logo {
   display: block;
-  width: min(100%, 2.2rem);
-  height: 1.75rem;
+  width: 1.6rem;
+  height: 1.6rem;
   object-fit: contain;
-  opacity: 0.94;
-  filter: drop-shadow(0 0.12rem 0.28rem rgba(0, 0, 0, 0.72));
-  transition:
-    opacity 180ms ease,
-    filter 180ms ease;
 }
 
-.deck__company-name {
-  min-width: 0;
-  font-family: var(--font-tech);
-  font-size: clamp(0.45rem, 1vw, 0.59rem);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  line-height: 1.18;
-  text-align: center;
-  text-transform: uppercase;
-  overflow-wrap: break-word;
-  text-decoration-line: underline;
-  text-decoration-thickness: 0.1em;
-  text-decoration-color: rgba(255, 176, 31, 0.58);
-  text-underline-offset: 0.2em;
-  transition:
-    color 180ms ease,
-    text-decoration-color 180ms ease,
-    text-shadow 180ms ease;
-}
-
-.deck__company:hover .deck__company-name,
-.deck__company:focus-visible .deck__company-name {
-  color: #ffffff;
-  text-decoration-color: #ffb01f;
-  text-shadow: 0 0 0.75em rgba(255, 176, 31, 0.55);
-}
-
+.deck__company-name { overflow-wrap: anywhere; }
+.deck__company svg { margin-left: auto; flex: none; color: #f4c17d; }
 .deck__company:hover,
 .deck__company:focus-visible {
-  border-color: rgba(255, 176, 31, 0.82);
-  background-color: rgba(255, 176, 31, 0.05);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 0 1.25rem -0.25rem rgba(255, 176, 31, 0.35),
-    0 0.5rem 1rem -0.6rem rgba(0, 0, 0, 0.92);
+  background: #ffb44020;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
-.deck__company:hover .deck__company-logo,
-.deck__company:focus-visible .deck__company-logo {
-  opacity: 1;
-  filter: drop-shadow(0 0 0.55rem rgba(255, 176, 31, 0.38));
+.deck__face:focus-visible, .deck__company:focus-visible, .deck__cv:focus-visible {
+  outline: 3px solid #98ebf4;
+  outline-offset: 2px;
 }
 
-.deck__company:focus-visible {
-  outline: 2px solid #ffb01f;
-  outline-offset: 3px;
-}
-
-.is-open .deck__company-name {
-  color: rgba(255, 255, 255, 0.96);
-  text-decoration-color: rgba(255, 176, 31, 0.82);
-}
-
-.is-open .deck__company {
-  border-color: rgba(255, 176, 31, 0.62);
-  background-color: rgba(255, 176, 31, 0.04);
-}
-
-.is-open .deck__face {
-  border-color: rgba(255, 176, 31, 0.6);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 0 2.5rem -0.4rem rgba(255, 176, 31, 0.35),
-    0 1.6rem 3rem -0.8rem rgba(0, 0, 0, 0.9);
-}
-
+/* A steady reading position underneath the tilted dates. */
 .deck__detail {
-  width: min(100%, 40rem);
+  margin-top: clamp(3rem, 5.75vh, 3.75rem);
+  width: min(100%, 42rem);
   text-align: center;
-}
-
-/* ---------------------------------------------------------------------------
- * The role, as a neon sign
- * ------------------------------------------------------------------------- */
-
-.deck__detail-role {
-  margin: 0 0 0.7rem;
-}
-
-/*
- * Neon is a lit glass tube in a box, and it takes four layers to say so: a white
- * core inside the letters, a saturated halo, a wide bloom, and the same three on
- * the frame. One blur on the text only ever reads as a drop shadow.
- *
- * Cyan against the dashboard's amber and green — the panel above is 1985 in a
- * car, this is 1985 on a street.
- */
-.deck__neon {
-  display: inline-block;
-  padding: 0.55em 1.15em 0.6em;
-  border: 2px solid rgba(96, 240, 255, 0.7);
-  border-radius: 0.3rem;
-  background: rgba(8, 24, 32, 0.55);
-  font-family: var(--font-tech);
-  font-size: clamp(0.72rem, 2.1vw, 1.05rem);
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #eafdff;
-  text-shadow:
-    0 0 0.05em #ffffff,
-    0 0 0.35em rgba(96, 240, 255, 0.95),
-    0 0 1em rgba(96, 240, 255, 0.75),
-    0 0 2.4em rgba(96, 240, 255, 0.4);
-  box-shadow:
-    inset 0 0 0.8em rgba(96, 240, 255, 0.35),
-    0 0 0.5em rgba(96, 240, 255, 0.5),
-    0 0 1.8em rgba(96, 240, 255, 0.3),
-    /* A magenta bloom well outside the tube: no neon sign is ever one colour. */ 0 0 4.5em
-      rgba(255, 60, 160, 0.22);
-  /* Keyed by role id in React, so switching cards replays the strike-up without
-     any timer or extra state. */
-  animation: neon-strike 620ms steps(4, end);
-}
-
-/* The stutter a tube makes catching before it settles. */
-@keyframes neon-strike {
-  0%,
-  22% {
-    opacity: 0.28;
-  }
-  10%,
-  46% {
-    opacity: 1;
-  }
-  62% {
-    opacity: 0.45;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .deck__neon {
-    animation: none;
-  }
+  pointer-events: auto;
 }
 
 .deck__detail-when {
-  margin: 0 0 0.5rem;
-  font-family: var(--font-tech);
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.26em;
-  color: #35e06a;
-}
-
-/*
- * The way out to the CV. Understated against the neon above it — the sign is the
- * headline, this is the door.
- */
-.deck__cv {
-  display: inline-block;
-  margin-top: 1.4rem;
-  padding-bottom: 0.2rem;
-  border-bottom: 1px solid rgba(96, 240, 255, 0.45);
-  font-family: var(--font-tech);
-  font-size: clamp(0.62rem, 1.4vw, 0.74rem);
-  font-weight: 600;
-  letter-spacing: 0.24em;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  margin: 0;
+  font: 0.8rem/1.35 var(--circuit-mono);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  text-decoration: none;
-  color: rgba(180, 246, 255, 0.9);
-  transition:
-    color 180ms ease,
-    border-color 180ms ease,
-    text-shadow 180ms ease;
+  color: #eee6d3;
 }
 
-.deck__cv::after {
-  content: ' \2197';
+.deck__detail-when strong { color: #ffc877; }
+
+.deck__detail-role {
+  margin: 0.6rem 0 0.7rem;
+  font: 700 clamp(1.35rem, 2.15vw, 1.85rem)/1.2 var(--font-tech);
+  color: #e8fbff;
+  text-wrap: balance;
+  text-shadow: 0 0 0.5rem #45d4ee70, 0 0 1.4rem #0d8fbe55;
 }
 
-.deck__cv:hover,
-.deck__cv:focus-visible {
-  color: #eafdff;
-  border-color: rgba(96, 240, 255, 0.95);
-  text-shadow:
-    0 0 0.4em rgba(96, 240, 255, 0.9),
-    0 0 1.2em rgba(96, 240, 255, 0.5);
-}
-
-/* The dashboard voice, not the card's letterpress serif — the two scenes are
-   different places and should not share a typeface. */
 .deck__detail-text {
-  margin: 0 auto;
-  max-width: 52ch;
-  font-family: var(--font-tech);
-  font-size: clamp(0.72rem, 1.6vw, 0.86rem);
-  font-weight: 400;
-  line-height: 1.75;
-  letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.66);
+  margin: 0;
+  font: 400 clamp(1rem, 1.2vw, 1.125rem)/1.55 'Helvetica Neue', Arial, sans-serif;
+  color: #d3dcdf;
+  text-wrap: pretty;
 }
 
-/* On a phone the six-card fan would extend beyond both sides of the scene.
-   A three-by-two dealt grid preserves the card metaphor, shows every role and
-   keeps each company plaque reachable without horizontal page scrolling. */
-@media (max-width: 760px) {
-  .deck {
-    gap: 1.25rem;
-  }
+.deck__cv {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-top: 0.6rem;
+  font: 700 0.82rem/1.25 var(--circuit-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 0.26em;
+  text-decoration-color: #71b0b8;
+  color: #b8f5ff;
+  pointer-events: auto;
+  transition: color 180ms ease, text-decoration-color 180ms ease;
+}
 
+.deck__cv:hover, .deck__cv:focus-visible {
+  color: #fff;
+  text-decoration-color: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deck__record { animation: deck-illuminate 245ms ease-out both; }
+}
+
+@keyframes deck-illuminate {
+  from { opacity: 0.45; transform: translateY(0.4rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1150px) {
+  .deck__company { gap: 0.38rem; padding-inline: 0.2rem; font-size: 0.75rem; }
+  .deck__company-logo { width: 1.25rem; height: 1.25rem; }
+  .deck__company svg { width: 0.65rem; }
+  .deck__stamp { font-size: 0.7rem; }
+  .deck__role { font-size: 0.84rem; }
+}
+
+/* Deal the cards in rows when a single fan could hide text under a neighbour. */
+@media (max-width: 980px) {
+  .deck { width: min(100%, 36rem); }
   .deck__hand {
-    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 0.8rem 0.45rem;
-    width: min(100%, 23rem);
-    padding: 0.45rem 0.15rem 0;
+    gap: 0.95rem 0.7rem;
   }
 
-  .deck__card {
-    min-width: 0;
-    margin: 0;
-    transform: none !important;
-  }
+  .deck__card { transform: none !important; }
+  .deck__face { min-height: 9rem; gap: 0.48rem; }
+  .deck__stamp { padding-bottom: 0.4rem; }
+  .deck__role { font-size: 0.9rem; }
+  .deck__detail { margin-top: 2.1rem; }
+}
 
-  .deck__face {
-    width: 100%;
-    min-width: 0;
-    padding: 0.55rem;
-  }
-
-  .deck__year {
-    font-size: clamp(0.92rem, 4.2vw, 1.12rem);
-  }
-
-  .deck__month {
-    font-size: 0.48rem;
-  }
-
-  .deck__role {
-    padding-top: 0.32rem;
-    font-size: clamp(0.5rem, 1.95vw, 0.56rem);
-    font-weight: 800;
-    letter-spacing: 0.035em;
-  }
-
+@media (max-width: 560px) {
+  .deck__hand { gap: 0.85rem 0.4rem; }
+  .deck__card { --card-inset: 0.5rem; --plate-height: 3.9rem; }
+  .deck__face { min-height: 10rem; padding-bottom: calc(var(--plate-height) + 0.78rem); }
+  .deck__year { font-size: clamp(0.95rem, 4vw, 1.15rem); }
+  .deck__month { font-size: 0.65rem; }
+  .deck__role { font-size: 0.8rem; }
   .deck__company {
-    inset-inline: 0.42rem;
-    bottom: 0.42rem;
-    min-height: 3.15rem;
-    grid-template-rows: 1.4rem auto;
-    gap: 0.16rem;
-    padding: 0.3rem 0.24rem 0.28rem;
+    inset-inline: 0.2rem;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.72rem;
+    text-align: center;
   }
 
-  .deck__company-logo {
-    width: min(100%, 1.8rem);
-    height: 1.4rem;
-  }
+  .deck__company svg { position: absolute; top: 0.35rem; right: 0.25rem; }
+  .deck__detail-when { flex-direction: column; font-size: 0.75rem; }
+  .deck__detail-role { font-size: 1.18rem; }
+}
 
-  .deck__company-name {
-    font-size: clamp(0.4rem, 1.65vw, 0.48rem);
-    letter-spacing: 0.045em;
-  }
+@media (max-width: 360px) {
+  .deck__hand { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
-  .deck__detail {
-    width: min(100%, 34rem);
-  }
-
-  .deck__detail-text {
-    max-width: 44ch;
-  }
-
-  .deck__cv {
-    margin-top: 1rem;
-  }
-
-  .deck__company:active {
-    border-color: #ffb01f;
-    background-color: rgba(255, 176, 31, 0.1);
-  }
+@media (prefers-reduced-motion: reduce) {
+  .deck__card { transform: none !important; }
+  .deck__face, .deck__company, .deck__cv { transition: none; }
 }

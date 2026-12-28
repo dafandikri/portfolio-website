@@ -4,6 +4,7 @@ import type { Project } from '../../data/schema'
 import { useInView } from '../../hooks/useInView'
 import boulderCoachLogo from '../../assets/img/favicon/boulder-coach.svg'
 import interbioLogo from '../../assets/img/favicon/interbio.png'
+import monaraLogo from '../../assets/img/favicon/monara.svg'
 import siraLogo from '../../assets/img/favicon/sira.png'
 import talkActiveLogo from '../../assets/img/favicon/talkactive.png'
 import bursawatchLogo from '../../assets/img/favicon/bursawatch.svg'
@@ -150,15 +151,17 @@ function projectTarget(link: string) {
 interface ProjectLogo {
   src: string
   label: string
+  subtitle: string
 }
 
 const PROJECT_LOGOS: Readonly<Partial<Record<string, ProjectLogo>>> = {
-  bursawatch_project: { src: bursawatchLogo, label: 'Bursawatch' },
-  sira_project: { src: siraLogo, label: 'SIRA' },
-  boulder_project: { src: boulderCoachLogo, label: 'Boulder Coach' },
-  talkactive_project: { src: talkActiveLogo, label: 'Talk-Active' },
-  portfolio_project: { src: '/favicon.svg', label: 'Erdafa Andikri portfolio' },
-  interbio_project: { src: interbioLogo, label: 'Interbio' },
+  bursawatch_project: { src: bursawatchLogo, label: 'Bursawatch', subtitle: 'Market research' },
+  monara_project: { src: monaraLogo, label: 'Monara', subtitle: 'AI spending journal' },
+  sira_project: { src: siraLogo, label: 'SIRA', subtitle: 'Invoice reminders' },
+  boulder_project: { src: boulderCoachLogo, label: 'Boulder Coach', subtitle: 'Climbing plans' },
+  talkactive_project: { src: talkActiveLogo, label: 'Talk-Active', subtitle: 'Speaking practice' },
+  portfolio_project: { src: '/favicon.svg', label: 'Erdafa Andikri portfolio', subtitle: 'Interactive site' },
+  interbio_project: { src: interbioLogo, label: 'Interbio', subtitle: 'Website redesign' },
 }
 
 function ProjectLogoPlaque({ project, placement }: {
@@ -221,9 +224,12 @@ export const PADDOCK_OPEN_MS = 120
  * The enclosures sit in the same lush visitor-park world as the rest of the
  * island rather than reading as windows inside a computer interface.
  */
-export default function ParkScene() {
+export default function ParkScene({ active = true }: { active?: boolean }) {
   const [openingIndex, setOpeningIndex] = useState<number | null>(null)
   const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const [previewsPaused, setPreviewsPaused] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
   const [detailStartAt, setDetailStartAt] = useState(0)
   const detailRef = useRef<HTMLElement>(null)
   const openingTimerRef = useRef<number | null>(null)
@@ -366,9 +372,7 @@ export default function ParkScene() {
         if (value) body.style.setProperty(property, value, priority)
         else body.style.removeProperty(property)
       })
-      /* Hash navigation has its own cinematic easing. Dossier cleanup is not
-         navigation: restore the locked paddock frame synchronously so closing
-         never looks like a second page scroll. */
+      // Restore the exact browsing position after closing a project.
       const root = document.documentElement
       const previousScrollBehavior = root.style.getPropertyValue('scroll-behavior')
       const previousScrollBehaviorPriority = root.style.getPropertyPriority('scroll-behavior')
@@ -407,7 +411,7 @@ export default function ParkScene() {
       aria-labelledby="projects-heading"
     >
       <header className="park__header">
-        <p className="park__kicker">Isla Nublar · Night Containment Zone</p>
+        <p className="park__kicker">Isla Nublar · Night shift</p>
         <h2 id="projects-heading" className="park__heading" aria-label="Projects">
           Project Paddocks
         </h2>
@@ -430,44 +434,37 @@ export default function ParkScene() {
                 type="button"
                 className="park__containment-unit"
                 aria-label={`${project.title}, project ${String(index + 1).padStart(2, '0')}`}
+                aria-haspopup="dialog"
                 aria-expanded={isOpen || isOpening}
                 aria-busy={isOpening}
                 onClick={(event) => inspectPaddock(index, event.currentTarget)}
               >
                 <span className="park__lintel">
-                  <span className="park__hazard" aria-hidden="true" />
                   <span className="park__serial">Project {String(index + 1).padStart(2, '0')}</span>
-                </span>
-
-                <span className="park__cell">
-                  <span className="park__media">
-                    <ProjectMediaView media={media} active={openIndex === null} />
-                    <span className="park__scan" aria-hidden="true" />
-                    <span className="park__feed" aria-hidden="true">Surveillance feed</span>
-                  </span>
-                  <span className="park__fence" aria-hidden="true">
-                    {Array.from({ length: 9 }, (_, bar) => <i key={bar} />)}
-                    <b />
-                    <b />
-                  </span>
-                </span>
-
-                <span className="park__control-box">
+                  <span className="park__hazard" aria-hidden="true" />
                   <span className="park__status">
                     <span className="park__lamp" aria-hidden="true" />
                     {isOpening ? 'Opening' : isOpen ? 'Access' : 'Secure'}
                   </span>
-                  <span className="park__keypad" aria-hidden="true">
-                    {Array.from({ length: 6 }, (_, key) => <i key={key} />)}
+                </span>
+
+                <span className="park__cell">
+                  <span className="park__media">
+                    <ProjectMediaView media={media} active={active && openIndex === null && !previewsPaused} />
+                  </span>
+                  <span className="park__fence" aria-hidden="true">
+                    {Array.from({ length: 9 }, (_, bar) => <i key={bar} />)}
                   </span>
                 </span>
 
                 <span className="park__sill">
                   <span className="park__plaque-copy">
                     <strong>{projectCardTitle(project.title)}</strong>
-                    <small>{project.context}</small>
+                    <small>{PROJECT_LOGOS[project.image]?.subtitle ?? project.context}</small>
                   </span>
-                  <span className="park__year">{project.year}</span>
+                  <svg className="park__open-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 12h17m-7-7 7 7-7 7" />
+                  </svg>
                 </span>
 
                 <span className="park__pylons" aria-hidden="true"><i /><i /></span>
@@ -481,17 +478,25 @@ export default function ParkScene() {
         })}
       </ul>
 
-      <details className="park__archive">
-        <summary>Archive projects <span>{String(archivedProjects.length).padStart(2, '0')}</span></summary>
-        <ul>
-          {archivedProjects.map((project) => (
-            <li key={project.title}>
-              <strong>{project.title}</strong>
-              <small>{project.year} · {project.context}</small>
-            </li>
-          ))}
-        </ul>
-      </details>
+      <div className="park__controls">
+        <details className="park__archive">
+          <summary>Archive projects <span>{String(archivedProjects.length).padStart(2, '0')}</span></summary>
+          <ul>
+            {archivedProjects.map((project) => (
+              <li key={project.title}>
+                <strong>{project.title}</strong>
+                <small>{project.year} · {project.context}</small>
+              </li>
+            ))}
+          </ul>
+        </details>
+        <button type="button" className="park__toggle" onClick={() => setPreviewsPaused(!previewsPaused)}>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d={previewsPaused ? 'M4 2v12l10-6Z' : 'M3 2h3v12H3zm7 0h3v12h-3z'} />
+          </svg>
+          {previewsPaused ? 'Play previews' : 'Pause previews'}
+        </button>
+      </div>
 
       {openProject && openIndex !== null && (
         <>
@@ -511,48 +516,56 @@ export default function ParkScene() {
             tabIndex={-1}
           >
             <button type="button" className="park__detail-close" onClick={closePaddock}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 12H4m7-7-7 7 7 7" />
+              </svg>
               Return to paddocks
             </button>
 
             <div className="park__detail-media">
               <p className="park__detail-feed-label">
-                Project {String(openIndex + 1).padStart(2, '0')} // Full surveillance record
+                Project {String(openIndex + 1).padStart(2, '0')} · {openProject.year}
               </p>
               <div className="park__detail-viewport">
                 <ProjectMediaView media={openMedia} mode="detail" startAt={detailStartAt} />
-                <span className="park__detail-scan" aria-hidden="true" />
               </div>
-              {openMedia ? (
-                <a
-                  className="park__media-expand"
-                  href={openMedia.src}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  aria-label={openMedia.kind === 'video'
-                    ? 'Open HD walkthrough video in a new tab'
-                    : 'Open full project preview in a new tab'}
-                >
-                  {openMedia.kind === 'video' ? (
-                    <svg className="park__media-link-icon" viewBox="0 0 18 18" aria-hidden="true">
-                      <rect x="1.8" y="3" width="14.4" height="12" rx="1.5" />
-                      <path className="park__media-play-glyph" d="m7.4 6.4 4.4 2.6-4.4 2.6Z" />
-                    </svg>
-                  ) : (
-                    <svg className="park__media-link-icon" viewBox="0 0 18 18" aria-hidden="true">
-                      <path d="M7 3H3v4M11 3h4v4M7 15H3v-4M11 15h4v-4" />
-                    </svg>
-                  )}
-                  {openMedia.kind === 'video' ? 'HD video' : 'Full preview'}
-                </a>
-              ) : null}
+              <div className="park__media-links">
+                {openMedia ? (
+                  <a
+                    className="park__media-expand"
+                    href={openMedia.src}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    aria-label={openMedia.kind === 'video'
+                      ? 'Open HD walkthrough video in a new tab'
+                      : 'Open full project preview in a new tab'}
+                  >
+                    {openMedia.kind === 'video' ? (
+                      <svg className="park__media-link-icon" viewBox="0 0 18 18" aria-hidden="true">
+                        <rect x="1.8" y="3" width="14.4" height="12" rx="1.5" />
+                        <path className="park__media-play-glyph" d="m7.4 6.4 4.4 2.6-4.4 2.6Z" />
+                      </svg>
+                    ) : (
+                      <svg className="park__media-link-icon" viewBox="0 0 18 18" aria-hidden="true">
+                        <path d="M7 3H3v4M11 3h4v4M7 15H3v-4M11 15h4v-4" />
+                      </svg>
+                    )}
+                    {openMedia.kind === 'video' ? 'HD video' : 'Full preview'}
+                  </a>
+                ) : null}
+                {openMedia?.kind === 'video' && openMedia.credit && (
+                  <a href={openMedia.credit.url} target="_blank" rel="noreferrer noopener">
+                    Product demo by {openMedia.credit.name}
+                  </a>
+                )}
+              </div>
             </div>
 
             <div className="park__detail-copy">
               <div className="park__detail-heading-row">
                 <div>
-                  <p className="park__detail-index">Containment file // Access granted · {openProject.year}</p>
-                  <h3 id="project-detail-title" className="park__detail-title">{openProject.title}</h3>
                   <p className="park__detail-context">{openProject.context}</p>
+                  <h3 id="project-detail-title" className="park__detail-title">{openProject.title}</h3>
                 </div>
                 <ProjectLogoPlaque project={openProject} placement="detail" />
               </div>

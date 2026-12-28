@@ -1,6 +1,6 @@
 # Erdafa Andikri — Portfolio Website
 
-A nostalgic Windows 95-themed portfolio website built with React + Vite, showcasing my journey as a Software Engineer and CS student at Universitas Indonesia.
+My portfolio as a software engineer and computer science student at Universitas Indonesia. Scroll through the film sets or use the Scenes menu to jump straight to a chapter.
 
 ## Live
 
@@ -9,7 +9,7 @@ A nostalgic Windows 95-themed portfolio website built with React + Vite, showcas
 | Production | [dafandikri.dev](https://dafandikri.dev) | Vercel (CDN, auto-deploy) |
 | Infra Demo | [k8s.dafandikri.dev](https://k8s.dafandikri.dev) | k3s on DigitalOcean Droplet |
 
-## PageSpeed Insights
+## Earlier PageSpeed results
 
 ### Desktop
 
@@ -21,8 +21,8 @@ A nostalgic Windows 95-themed portfolio website built with React + Vite, showcas
 
 ## Tech Stack
 
-- **Frontend**: React 19, Vite, Bootstrap 5, Framer Motion
-- **Routing**: React Router v7
+- React 19, TypeScript, Vite, Motion and Three.js
+- Native section links with lazy-loaded chapters
 - **Containerization**: Docker (multi-stage build, nginx-unprivileged)
 - **Container Registry**: GitHub Container Registry (`ghcr.io`)
 - **Orchestration**: k3s (lightweight Kubernetes) on DigitalOcean Droplet
@@ -62,19 +62,37 @@ Internet → :80/:443
 
 ## Features
 
-- Windows 95 aesthetic with retro UI components
-- Smooth animations with Framer Motion
-- Responsive design (mobile + desktop)
-- **Blog** — sprint/project write-ups as routed pages
-- **Letterboxd integration** — movie reviews fetched at build time via TMDB API
-- Vercel Analytics + Speed Insights
+- A borderless business card with live contact and résumé links.
+- Six selectable roles in a time machine, with keyboard navigation.
+- Seven featured projects and four archived projects, including a playable Monara demo.
+- A three-spread award book with team photos, side arrows and a link to the Jakarta AI Connect event recap.
+- A closing clapperboard with email, LinkedIn, GitHub and the CV.
+- Responsive and reduced-motion layouts that skip the 3D models.
+
+## Returning to the previous version
+
+The local redesign branch is `redesign/portfolio`. The local branch
+`backup/pre-redesign-20261228` preserves the original site at `57bb7ce`.
+With a clean working tree, run the following commands inside the portfolio repository.
+
+```bash
+# Restore the original site locally
+git switch backup/pre-redesign-20261228
+pnpm exec vite build
+
+# Return to the redesign
+git switch redesign/portfolio
+pnpm exec vite build
+```
+
+These commands use each version’s checked-in metadata and rebuild the local output. Deployment is separate.
 
 ## Development
 
 ### Prerequisites
 
 - Node.js 22+
-- npm
+- pnpm 10
 
 ### Setup
 
@@ -84,10 +102,10 @@ git clone https://github.com/dafandikri/portfolio-website.git
 cd portfolio-website
 
 # Install dependencies
-npm install
+pnpm install --frozen-lockfile
 
 # Start dev server
-npm run dev
+pnpm run dev
 ```
 
 ### Fetch Letterboxd Reviews (optional)
@@ -95,20 +113,20 @@ npm run dev
 Requires a TMDB API key set as `TMDB_API_KEY` in your environment or `.env`.
 
 ```bash
-npm run fetch-reviews
+pnpm run fetch-reviews
 ```
 
 ### Build for Production
 
 ```bash
 # Build (without reviews)
-npm run build
+pnpm run build
 
 # Build with reviews fetched first
-npm run build-with-reviews
+pnpm run build-with-reviews
 
 # Preview production build locally
-npm run preview
+pnpm run preview
 ```
 
 ### Docker (local)
@@ -147,15 +165,6 @@ Push to `main` triggers the GitHub Actions workflow (`.github/workflows/deploy.y
 
 ## Future Updates
 
-### Awards & Achievements Section
-
-A dedicated section highlighting academic and professional accomplishments:
-
-- Competition wins and recognitions
-- Academic honors and scholarships
-- Certifications and professional achievements
-- Leadership roles and community contributions
-
 ### Interactive AI Assistant
 
 Planning to integrate an intelligent chatbot so visitors can have a more personalized way to learn about my background and experience:
@@ -174,14 +183,6 @@ Planning to showcase hobbies through embedded content:
 - Music, possibly integrating with Spotify or Apple Music
 - Photographs I've taken
 - ~~Bouldering/climbing progress and achievements~~ ✅ Done
-
-### CV / Resume Section
-
-Planning to add a CV/Resume section for visitors and potential recruiters to read and download.
-
-### Blog Section ✅
-
-~~Planning to add a blog section to give updates about myself~~ — shipped as routed pages (`/blog`, `/blog/:slug`) with Sprint write-ups.
 
 ---
 

@@ -3,7 +3,7 @@ import { card } from '../data/card'
 import type { CardField } from '../data/schema'
 import { useCardTilt } from '../hooks/useCardTilt'
 import cardHandoffHand from '../assets/img/card-handoff-hand.webp'
-import walnutDesk from '../assets/img/american-psycho-walnut-desk.webp'
+import walnutDesk from '../assets/img/walnut-studio.webp'
 import BloodDrop from './BloodDrop'
 import './BusinessCard.css'
 

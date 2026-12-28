@@ -1,69 +1,48 @@
-/*
- * The time circuits panel.
- *
- * Colours are taken from the prop: red destination, green present, amber last
- * departed, on a black chassis. Each row glows in its own colour, which is what
- * makes three otherwise identical readouts legible at a glance.
- */
-
 .circuits {
-  --seg-on: #ff2d1c;
+  --seg-on: #ff4933;
   --seg-off: rgba(255, 45, 28, 0.11);
-  width: min(100%, 46rem);
-  padding: clamp(0.9rem, 2.5vw, 1.6rem);
-  border-radius: 0.4rem;
-  background: linear-gradient(#141210, #0a0908);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 1.5rem 3rem -1rem rgba(0, 0, 0, 0.55);
+  --window-size: clamp(2.3rem, 5.6vh, 3.15rem);
+  flex: 1;
+  min-width: 0;
   font-family: var(--font-tech);
 }
 
 .circuits__headers,
 .circuits__row {
   display: grid;
-  grid-template-columns: minmax(4.5rem, 8rem) 1fr;
+  grid-template-columns: 22% minmax(0, 1fr);
   align-items: center;
-  gap: clamp(0.5rem, 2vw, 1.2rem);
-}
-
-.circuits__headers {
-  padding-bottom: 0.35rem;
+  gap: clamp(0.4rem, 1.45vw, 1rem);
 }
 
 .circuits__readout {
   display: grid;
   grid-template-columns: 3.2fr 2fr 4fr 2fr 2fr;
-  gap: clamp(0.3rem, 1.4vw, 0.9rem);
+  gap: clamp(0.3rem, 1vw, 0.75rem);
   align-items: center;
+  text-align: center;
 }
 
 .circuits__col {
-  font-size: clamp(0.5rem, 1.2vw, 0.66rem);
-  letter-spacing: 0.18em;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.34);
+  font: 700 0.69rem/1.3 var(--circuit-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #cccac3;
 }
 
 .circuits__label {
-  font-size: clamp(0.52rem, 1.25vw, 0.7rem);
-  letter-spacing: 0.14em;
-  line-height: 1.25;
+  font: 600 clamp(0.7rem, 1vw, 0.8rem)/1.22 var(--circuit-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
   text-align: right;
-  color: var(--seg-on);
-  font-weight: 500;
-  /* Lit acrylic, not printed card. */
-  text-shadow:
-    0 0 0.05em rgba(255, 255, 255, 0.7),
-    0 0 0.7em currentColor;
+  text-wrap: balance;
+  color: color-mix(in srgb, var(--seg-on) 75%, white);
+  text-shadow: 0 0 0.75rem color-mix(in srgb, var(--seg-on) 45%, transparent);
 }
 
-.circuits__row {
-  padding: clamp(0.3rem, 1vw, 0.55rem) 0;
-}
-
+.circuits__row { margin-top: 0.4rem; }
 .circuits__row--present {
-  --seg-on: #35e06a;
+  --seg-on: #46ee7a;
   --seg-off: rgba(53, 224, 106, 0.11);
 }
 
@@ -72,28 +51,39 @@
   --seg-off: rgba(255, 176, 31, 0.11);
 }
 
-/* The month is a lit legend on the prop rather than a segmented figure —
-   seven segments cannot render M, W or K legibly, so faking it would look
-   worse than the real thing does. */
+.circuits__row .circuits__readout > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--window-size);
+  min-width: 0;
+  border-radius: 0.18rem;
+  background: linear-gradient(175deg, #151514, #080807 55%, #100f0e);
+  box-shadow: inset 0 0.15rem 0.3rem #000, 0 -1px #090a0a, 0 1px #ffffff35;
+}
+
 .circuits__month {
-  font-size: clamp(0.95rem, 3vw, 1.7rem);
+  font-size: min(3.4vw, calc(var(--window-size) * 0.54));
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-align: center;
+  letter-spacing: 0.05em;
   color: var(--seg-on);
   text-shadow: 0 0 0.5em currentColor;
-  min-height: 1em;
 }
 
-.segment-group {
-  display: flex;
-  justify-content: center;
-  gap: 0.12em;
-}
-
+.segment-group { gap: 0.12rem; }
 .segment {
-  width: clamp(0.6rem, 2vw, 1.15rem);
-  height: auto;
+  height: 70%;
+  width: auto;
+  min-width: 0;
+}
+
+@media (max-width: 680px) {
+  .circuits { --window-size: clamp(1.85rem, 7.8vw, 2.5rem); }
+  .circuits__col { font-size: 0.62rem; letter-spacing: 0; }
+  .circuits__label { font-size: clamp(0.55rem, 2.5vw, 0.72rem); letter-spacing: 0; }
+  .circuits__readout { gap: 0.24rem; }
+  .segment-group { gap: 0.04rem; }
+  .segment { height: 63%; }
 }
 
 .segment__on {

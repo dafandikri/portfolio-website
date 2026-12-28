@@ -53,8 +53,8 @@
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 68% at 50% 48%, rgba(82, 38, 13, 0.08), rgba(5, 2, 1, 0.56) 100%),
-    linear-gradient(rgba(12, 5, 2, 0.14), rgba(4, 2, 1, 0.34));
+    radial-gradient(ellipse at 50% 43%, transparent 20%, #11070242 94%),
+    linear-gradient(#0e060347, transparent 24%, transparent 60%, #0f0704b8);
 }
 
 .stage__backdrop {
@@ -76,6 +76,16 @@
   /* A full-bleed photograph repainted every frame is the one thing here worth
      promoting; without the hint the stage repaints beneath the card's tilt. */
   will-change: transform;
+}
+
+/* Keep the film, pen and stationery at the edges of a portrait screen. */
+@media (orientation: portrait) {
+  .stage__backdrop {
+    inset: 50% auto auto 50%;
+    width: 100svh;
+    height: 100vw;
+    transform: translate(-50%, -50%) rotate(90deg) scale(1.02);
+  }
 }
 
 /*

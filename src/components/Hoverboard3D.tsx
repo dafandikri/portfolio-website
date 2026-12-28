@@ -145,9 +145,6 @@ export default function Hoverboard3D({ onVisibilityChange }: Hoverboard3DProps) 
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75))
       renderer.setSize(width, height, false)
       camera.aspect = width / height
-      if (width < 640) camera.position.set(0, 4.15, 11.6)
-      else camera.position.set(0, 3.25, 8.6)
-      camera.lookAt(0, 0, 0)
       camera.updateProjectionMatrix()
     }
     resize()
@@ -162,7 +159,6 @@ export default function Hoverboard3D({ onVisibilityChange }: Hoverboard3DProps) 
     let loaded = false
     let boardOnScreen = false
     let modelRoot: Group | null = null
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let previousFrameAt = performance.now()
     let motionElapsed = 0
     const projectedPosition = new Vector3()
@@ -191,7 +187,6 @@ export default function Hoverboard3D({ onVisibilityChange }: Hoverboard3DProps) 
     const handlePointerLeave = () => { canvas.style.cursor = 'default' }
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (reducedMotion) return
       const hit = intersectionAt(event)
       if (!hit) return
       event.preventDefault()
@@ -214,7 +209,7 @@ export default function Hoverboard3D({ onVisibilityChange }: Hoverboard3DProps) 
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (reducedMotion || !loaded || (event.key !== 'Enter' && event.key !== ' ')) return
+      if (!loaded || (event.key !== 'Enter' && event.key !== ' ')) return
       event.preventDefault()
       interactionVelocity.x += 1.25
       interactionVelocity.y += 0.42
@@ -246,7 +241,7 @@ export default function Hoverboard3D({ onVisibilityChange }: Hoverboard3DProps) 
       if (!visible || disposed) return
       const delta = Math.min(0.05, Math.max(0.001, (now - previousFrameAt) / 1000))
       previousFrameAt = now
-      if (loaded && !reducedMotion) {
+      if (loaded) {
         motionElapsed += delta
         const time = motionElapsed
         // Translation is real camera-space travel; scale changes come from
@@ -267,12 +262,14 @@ export default function Hoverboard3D({ onVisibilityChange }: Hoverboard3DProps) 
         angularVelocity.multiplyScalar(Math.exp(-2.25 * delta))
         interactionRotation.addScaledVector(angularVelocity, delta)
 
-        rig.position.x = flightDirection * (flightProgress * 2 - 1) * 4.9
-          + Math.sin(orbitAngle) * 0.55 + interactionOffset.x
+        // Ease into the clear space either side of the dashboard. Use the
+        // camera's field of view to keep both turns on screen after a resize.
+        const halfWidth = Math.tan(camera.fov * Math.PI / 360) * camera.position.length() * camera.aspect
+        rig.position.x = -flightDirection * Math.cos(orbitAngle / 2) * halfWidth * 0.85 + interactionOffset.x
         rig.position.y = 0.45 + Math.sin(orbitAngle) * 0.68
           + Math.sin(time * 0.82) * 0.1 + interactionOffset.y
         rig.position.z = Math.cos(orbitAngle) * 0.7 - 0.3 + interactionOffset.z
-        rig.rotation.x = -0.28 + Math.cos(time * 0.9) * 0.1
+        rig.rotation.x = 0.24 + Math.cos(time * 0.9) * 0.1
           + Math.cos(time * 0.19) * 0.08 + interactionRotation.x
         rig.rotation.y = time * 0.34 + Math.sin(time * 0.23) * 0.2 + interactionRotation.y
         // Bank into lateral velocity; the smaller second signal reads as a
@@ -345,7 +342,7 @@ export default function Hoverboard3D({ onVisibilityChange }: Hoverboard3DProps) 
       const bounds = new Box3().setFromObject(object)
       const size = bounds.getSize(new Vector3())
       // Keep it an atmospheric prop rather than letting it dominate the
-      // dashboard. The wider camera on phones gives it breathing room too.
+      // dashboard.
       const scale = 0.9 / Math.max(size.x, size.y, size.z)
       object.scale.setScalar(scale)
       const centeredBounds = new Box3().setFromObject(object)
@@ -366,17 +363,13 @@ export default function Hoverboard3D({ onVisibilityChange }: Hoverboard3DProps) 
       loaded = true
       motionElapsed = 0
       previousFrameAt = performance.now()
-      if (reducedMotion) {
-        rig.position.set(1.25, -0.15, -0.45)
-        rig.rotation.set(-0.22, -0.55, -0.08)
-      }
       renderer.render(scene, camera)
       announceBoardVisibility()
     }).catch(() => {
       // The experience remains usable if a model request is interrupted.
     })
 
-    const visibilityObserver = reducedMotion || typeof IntersectionObserver === 'undefined'
+    const visibilityObserver = typeof IntersectionObserver === 'undefined'
       ? null
       : new IntersectionObserver(([entry]) => {
           const nextVisible = Boolean(entry?.isIntersecting)
@@ -392,6 +385,7 @@ export default function Hoverboard3D({ onVisibilityChange }: Hoverboard3DProps) 
 
     return () => {
       disposed = true
+      onVisibilityChange?.(false)
       window.cancelAnimationFrame(frame)
       canvas.removeEventListener('pointermove', handlePointerMove)
       canvas.removeEventListener('pointerleave', handlePointerLeave)

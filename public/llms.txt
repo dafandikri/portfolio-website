@@ -13,21 +13,26 @@
 
 ## Work
 
-6 featured projects and 4 archived, 6 roles across 4 years.
+7 featured projects and 4 archived, 6 roles across 4 years.
 
 ### Bursawatch
 Bursawatch turns scattered Indonesian market news and analyst research into source-linked briefs and organized trading-plan threads in Discord. I designed and built its public website and operator workspace, giving a complex automation system a clear product identity and making source configuration, workflow controls, schedules, and run history easier to understand.
 Built with: nextjs, typescript, react, supabase, python, fastapi.
 Links: https://bursawatch.abhipraya.dev/ · https://github.com/absolutepraya/bursawatch-engine
 
-### SIRA — Smart Invoice Reminder AI
-AI-powered invoice collection platform that predicts payment risk and sends tone-adapted reminders so finance teams stop chasing overdue clients manually. Built end-to-end by a 15-engineer team across a full semester, coordinating 214 merge requests through bot-driven automation.
-Built with: python, fastapi, react, postgresql, tailwind, gitlab.
+### Monara
+Monara brings bank emails, e-wallet payments and receipts sent over WhatsApp into one spending journal. I built the mobile budget and transaction review screens, where people can check a purchase before it affects their daily budget.
+Built with: nextjs, typescript, react, supabase, cloudflare.
+Links: https://monara-finance.vercel.app/demo · https://github.com/ZoeMohamed/Monara
 
 ### Talk-Active
 A rehearsal workspace for students preparing a rubric-graded pitch, scholarship interview, thesis defence or competition Q&A. Rather than scoring delivery, it maps a spoken attempt against the evaluator's actual rubric, refuses any verdict it cannot support with a quote from the transcript, and turns the weakest claim into the next question the student has to answer.
 Built with: nextjs, typescript, react, postgresql, playwright.
 Links: https://talk-active-id.vercel.app · https://github.com/dafandikri/talk-active
+
+### SIRA — Smart Invoice Reminder AI
+AI-powered invoice collection platform that predicts payment risk and sends tone-adapted reminders so finance teams stop chasing overdue clients manually. Built end-to-end by a 15-engineer team across a full semester, coordinating 214 merge requests through bot-driven automation.
+Built with: python, fastapi, react, postgresql, tailwind, gitlab.
 
 ### Boulder Coach
 An adaptive bouldering training PWA that tells an intermediate (V4–V6) climber exactly what to train today — adapting to performance and readiness while keeping them out of injury. Shipped alongside a tool-agnostic, AI-first development harness that lets any agent or human commit only verifiably correct work.
@@ -35,7 +40,7 @@ Built with: nextjs, typescript, react, tailwind, playwright, vitest.
 Links: https://boulder-coach-gamma.vercel.app · https://github.com/dafandikri/boulder-coach
 
 ### Portfolio Website
-A cinematic, scene-driven personal website that turns a conventional portfolio into a continuous interactive story. The current edition moves through tactile film references while keeping the underlying experience fast, accessible, and data-driven.
+I built this portfolio around film props. A business card introduces me, a time machine lets you explore my work history, and a clapperboard holds my contact details.
 Built with: react, javascript, vsc, github.
 Links: https://dafandikri.dev · https://github.com/dafandikri/portfolio-website
 
@@ -46,10 +51,13 @@ Links: https://interbio.id
 
 ## Awards
 
-- **Best Presentation**, RISTEK Hackathon 2026, Fakultas Ilmu Komputer, Universitas Indonesia, 14 August 2026. Won with Talk-Active as Team FAM (5 members). RISTEK is the student tech collective at Fasilkom UI, and its hackathon ends with a live pitch to the judges. Five of us went in as Team FAM against 37 teams, shipped Talk-Active, and came out with Best Presentation.
+- **Favorite Finalist**, Jakarta AI Connect, Telkom Indonesia, 8 December 2026. Bursawatch (2 members) won. Daffa and I demoed Bursawatch at Telkom’s Innovation in AIction. It uses AI to turn Indonesian market news into short Discord briefs with links to the original reports. We won the Favorite Finalist award.
+  Team roster: [Erdafa Andikri](https://www.linkedin.com/in/dafandikri/), [Daffa Abhipraya Putra](https://id.linkedin.com/in/daffaabhipraya).
+  [Event recap by Telkom AI Connect](https://www.vritimes.com/id/articles/b7d3f721-cbcd-11ee-a262-0a58a9feac02/ecd0428b-ed46-4971-94f8-b3605c42dcc6)
+- **Best Presentation**, RISTEK Hackathon 2026, Fakultas Ilmu Komputer, Universitas Indonesia, 14 August 2026. Team FAM (5 members) won for Talk-Active. RISTEK is the student tech collective at Fasilkom UI, and its hackathon ends with a live pitch to the judges. Five of us went in as Team FAM against 37 teams, shipped Talk-Active, and came out with Best Presentation.
   Huge shoutout to our mentor, [I Made Indra Mahaarta](https://id.linkedin.com/in/indramhrt)! You helped us shape our ideas and build Talk-Active, and that work paid off.
   Team roster: [Sultan Ibnu Mansiz](https://id.linkedin.com/in/sultanibnumansiz), [Farrel Athalla Muljawan](https://id.linkedin.com/in/farrel-muljawan-ba8161289), [Erdafa Andikri](https://www.linkedin.com/in/dafandikri/), [Ivan Jehuda Angi](https://id.linkedin.com/in/ivan-jehuda-angi), [Abhiseka Susanto](https://id.linkedin.com/in/abhiseka-susanto).
-- **Tech Wizard Award**, PPL x Propensi 2026, Fakultas Ilmu Komputer, Universitas Indonesia, 4 June 2026. Won with SIRA — Smart Invoice Reminder AI as Kelompok C2 (9 members). PPL is the software engineering project course at Fasilkom UI: one client, one semester, one system you actually have to hand over. Nine of us built SIRA as Kelompok C2 and took the Tech Wizard Award at the exhibition that closes it.
+- **Tech Wizard Award**, PPL x Propensi 2026, Fakultas Ilmu Komputer, Universitas Indonesia, 4 June 2026. Kelompok C2 (9 members) won for SIRA — Smart Invoice Reminder AI. PPL is the software engineering project course at Fasilkom UI: one client, one semester, one system you actually have to hand over. Nine of us built SIRA as Kelompok C2 and took the Tech Wizard Award at the exhibition that closes it.
 
 ## Skills
 

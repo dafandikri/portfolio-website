@@ -14,3 +14,15 @@
 The compact `i` control shown at the edge of the gate scene provides the same
 title, creator, source, license, and adaptation notice without typesetting legal
 copy into the cinematic frame.
+
+## Monara
+
+[Praya’s product demo](https://youtu.be/NkF_SbO0Zng) is linked from the
+[Monara repository](https://github.com/ZoeMohamed/Monara). The project
+detail plays the full silent recording. The gallery preview and poster
+come from the same recording.
+
+## Barlow Condensed
+
+The gallery and award book use [Barlow Condensed](https://github.com/jpt/barlow)
+by Jeremy Tribby under the [SIL Open Font License](../public/fonts/barlow-condensed-OFL.txt).

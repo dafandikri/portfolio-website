@@ -5,6 +5,7 @@
  * video started. Taking the poster from the clip itself makes that handoff
  * seamless by construction.
  */
+import monaraProjectPoster from '../../assets/img/monara_project_poster.webp'
 import siraProjectPoster from '../../assets/img/sira_project_poster.webp'
 import boulderProjectPoster from '../../assets/img/boulder_project_poster.webp'
 import portfolioProjectPoster from '../../assets/img/portfolio_project_poster.webp'
@@ -14,7 +15,15 @@ import bursawatchProjectPoster from '../../assets/img/bursawatch_project_poster.
 
 export type ProjectMedia =
   | { kind: 'image'; src: string; alt: string }
-  | { kind: 'video'; src: string; previewSrc?: string; detailSrc?: string; poster?: string; label: string }
+  | {
+      kind: 'video'
+      src: string
+      previewSrc?: string
+      detailSrc?: string
+      poster?: string
+      label: string
+      credit?: { name: string; url: string }
+    }
 
 /**
  * Media stays separate from portfolio copy so replacing a still with an MP4 or
@@ -29,6 +38,15 @@ const PROJECT_MEDIA: Readonly<Record<string, ProjectMedia>> = {
     detailSrc: '/bursawatch-walkthrough.mp4',
     poster: bursawatchProjectPoster,
     label: 'Bursawatch launch: Indonesian market news, analyst plans and operator workspace',
+  },
+  monara_project: {
+    kind: 'video',
+    src: '/monara-demo.mp4',
+    previewSrc: '/monara-preview.mp4',
+    detailSrc: '/monara-demo.mp4',
+    poster: monaraProjectPoster,
+    label: 'Monara product demo showing transaction review and daily budgets',
+    credit: { name: 'Praya', url: 'https://youtu.be/NkF_SbO0Zng' },
   },
   sira_project: {
     kind: 'video',
@@ -55,6 +73,7 @@ const PROJECT_MEDIA: Readonly<Record<string, ProjectMedia>> = {
     kind: 'video',
     src: '/portfolio-walkthrough.mp4',
     previewSrc: '/portfolio-preview.mp4',
+    detailSrc: '/portfolio-walkthrough.mp4',
     poster: portfolioProjectPoster,
     label: 'Personal portfolio website complete walkthrough',
   },

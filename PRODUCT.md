@@ -74,12 +74,12 @@ the work is already inside a piece of it.
 
 Confirmed capabilities:
 
-- A single scrolled page of full-viewport scenes: a business card, a departure,
-  an experience timeline, and a projects enclosure. The award spread follows in
-  ordinary document flow rather than on the pinned stage, so it can hold more
-  records than fit one viewport. End credits close the page.
-- Project records with media, feature notes, technology and live/source links.
-- An experience timeline grouped by year, a technology marquee, and a skills set.
+- The borderless business card opens a sequence of interactive film props.
+  Visitors can scroll or choose Experience, Projects, Awards or Contact from
+  the Scenes menu. Each chapter has a shareable link.
+- The timeline, project gallery, award book and closing slate work with a
+  keyboard. Smaller screens and reduced motion use ordinary document flow.
+- Project records include media, feature notes, technology and live/source links.
 - Award records that reference the project they were won with. The reference is
   one-directional and enforced at build time.
 - A downloadable CV.
@@ -100,8 +100,6 @@ Durable constraints future work must not break:
 Explicitly undecided:
 
 - Whether the k3s deployment is permanent.
-- Whether the site should ever carry an explicit call to action. It currently
-  does not, and none of the three success criteria requires one.
 
 ## Brand Commitments
 
@@ -118,10 +116,13 @@ Explicitly undecided:
 
 Real, present in the repository:
 
-- Ten projects, six featured, four archived (`src/data/projects.ts`).
+- Eleven projects, seven featured, four archived (`src/data/projects.ts`).
 - Six roles across four years (`src/data/experiences.ts`).
-- Two awards (`src/data/awards.ts`), each with a real photograph and an
-  owner-supplied reflection kept distinct from the factual record:
+- Three awards (`src/data/awards.ts`), each with a team photograph.
+  - Favorite Finalist, Jakarta AI Connect, won with Bursawatch at Telkom
+    Indonesia’s Innovation in AIction on 8 December 2026. The
+    [event recap](https://www.vritimes.com/id/articles/b7d3f721-cbcd-11ee-a262-0a58a9feac02/ecd0428b-ed46-4971-94f8-b3605c42dcc6)
+    records 10 finalists from 274 submissions.
   - Best Presentation, RISTEK Hackathon 2026, Fakultas Ilmu Komputer
     Universitas Indonesia, won with Talk-Active by the five-person Team FAM
     against 37 teams. The reflection is that the pitch underdeveloped its
@@ -130,7 +131,7 @@ Real, present in the repository:
   - Tech Wizard Award, PPL x Propensi 2026, the same faculty, won with SIRA by
     the nine-person Kelompok C2 on the Pemrograman Perangkat Lunak course. A
     team this size is recorded as a head count rather than a printed roster.
-- Walkthrough recordings for five featured projects in `public/`, and product
+- Walkthrough recordings for six featured projects in `public/`, and product
   stills in `src/assets/img/`. Talk-Active currently has a still; its recording
   is planned and not yet captured.
 - Published PageSpeed results and CI/deployment screenshots in `readme/`.
@@ -141,7 +142,7 @@ Real, present in the repository:
   on the card and was removed as the wrong way for a stranger to make contact.
 
 Absences future work must not fabricate: there are no testimonials, no client
-quotes, no user counts, no revenue figures, and no press. Metrics that do appear
+quotes, no user counts, no revenue figures, and no independent reviews quoted on the page. Metrics that do appear
 in project copy came from the projects themselves and must not be extended,
 rounded up, or invented.
 

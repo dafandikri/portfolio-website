@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { awardsData } from '../../data/awards'
 import { projectsData } from '../../data/projects'
-import type { AwardBrand, AwardPerson } from '../../data/schema'
+import type { Award, AwardBrand, AwardPerson } from '../../data/schema'
 import { useInView } from '../../hooks/useInView'
+import aiConnectLogo from '../../assets/img/favicon/ai-connect.webp'
+import bursawatchLogo from '../../assets/img/favicon/bursawatch.svg'
 import nashtaLogo from '../../assets/img/favicon/nashta.png'
 import ristekLogo from '../../assets/img/favicon/ristek.png'
 import siraLogo from '../../assets/img/favicon/sira.png'
 import talkActiveLogo from '../../assets/img/favicon/talkactive.png'
+import bursawatchPhoto from '../../assets/img/awards/bursawatch-favorite-finalist.webp'
 import teamFamPhoto from '../../assets/img/awards/team-fam-best-presentation.webp'
 import teamSiraPhoto from '../../assets/img/awards/team-sira-tech-wizard.webp'
 import wolverineDance from '../../assets/img/awards/wolverine-dance.gif'
@@ -16,6 +19,8 @@ const WOLVERINE_REVEAL_DELAY_MS = 2400
 export const WOLVERINE_EXIT_MS = 520
 
 const BRAND_LOGOS: Readonly<Partial<Record<string, string>>> = {
+  'ai-connect': aiConnectLogo,
+  bursawatch: bursawatchLogo,
   'nashta-group': nashtaLogo,
   ristek: ristekLogo,
   sira: siraLogo,
@@ -23,6 +28,7 @@ const BRAND_LOGOS: Readonly<Partial<Record<string, string>>> = {
 }
 
 const AWARD_PHOTOS: Readonly<Record<string, string>> = {
+  'bursawatch-favorite-finalist': bursawatchPhoto,
   'team-fam-best-presentation': teamFamPhoto,
   'team-sira-tech-wizard': teamSiraPhoto,
 }
@@ -132,95 +138,18 @@ export function PaddockSurfaceTransition() {
   )
 }
 
-/**
- * The printed achievement spread revealed behind the scratched paddock.
- *
- * GateScene owns the shared scroll clock so this layer can sit behind the live
- * project frame throughout the strike instead of entering as a second scene.
- */
-/** A spread holds two pages, so anything beyond that has to be turned to. */
-const PER_SPREAD = 2
-/** One award, printed on one side of one leaf. */
-function AwardLeaf({ award, side, id }: {
-  award: (typeof awardsData)[number]
-  side: 'verso' | 'recto'
-  id: string
-}) {
-  const project = projectsData.find((c) => c.title === award.projectTitle)
-  const { mentor } = award
-
+function ExternalArrow() {
   return (
-    <article className={`x-book__leaf x-book__leaf--${side}`}>
-      <div className="x-leaf">
-        <div className="x-leaf__head">
-          <BrandMark brand={award.partner} placement="partner" />
-          <div>
-            <p className="x-leaf__event">{award.event} · {award.stage}</p>
-            <h3 className="x-leaf__title">{award.title}</h3>
-            <p className="x-leaf__meta">{award.host} · {award.date}</p>
-          </div>
-        </div>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  )
+}
 
-        <div className="x-leaf__evidence">
-          {award.photo ? (
-            <figure className="x-leaf__plate">
-              <img
-                src={AWARD_PHOTOS[award.photo.asset]}
-                alt={award.photo.alt}
-                width={award.photo.width}
-                height={award.photo.height}
-                decoding="async"
-                style={{ objectPosition: `50% ${award.photo.focusY ?? 42}%` }}
-              />
-              <figcaption>{award.photo.caption}</figcaption>
-            </figure>
-          ) : null}
-          <BrandMark brand={award.productMark} placement="product" />
-        </div>
-
-        <div
-          className={`x-leaf__insert x-leaf__insert--${award.presentation}`}
-          data-paper-reveal={award.presentation}
-        >
-          <p className="x-leaf__story">
-            {award.story}
-            {mentor ? (
-              <> Huge shoutout to our mentor, <AwardPersonLink {...mentor} />! {mentor.acknowledgment}</>
-            ) : null}
-          </p>
-
-          {award.lesson ? (
-            <aside className="x-leaf__lesson" aria-labelledby={id}>
-              <h4 id={id}>{award.lesson.title}</h4>
-              <p>{award.lesson.body}</p>
-            </aside>
-          ) : null}
-
-          <ul className="x-leaf__facts" aria-label="Award facts">
-            {award.highlights.map((h) => <li key={h}>{h}</li>)}
-          </ul>
-
-          <footer className="x-leaf__foot">
-            {project && project.liveLink !== '#' ? (
-              <a
-                className="x-leaf__link"
-                href={project.liveLink}
-                target="_blank"
-                rel="noreferrer noopener"
-                aria-label={`View ${project.title} (opens in a new tab)`}
-              >
-                View {project.title}
-              </a>
-            ) : null}
-            {!award.members ? (
-              <p className="x-leaf__team x-leaf__team--count">
-                {award.team} · {award.teamSize} members
-              </p>
-            ) : null}
-          </footer>
-        </div>
-      </div>
-
+function AwardTeam({ award }: { award: Award }) {
+  return (
+    <div className="x-leaf__team">
+      <BrandMark brand={award.productMark} placement="product" />
       {award.members ? (
         <details className="x-leaf__roster">
           <summary>
@@ -236,20 +165,140 @@ function AwardLeaf({ award, side, id }: {
             </ol>
           </div>
         </details>
-      ) : null}
+      ) : (
+        <p className="x-leaf__team--count">{award.team} · {award.teamSize} members</p>
+      )}
+    </div>
+  )
+}
+
+/** The photo rides on the inside cover. Its accompanying record stays flat. */
+function AwardSpread({ award, index }: { award: Award, index: number }) {
+  const project = projectsData.find((c) => c.title === award.projectTitle)
+  const { mentor, photo } = award
+
+  return (
+    <article className="x-book__spread" aria-labelledby="award-title">
+      <div className="x-book__flap">
+        <span className="x-book__cover" aria-hidden="true">
+          <span className="x-book__tab">Achievements</span>
+          <MutantFileMark />
+        </span>
+        <div className="x-book__leaf x-book__leaf--verso">
+          <div className="x-book__folio" aria-hidden="true">
+            <MutantFileMark />
+            Achievements
+            <span>{String(index + 1).padStart(2, '0')} / {String(awardsData.length).padStart(2, '0')}</span>
+          </div>
+          <div className="x-leaf__evidence">
+            {photo && AWARD_PHOTOS[photo.asset] ? (
+              <figure className="x-leaf__plate">
+                <img
+                  src={AWARD_PHOTOS[photo.asset]}
+                  alt={photo.alt}
+                  width={photo.width}
+                  height={photo.height}
+                  decoding="async"
+                  style={{ objectPosition: `50% ${photo.focusY ?? 42}%` }}
+                />
+                <figcaption>{photo.caption}</figcaption>
+              </figure>
+            ) : <MutantFileMark />}
+          </div>
+          <AwardTeam award={award} />
+          {mentor && (
+            <p className="x-leaf__mentor">
+              Huge shoutout to our mentor, <AwardPersonLink {...mentor} />! {mentor.acknowledgment}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="x-book__leaf x-book__leaf--recto">
+        <div className="x-leaf__head">
+          <BrandMark brand={award.partner} placement="partner" />
+          <div>
+            <p className="x-leaf__event">{award.event} · {award.stage}</p>
+            <p className="x-leaf__meta">{award.host} · {award.date}</p>
+          </div>
+        </div>
+        <div
+          className={`x-leaf__insert x-leaf__insert--${award.presentation}`}
+          data-paper-reveal={award.presentation}
+        >
+          <h3 className="x-leaf__title" id="award-title">{award.title}</h3>
+          <p className="x-leaf__story">{award.story}</p>
+          <ul className="x-leaf__facts" aria-label="Award facts">
+            {award.highlights.map((h) => <li key={h}>{h}</li>)}
+          </ul>
+          {award.lesson && (
+            <aside className="x-leaf__lesson" aria-labelledby="award-lesson">
+              <h4 id="award-lesson">{award.lesson.title}</h4>
+              <p>{award.lesson.body}</p>
+            </aside>
+          )}
+          {(award.recapUrl || (project && project.liveLink !== '#')) && (
+            <footer className="x-leaf__foot">
+              {project && project.liveLink !== '#' && (
+                <a
+                  className="x-leaf__link"
+                  href={project.liveLink}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label={`View ${project.title} (opens in a new tab)`}
+                >
+                  View {project.title} <ExternalArrow />
+                </a>
+              )}
+              {award.recapUrl && (
+                <a
+                  className="x-leaf__recap"
+                  href={award.recapUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label={`Read event recap by ${award.partner.label} (opens in a new tab)`}
+                >
+                  Read event recap <ExternalArrow />
+                </a>
+              )}
+            </footer>
+          )}
+        </div>
+      </div>
+      <span className="x-book__spine" aria-hidden="true" />
     </article>
+  )
+}
+
+function PageArrow({ previous = false, disabled, onTurn }: {
+  previous?: boolean
+  disabled: boolean
+  onTurn: () => void
+}) {
+  return (
+    <button
+      type="button"
+      className="x-book__leaf-btn"
+      aria-label={previous ? 'Previous award' : 'Next award'}
+      aria-disabled={disabled}
+      onClick={disabled ? undefined : onTurn}
+    >
+      <svg width="28" height="24" viewBox="0 0 28 24" fill="none" aria-hidden="true">
+        <path d="M2 12h23M15 2l10 10-10 10" stroke="currentColor" strokeWidth="3" />
+      </svg>
+    </button>
   )
 }
 
 export default function VisitorCenterScene({ interactive = true }: { interactive?: boolean }) {
   const [sceneRef, isReading] = useInView<HTMLElement>('0px 0px -18%', false)
-  const spreads = Math.ceil(awardsData.length / PER_SPREAD)
   const [spread, setSpread] = useState(0)
   const [wolverinePhase, setWolverinePhase] = useState<'hidden' | 'visible' | 'exiting'>('hidden')
   const wolverineOutRef = useRef(false)
-  const paged = spreads > 1
-  const visible = awardsData.slice(spread * PER_SPREAD, spread * PER_SPREAD + PER_SPREAD)
-  const [verso, recto] = visible
+  const award = awardsData[spread]
+  const turn = (step: number) => {
+    setSpread((current) => Math.max(0, Math.min(awardsData.length - 1, current + step)))
+  }
 
   /* This is deliberately a reading-time surprise, not another scroll scrub.
      The shared camera first declares the folder fully interactive; only while
@@ -276,6 +325,8 @@ export default function VisitorCenterScene({ interactive = true }: { interactive
     const timer = window.setTimeout(() => setWolverinePhase('hidden'), WOLVERINE_EXIT_MS)
     return () => window.clearTimeout(timer)
   }, [interactive, isReading])
+
+  if (!award) return null
 
   /*
    * No clock of its own. The folder is inside the gate's sticky stage and rides
@@ -317,56 +368,32 @@ export default function VisitorCenterScene({ interactive = true }: { interactive
             <h2 id="awards-heading">Achievements</h2>
           </header>
 
-          <div className="x-book" inert={!interactive}>
-            <div className="x-book__spread">
-              {/*
-                The front board, and award one printed on the inside of it.
-                They are one object: opening a folder does not leave its cover
-                behind, it lays the cover down and what was inside it is now
-                facing you. Rotating the pair through a full half-turn is what
-                makes the left page arrive rather than merely fade up.
-              */}
-              {verso ? (
-                <div className="x-book__flap">
-                  <span className="x-book__cover" aria-hidden="true">
-                    <span className="x-book__tab">Achievements</span>
-                    <MutantFileMark />
-                  </span>
-                  <AwardLeaf award={verso} side="verso" id={`award-lesson-${spread}-0`} />
-                </div>
-              ) : null}
-
-              {recto ? (
-                <AwardLeaf award={recto} side="recto" id={`award-lesson-${spread}-1`} />
-              ) : null}
-
-              <span className="x-book__spine" aria-hidden="true" />
-            </div>
+          <div
+            className="x-book"
+            inert={!interactive}
+            onKeyDown={(event) => {
+              if (!interactive || awardsData.length < 2 || event.altKey || event.ctrlKey || event.metaKey) return
+              if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+              event.preventDefault()
+              const step = event.key === 'ArrowRight' ? 1 : -1
+              // Keep keyboard focus inside the book when its content changes.
+              event.currentTarget.querySelector<HTMLButtonElement>(
+                step === 1 ? '.x-book__leaf-btn:last-child' : '.x-book__leaf-btn:first-child',
+              )?.focus({ preventScroll: true })
+              turn(step)
+            }}
+          >
+            <AwardSpread key={award.title} award={award} index={spread} />
+            {awardsData.length > 1 && (
+              <nav className="x-book__turn" aria-label="Award pages">
+                <PageArrow previous disabled={spread === 0} onTurn={() => turn(-1)} />
+                <span className="visually-hidden" aria-live="polite" aria-atomic="true">
+                  Award {spread + 1} of {awardsData.length}: {award.title}
+                </span>
+                <PageArrow disabled={spread === awardsData.length - 1} onTurn={() => turn(1)} />
+              </nav>
+            )}
           </div>
-
-          {paged ? (
-            <nav className="x-book__turn" aria-label="Award pages">
-              <button
-                type="button"
-                className="x-book__leaf-btn"
-                onClick={() => setSpread((n) => Math.max(0, n - 1))}
-                disabled={spread === 0}
-              >
-                <span aria-hidden="true">&larr;</span> Previous
-              </button>
-              <p className="x-book__folio" aria-live="polite">
-                Spread {spread + 1} of {spreads}
-              </p>
-              <button
-                type="button"
-                className="x-book__leaf-btn"
-                onClick={() => setSpread((n) => Math.min(spreads - 1, n + 1))}
-                disabled={spread === spreads - 1}
-              >
-                Next <span aria-hidden="true">&rarr;</span>
-              </button>
-            </nav>
-          ) : null}
         </div>
       </div>
     </section>
