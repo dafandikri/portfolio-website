@@ -124,7 +124,8 @@ export async function handleScores(request: Request, store: Store): Promise<Resp
     session ??= randomBytes(32).toString('hex')
     action = { method, ...input }
   } else {
-    if (request.body) return fail(400)
+    const hasBody = !!request.headers.get('transfer-encoding') || Number(request.headers.get('content-length')) > 0
+    if (hasBody) return fail(400)
     action = { method }
   }
 
