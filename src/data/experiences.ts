@@ -6,7 +6,7 @@ import type { Experiences } from './schema'
  * experiencesSchema (see ./index.ts).
  *
  * - id: stable unique id, conventionally "<year>-<month>" (used for selection).
- * - logo: asset key resolved via getIcon().
+ * - logo: brand mark in src/assets/organizations.
  */
 export const experiencesData: Experiences = {
   '2026': {
@@ -15,17 +15,17 @@ export const experiencesData: Experiences = {
         id: '2026-06',
         monthLabel: 'June 2026',
         role: 'Solution Engineer Intern',
-        org: 'Interbio',
+        org: 'InterBio',
         date: 'June 2026 - Present',
         description:
-          'Analytics infrastructure for the facial-recognition middleware behind e-KTP. Moved dashboards off the live identity database onto a Debezium, Kafka and ClickHouse pipeline, cutting load from ten minutes to near zero.',
+          'I moved reporting off the live e-KTP database. A pipeline from MySQL to ClickHouse now refreshes reports in about three minutes, down from four hours.',
         achievements: [
-          'Migrated dashboard analytics off the live OLTP identity database onto a Change Data Capture pipeline, cutting load from roughly ten minutes to near zero',
+          'Moved reporting off the live database. In local tests, 1,000 events were ready to query in four seconds and summary queries took 129 ms.',
         ],
         logo: 'totm-technologies',
         company: {
-          name: 'Interbio Technologies',
-          label: 'Interbio',
+          name: 'InterBio Technologies',
+          label: 'InterBio',
           linkName: 'TOTM Technologies',
           href: 'https://totmtechnologies.com/',
         },
@@ -37,7 +37,7 @@ export const experiencesData: Experiences = {
         org: 'Systatum',
         date: 'January 2026 - February 2026',
         description:
-          'Contributing to backend development using Crystal and Marten Framework, focusing on building scalable and efficient web application.',
+          'I built the services behind a web app in Crystal, using the Marten framework.',
         achievements: [
           'Developed and optimized backend services using Crystal programming language',
         ],
@@ -59,7 +59,7 @@ export const experiencesData: Experiences = {
         org: 'Kementrans',
         date: 'July 2025 - August 2025',
         description:
-          'Collaborated with 2 other interns to build an automated training evaluation system using Google tools and scripting, speeding up admin tasks and certificate delivery.',
+          'Two other interns and I automated training evaluations and certificate delivery with Google Forms, Sheets and Slides. Our scripts made the admin process 75% faster.',
         achievements: [
           'Automated certificate design process using programming skills, increasing output efficiency by 4x and eliminating manual formatting',
           'Built automated evaluation system for training, integrating Google Forms, Sheets, Slides, and Autocrat',
@@ -80,7 +80,7 @@ export const experiencesData: Experiences = {
         role: 'Software Engineer Intern',
         org: 'VICII',
         date: 'August 2025 - September 2025',
-        description: 'Joined VICII as an intern to contribute to web development.',
+        description: 'I turned the design team’s storefront into a working online shop and connected it to Shopify.',
         achievements: [
           'Collaborated with cross-functional teams (IT, Design, and Marketing) to deliver high-quality e-commerce website integrating with Shopify',
         ],
@@ -88,7 +88,7 @@ export const experiencesData: Experiences = {
         company: {
           name: 'VICII Creative',
           label: 'VICII',
-          href: 'https://www.viciistudio.com/',
+          href: 'https://www.viciistudio.com/about',
         },
       },
     ],
@@ -99,10 +99,10 @@ export const experiencesData: Experiences = {
         id: '2024-06',
         monthLabel: 'June 2024',
         role: 'Software Developer Intern',
-        org: 'Interbio',
+        org: 'InterBio',
         date: 'June 2024 - August 2024',
         description:
-          'Redesigned and relaunched interbio.id on WordPress, modernizing UI and streamlining navigation to elevate user engagement and brand credibility.',
+          'I redesigned interbio.id in WordPress and trained the communications team to publish updates. The relaunched site passed an independent security test with no critical findings.',
         achievements: [
           'Passed ISO 27001 standards test implementing SSL/TLS best practices',
           'Passed independent penetration test with 0 critical vulnerabilities',
@@ -111,8 +111,8 @@ export const experiencesData: Experiences = {
         ],
         logo: 'interbio',
         company: {
-          name: 'Interbio Technologies',
-          label: 'Interbio',
+          name: 'InterBio Technologies',
+          label: 'InterBio',
           href: 'https://interbio.id',
         },
       },
@@ -127,7 +127,7 @@ export const experiencesData: Experiences = {
         org: 'RISTEK UI',
         date: '2023',
         description:
-          'Deepened understanding of Data Management for its applications in AI and Machine Learning Development, taught by an industry expert Data Scientist at Tiket.com.',
+          'A data scientist from Tiket.com mentored me on preparing and managing data for machine learning.',
         achievements: [
           'Gained comprehensive knowledge in data management principles',
           'Learned AI and Machine Learning development applications',

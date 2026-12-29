@@ -45,6 +45,11 @@ const validAward = {
   members: [{ name: 'Mock Person' }],
   projectTitle: 'Mock Project',
   story: 'A mock award used for testing.',
+  summary: 'Short result',
+  issuer: { asset: 'test', label: 'Test University', href: null },
+  recapUrl: 'https://example.com/recap',
+  recapLabel: 'Official results',
+  coverage: { label: 'News', href: 'https://example.com/news' },
   highlights: ['won a mock thing'],
   partner: {
     asset: 'mock-host',
@@ -147,6 +152,14 @@ describe('techStackSchema / skillsSchema', () => {
 describe('awardSchema', () => {
   it('accepts a valid award', () => {
     expect(awardSchema.safeParse(validAward).success).toBe(true)
+  })
+
+  it('requires the event recap and permits optional secondary coverage only with a label and URL', () => {
+    const { coverage, ...primary } = validAward
+    expect(awardSchema.safeParse(primary).success).toBe(true)
+    expect(awardSchema.safeParse({ ...primary, recapUrl: undefined }).success).toBe(false)
+    expect(awardSchema.safeParse({ ...primary, coverage: { ...coverage, label: '' } }).success).toBe(false)
+    expect(awardSchema.safeParse({ ...primary, coverage: { ...coverage, href: '' } }).success).toBe(false)
   })
 
   it('accepts an award not tied to any project', () => {

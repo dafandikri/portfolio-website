@@ -1,6 +1,6 @@
 # Erdafa Andikri — Portfolio Website
 
-My film-inspired portfolio as a software engineer and Computer Science student at Universitas Indonesia.
+My portfolio as a software engineer and Computer Science student at Universitas Indonesia.
 
 ## Live
 
@@ -21,7 +21,7 @@ My film-inspired portfolio as a software engineer and Computer Science student a
 
 ## Tech Stack
 
-- **Frontend**: React 19, TypeScript, Vite, CSS and native HTML dialogs
+- **Frontend**: React 19, TypeScript, Vite, Three.js, cannon-es, CSS and native HTML dialogs
 - **Containerization**: Docker (multi-stage build, nginx-unprivileged)
 - **Container Registry**: GitHub Container Registry (`ghcr.io`)
 - **Orchestration**: k3s (lightweight Kubernetes) on DigitalOcean Droplet
@@ -30,7 +30,7 @@ My film-inspired portfolio as a software engineer and Computer Science student a
 
 ## Asset attributions
 
-The project reel uses clips from my project recordings. Fonts are self-hosted with their licenses in `public/fonts/`. Model credits from the earlier edition are in [docs/ATTRIBUTIONS.md](docs/ATTRIBUTIONS.md).
+The introduction uses my own footage and team photos. Fonts are self-hosted with their licenses in `public/fonts/`. See [credits](docs/ATTRIBUTIONS.md) for the Monara demo and vector logos.
 
 ## Architecture
 
@@ -59,21 +59,21 @@ Internet → :80/:443
 
 ## Features
 
-- A keyboard-accessible stack of photos in 35 mm frames
-- Six featured projects, four archive entries and an optional silent reel
+- A 23-second silent montage, an interactive photo stack and original 3D bouldering holds
+- Seven featured projects with on-demand previews and five more projects on demand
 - Project walkthroughs, work history, awards, team credits and contact links
-- Native page scrolling and reduced-motion support
+- A reversible physics transition, native page scrolling and reduced-motion support
+- Jakarta Climb in the footer, at `/climb`, on missing pages and offline after the production game cache installs. Online best scores appear under editable nicknames. Players can opt out and remove their entry from the [scoreboard](docs/SCORES.md).
 
 Edit project text in `src/data/projects.ts`. The image key selects the gallery
 still at `src/assets/img/<key>_landscape.webp`. Recordings are mapped in
-`src/components/scenes/projectMedia.ts`. The short reel lives separately at
-`public/selected-work.mp4` and plays only when requested.
+`src/components/scenes/projectMedia.ts`. The personal edit is `public/montage.mp4`.
 
 ## Development
 
 ### Prerequisites
 
-- Node.js 22+
+- Node.js 22.13+
 - pnpm 10
 
 ### Setup

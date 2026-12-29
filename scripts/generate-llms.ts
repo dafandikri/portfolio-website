@@ -2,20 +2,20 @@
  * Generate public/llms.txt from the same typed data the site renders.
  *
  * The hand-written version drifted: it linked `/cv-erdafa-andikri.pdf` after
- * that file was replaced, and because vercel.json rewrites every unmatched path
+ * that file was replaced, and because the old site rewrote every unmatched path
  * to `/`, the dead link answered 200 with the homepage rather than 404. A model
  * following it would have indexed the site's markup as the résumé. Anything a
  * crawler is told here now comes from the data files, so a rename cannot leave
  * a link behind.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
-import { card, projects, experiences, awards, skills, contacts } from '../src/data/index.ts'
+import { card, projects, experiences, awards, earlierAwards, skills, contacts } from '../src/data/index.ts'
 import type { AwardPerson } from '../src/data/schema.ts'
 
 const ORIGIN = 'https://dafandikri.dev'
 
 const featured = projects.filter((project) => project.featured)
-const archived = projects.length - featured.length
+const additional = projects.length - featured.length
 const cv = contacts.find((line) => line.href.endsWith('.pdf'))
 const years = Object.keys(experiences)
 const roleCount = Object.values(experiences).reduce((n, year) => n + year.entries.length, 0)
@@ -28,8 +28,7 @@ const lines: string[] = [
   `# ${card.name} — ${card.role}`,
   '',
   `> Portfolio of ${card.name}, a ${card.role.toLowerCase()} in Jakarta, Indonesia,`,
-  `> ${card.affiliation.detail.toLowerCase()} at ${card.affiliation.name}. The site is a`,
-  '> cinema-inspired collection of project stills, walkthroughs and engineering notes.',
+  `> ${card.affiliation.detail.toLowerCase()} at ${card.affiliation.name}.`,
   '',
   '## Primary pages',
   '',
@@ -46,7 +45,7 @@ lines.push(
   '',
   '## Work',
   '',
-  `${featured.length} featured projects and ${archived} archived, ${roleCount} roles across ${years.length} years.`,
+  `${featured.length} featured projects and ${additional} more, ${roleCount} roles across ${years.length} years.`,
   '',
 )
 
@@ -54,12 +53,13 @@ for (const project of featured) {
   const links = [project.liveLink, project.repoLink].filter((link) => link && link !== '#')
   lines.push(`### ${project.title}`)
   lines.push(project.description)
+  for (const ref of project.references ?? []) lines.push(`[${ref.label}](${new URL(ref.href, ORIGIN).href})`)
   if (project.techStack?.length) lines.push(`Built with: ${project.techStack.join(', ')}.`)
   if (links.length) lines.push(`Links: ${links.join(' · ')}`)
   lines.push('')
 }
 
-if (awards.length) {
+if (awards.length || earlierAwards.length) {
   lines.push('## Awards', '')
   for (const award of awards) {
     const team = award.members ? `${award.members.length} members` : `${award.teamSize} members`
@@ -67,12 +67,18 @@ if (awards.length) {
       `- **${award.title}**, ${award.event}, ${award.host}, ${award.date}. ` +
         `Won with ${award.projectTitle ?? 'no listed project'} as ${award.team} (${team}). ${award.story}`,
     )
+    const sources = [`[${award.recapLabel}](${award.recapUrl})`]
+    if (award.coverage) sources.push(`[${award.coverage.label}](${award.coverage.href})`)
+    lines.push(`  ${sources.join(' · ')}`)
     if (award.mentor) {
       lines.push(`  Huge shoutout to our mentor, ${formatAwardPerson(award.mentor)}! ${award.mentor.acknowledgment}`)
     }
     if (award.members) {
       lines.push(`  Team roster: ${award.members.map(formatAwardPerson).join(', ')}.`)
     }
+  }
+  for (const result of earlierAwards) {
+    lines.push(`- **${result.title}**, ${result.event}, ${result.date}. ${result.story} [${result.coverage.label}](${result.coverage.href})`)
   }
   lines.push('')
 }
@@ -88,13 +94,13 @@ lines.push(
   '- Primary language: English',
   '- Location: Jakarta, Indonesia',
   `- Role: ${card.role}`,
-  `- Generated from source data on build; do not edit by hand.`,
+  `- Generated from source data on build, do not edit by hand.`,
   '',
 )
 
 writeFileSync('public/llms.txt', lines.join('\n'))
 console.log(
-  `✓ llms.txt — ${featured.length} featured projects, ${awards.length} awards, ${contacts.length} contact routes`,
+  `✓ llms.txt — ${featured.length} featured projects, ${awards.length + earlierAwards.length} awards, ${contacts.length} contact routes`,
 )
 
 /*
@@ -113,7 +119,10 @@ const structured = {
   email: 'mailto:dafandikri@gmail.com',
   homeLocation: { '@type': 'Place', name: 'Jakarta, Indonesia' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: card.affiliation.name },
-  award: awards.map((a) => `${a.title}, ${a.event} (${a.host}, ${a.date})`),
+  award: [
+    ...awards.map((a) => `${a.title}, ${a.event} (${a.host}, ${a.date})`),
+    ...earlierAwards.map((a) => `${a.title}, ${a.event} (${a.date})`),
+  ],
   knowsAbout: skills.map((skill) => skill.name),
   sameAs: contacts.filter((line) => line.external).map((line) => line.href),
   ...(cv ? { subjectOf: { '@type': 'DigitalDocument', name: 'Curriculum vitae', url: `${ORIGIN}${cv.href}` } } : {}),

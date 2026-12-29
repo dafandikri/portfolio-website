@@ -1,14 +1,22 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { projectsData } from './data/projects'
+import { skillsData, techStackData } from './data/skills'
 import { timeline } from './data/timeline'
-import { contact } from './data/contact'
+import { contact, resumeUrl } from './data/contact'
 import App from './App'
+import { stubIntersectionObserver, stubMatchMedia } from './test/setup'
+
+beforeEach(() => {
+  stubIntersectionObserver()
+  stubMatchMedia(false)
+})
 
 afterEach(() => {
   window.history.replaceState(null, '', '/')
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe('Portfolio', () => {
@@ -21,23 +29,139 @@ describe('Portfolio', () => {
     for (const route of contact) {
       expect(document.querySelector(`a[href="${route.href}"]`)).toBeInTheDocument()
     }
-    expect(document.querySelector('[autoplay], canvas')).toBeNull()
+    expect(document.querySelector('[autoplay], .holds canvas')).toBeNull()
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('shuffles the film frames with Enter, Space and click, without moving focus', async () => {
+  it('lets visitors explore photos, tool names, effects and the game', async () => {
     const user = userEvent.setup()
     render(<App />)
-    const stack = screen.getByRole('button', { name: 'Show next photograph' })
-    stack.focus()
-    expect(stack).toHaveTextContent('photo 1 of 3')
+    const photo = screen.getByRole('button', { name: 'Next photo' })
+    const first = within(photo).getByRole('img')
+    await user.click(photo)
+    expect(within(photo).getByRole('img')).not.toBe(first)
+    const tools = screen.getByRole('radiogroup', { name: 'Tools' })
+    const react = within(tools).getByRole('radio', { name: 'React' })
+    await user.click(react)
+    expect(react).toBeChecked()
+    const sound = screen.getByRole('button', { name: 'Sound effects' })
+    expect(sound).toHaveAttribute('aria-pressed', 'false')
+    await user.click(sound)
+    expect(sound).toHaveAttribute('aria-pressed', 'true')
+    await user.click(sound)
+    expect(screen.getByRole('link', { name: 'Play the climbing game' })).toHaveAttribute('href', '#climb')
+  })
+
+  it('offers a single résumé and email invitation outside the company rows', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const experience = screen.getByRole('region', { name: 'Experience' })
+    expect(experience.querySelectorAll(`a[href="${resumeUrl}"]`)).toHaveLength(1)
+    expect(within(experience).getByRole('link', { name: 'View résumé' }).closest('article')).toBeNull()
+    const email = within(experience).getByRole('link', { name: 'Let’s talk' })
+    expect(email).toHaveAttribute('href', expect.stringMatching(/^mailto:/))
+    await user.click(screen.getByRole('button', { name: 'Copy email address' }))
+    expect('mailto:' + await navigator.clipboard.readText()).toBe(email.getAttribute('href'))
+    expect(screen.getByText('Copied!')).toBeVisible()
+  })
+
+  it('loads the game in the same footer when the section approaches', async () => {
+    const watchers = stubIntersectionObserver()
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    render(<App />)
+    const footer = within(screen.getByRole('contentinfo'))
+    const game = footer.getByRole('region', { name: 'Jakarta Climb' })
+    expect(game).toBeEmptyDOMElement()
+    const watcher = watchers.find(item => item.observed.has(game))!
+    act(() => watcher.trigger(game, true))
+    expect(await within(game).findByRole('region', { name: 'Bouldering game' })).toBeVisible()
+    expect(footer.getByRole('heading', { name: 'High scores' })).toBeVisible()
+    expect(watcher.observed.size).toBe(0)
+  })
+
+  it('provides a vector mark for each skill and tool, with arrow-key selection', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const skills = screen.getByRole('list', { name: 'Skills' })
+    expect(skills.querySelectorAll('svg path[d]')).toHaveLength(skillsData.length)
+    const tools = screen.getByRole('radiogroup', { name: 'Tools' })
+    const logos = tools.querySelectorAll('img')
+    expect(logos).toHaveLength(Object.values(techStackData).flat().length)
+    for (const logo of logos) {
+      expect(logo).toHaveAttribute('src', expect.stringMatching(/^(data:image\/svg\+xml|.*\.svg($|\?))/))
+    }
+    const first = within(tools).getByRole('radio', { name: 'TypeScript' })
+    first.focus()
+    await user.keyboard('{ArrowRight}')
+    expect(within(tools).getByRole('radio', { name: 'Next.js' })).toBeChecked()
+  })
+
+  it('plays the silent montage only in view and remembers a manual pause', async () => {
+    const observers = stubIntersectionObserver()
+    const user = userEvent.setup()
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+    const { unmount } = render(<App />)
+    const button = screen.getByRole('button', { name: 'Play montage' })
+    const video = button.querySelector('video')!
+    const observer = observers.find(item => item.observed.has(video))!
+    expect(video.muted).toBe(true)
+    expect(video.loop).toBe(true)
+    expect(video.poster).toContain('portrait.webp')
+    expect(video.src).toContain('montage.mp4')
+    expect(play).not.toHaveBeenCalled()
+    observer.trigger(video, true)
+    expect(play).toHaveBeenCalledOnce()
+    const paused = vi.spyOn(video, 'paused', 'get').mockReturnValue(false)
+    fireEvent.play(video)
+    expect(button).toHaveAccessibleName('Pause montage')
+    observer.trigger(video, false)
+    expect(pause).toHaveBeenCalledOnce()
+    observer.trigger(video, true)
+    await user.click(button)
+    expect(pause).toHaveBeenCalledTimes(2)
+    paused.mockReturnValue(true)
+    fireEvent.pause(video)
+    observer.trigger(video, false)
+    observer.trigger(video, true)
+    expect(play).toHaveBeenCalledTimes(2)
+    button.focus()
     await user.keyboard('{Enter}')
-    expect(stack).toHaveTextContent('photo 2 of 3')
-    await user.keyboard(' ')
-    expect(stack).toHaveTextContent('photo 3 of 3')
-    await user.click(stack)
-    expect(stack).toHaveTextContent('photo 1 of 3')
-    expect(stack).toHaveFocus()
+    expect(play).toHaveBeenCalledTimes(3)
+    unmount()
+    expect(observer.observed.size).toBe(0)
+  })
+
+  it('uses stills with reduced motion and allows intentional playback', async () => {
+    stubMatchMedia(true)
+    const observers = stubIntersectionObserver()
+    const user = userEvent.setup()
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+    render(<App />)
+    const button = screen.getByRole('button', { name: 'Play montage' })
+    const video = button.querySelector('video')!
+    observers.find(item => item.observed.has(video))!.trigger(video, true)
+    const card = within(screen.getByRole('region', { name: 'Selected work' })).getByText('Bursawatch').closest('button')!
+    await user.hover(card)
+    expect(card.querySelector('video')).toBeNull()
+    expect(play).not.toHaveBeenCalled()
+    await user.click(button)
+    expect(play).toHaveBeenCalledOnce()
+  })
+
+  it('loads a preview on hover and releases it when the pointer leaves', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const card = within(screen.getByRole('region', { name: 'Selected work' })).getByText('Bursawatch').closest('button')!
+    expect(card.querySelector('video')).toBeNull()
+    await user.hover(card)
+    const preview = card.querySelector('video')!
+    expect(preview.muted).toBe(true)
+    expect(preview.src).toContain('bursawatch-preview.mp4')
+    fireEvent.playing(preview)
+    expect(preview).toHaveClass('playing')
+    await user.unhover(card)
+    expect(card.querySelector('video')).toBeNull()
   })
 
   it('opens both featured walkthroughs and text-only archive entries', async () => {
@@ -48,33 +172,15 @@ describe('Portfolio', () => {
       const trigger = within(work).getByText(project.subtitle).closest('button')!
       expect(trigger.querySelector('img')).toHaveAttribute('src')
     }
-    await user.click(screen.getByText('Bursawatch'))
+    await user.click(within(screen.getByRole('region', { name: 'Selected work' })).getByText('Bursawatch'))
     const dialog = screen.getByRole('dialog', { name: 'Bursawatch' })
     expect(dialog.querySelector('video')).toHaveAttribute('preload', 'none')
     await user.click(screen.getByText('Project details'))
     expect(within(dialog).getByRole('list')).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Close project' }))
-    await user.click(screen.getByText('Project archive'))
+    await user.click(screen.getByText('See more projects'))
     await user.click(screen.getByText('JagaRaga'))
     expect(screen.getByRole('dialog', { name: 'JagaRaga' })).toHaveTextContent('Live site unavailable')
-  })
-
-  it('plays the silent reel on request and resets it on dismissal', async () => {
-    const user = userEvent.setup()
-    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
-    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
-    render(<App />)
-    expect(play).not.toHaveBeenCalled()
-    await user.click(screen.getByRole('button', { name: 'Watch reel' }))
-    expect(play).toHaveBeenCalledOnce()
-    const dialog = screen.getByRole('dialog', { name: 'Selected work reel' })
-    const video = dialog.querySelector('video')!
-    expect(video).toHaveAttribute('preload', 'none')
-    video.currentTime = 7
-    await user.click(within(dialog).getByRole('button', { name: 'Close' }))
-    expect(pause).toHaveBeenCalledOnce()
-    expect(video.currentTime).toBe(0)
-    expect(dialog).not.toHaveAttribute('open')
   })
 
   it('supports legacy section links, team credits and navigation from an award to its project', async () => {
@@ -82,14 +188,23 @@ describe('Portfolio', () => {
     const user = userEvent.setup()
     render(<App />)
     const experience = document.getElementById('experience')!
-    expect(experience).toHaveAttribute('open')
+    const role = within(experience).getAllByText('InterBio')[0]!
+    await user.click(role)
+    expect(role.closest('details')).toHaveAttribute('open')
     expect(within(experience).getAllByRole('article')).toHaveLength(timeline.length)
     act(() => {
       window.history.replaceState(null, '', '#awards')
       window.dispatchEvent(new HashChangeEvent('hashchange'))
     })
-    expect(document.getElementById('awards')).toHaveAttribute('open')
-    await user.click(screen.getAllByText('Team and reflection')[0]!)
+    expect(document.getElementById('awards')).toBeVisible()
+    expect(screen.getByText('Tech Wizard Award')).toBeVisible()
+    expect(screen.getByText('Ideaton Battle T-Fest')).toBeVisible()
+    const result = screen.getByText('Favorite Finalist').closest('article')!
+    expect(within(result).getByRole('link', { name: /Telkom AI Connect/ })).toHaveAttribute('href', expect.stringContaining('vritimes.com'))
+    await user.click(within(result).getByText('Details'))
+    expect(within(result).getByText('Daffa Abhipraya Putra')).toBeVisible()
+    const talk = screen.getByText('Best Presentation').closest('article')!
+    await user.click(within(talk).getByText('Details'))
     expect(screen.getByRole('link', { name: /I Made Indra/ })).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'View Talk-Active' }))
     expect(screen.getByRole('dialog', { name: 'Talk-Active' })).toBeVisible()

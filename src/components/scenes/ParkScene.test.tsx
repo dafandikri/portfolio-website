@@ -20,12 +20,12 @@ const featured = projectsData.filter((project) => project.featured)
 const archived = projectsData.filter((project) => !project.featured)
 
 describe('ParkScene', () => {
-  it('shows six complete containment paddocks and a quieter earlier-work archive', () => {
+  it('shows seven complete containment paddocks and a quieter earlier-work archive', () => {
     const { container } = render(<ParkScene />)
 
     // Pinned rather than implied: the rest of this test derives its counts from
     // featured.length, which would keep passing if a project silently vanished.
-    expect(featured).toHaveLength(6)
+    expect(featured).toHaveLength(7)
     expect(screen.getByRole('heading', { level: 2, name: 'Projects' })).toBeInTheDocument()
     expect(container.querySelectorAll('.park__containment')).toHaveLength(featured.length)
     expect(container.querySelectorAll('.park__hazard')).toHaveLength(featured.length)
@@ -34,7 +34,7 @@ describe('ParkScene', () => {
     expect(container.querySelectorAll('.park__pylons i')).toHaveLength(featured.length * 2)
     expect(screen.getAllByText('Secure')).toHaveLength(featured.length)
     expect(screen.getByText('Project 01')).toBeInTheDocument()
-    expect(screen.getByText('Project 06')).toBeInTheDocument()
+    expect(screen.getByText('Project 07')).toBeInTheDocument()
     expect(container).not.toHaveTextContent(/Paddock 0[1-6]/)
     expect(screen.getByText('Archive projects', { exact: false })).toBeInTheDocument()
     archived.forEach((project) => expect(screen.getByText(project.title)).toBeInTheDocument())
@@ -48,6 +48,7 @@ describe('ParkScene', () => {
     expect(container.querySelectorAll('.park__project-logo--paddock')).toHaveLength(featured.length)
 
     const destinations = new Map([
+      ['Monara', 'https://monara-finance.vercel.app/demo'],
       ['Bursawatch', 'https://bursawatch.abhipraya.dev/'],
       ['Boulder Coach', 'https://boulder-coach-gamma.vercel.app'],
       ['Talk-Active', 'https://talk-active-id.vercel.app'],
@@ -128,8 +129,7 @@ describe('ParkScene', () => {
     expect(within(dialog).getByText(bursawatch.description)).toBeInTheDocument()
     expect(within(dialog).getByRole('link', { name: 'Visit Bursawatch (opens in a new tab)' }))
       .toHaveAttribute('href', 'https://bursawatch.abhipraya.dev/')
-    expect(within(dialog).getByRole('link', { name: 'Source' }))
-      .toHaveAttribute('href', 'https://github.com/absolutepraya/bursawatch-engine')
+    expect(within(dialog).queryByRole('link', { name: 'Source' })).toBeNull()
     expect(within(dialog).getByRole('link', { name: 'Open HD walkthrough video in a new tab' }))
       .toHaveAttribute('href', '/bursawatch-launch.mp4')
   })

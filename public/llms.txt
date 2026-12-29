@@ -1,8 +1,7 @@
 # Erdafa Andikri — Software Engineer
 
 > Portfolio of Erdafa Andikri, a software engineer in Jakarta, Indonesia,
-> majoring in computer science at Universitas Indonesia. The site is a
-> cinema-inspired collection of project stills, walkthroughs and engineering notes.
+> majoring in computer science at Universitas Indonesia.
 
 ## Primary pages
 
@@ -13,30 +12,39 @@
 
 ## Work
 
-6 featured projects and 4 archived, 6 roles across 4 years.
+7 featured projects and 5 more, 6 roles across 4 years.
 
 ### Bursawatch
-I designed and built the public site and operator workspace for Bursawatch. It turns Indonesian market news and analyst research into Discord briefs with links to the original sources.
+I built the website and operator dashboard for Bursawatch, a Discord service that turns Indonesian market news into short briefs. Editors can trace a brief back to the original report or find out why a scheduled post failed.
 Built with: nextjs, typescript, react, supabase, python, fastapi.
-Links: https://bursawatch.abhipraya.dev/ · https://github.com/absolutepraya/bursawatch-engine
+Links: https://bursawatch.abhipraya.dev/
 
-### SIRA — Smart Invoice Reminder AI
-SIRA predicts which invoices are likely to be paid late and adapts the tone of each reminder. Our team cut invoice tracking latency from 217 ms to 18 ms.
-Built with: python, fastapi, react, postgresql, tailwind, gitlab.
+### Monara
+Monara brings bank emails, e-wallet payments and receipts sent over WhatsApp into one spending journal. I built the mobile budget and transaction review screens, where people can check a purchase before it affects their daily budget.
+[My contributions](https://github.com/ZoeMohamed/Monara/commits/main/?author=dafandikri)
+Built with: nextjs, typescript, react, supabase, cloudflare.
+Links: https://monara-finance.vercel.app/demo · https://github.com/ZoeMohamed/Monara
 
 ### Talk-Active
-Students rehearse a pitch or interview against a real rubric. Talk-Active quotes their transcript to explain each assessment, then asks a follow-up question about their weakest claim.
+I led a team of five building a bilingual speech coach. Students rehearse a pitch or interview against a rubric, then answer a follow-up question about the weakest part of their argument.
 Built with: nextjs, typescript, react, postgresql, playwright.
 Links: https://talk-active-id.vercel.app · https://github.com/dafandikri/talk-active
 
+### SIRA — Smart Invoice Reminder AI
+I built payment flows, an audit trail and rule-based risk scoring for a finance team tracking overdue invoices. I cut invoice lookup time from 217 ms to 18 ms.
+[Team write-up](https://blog.abhipraya.dev/ppl/part-a/teamwork-tools/)
+[Deployment notes](https://blog.abhipraya.dev/ppl/part-b/s2w2-code-review/#mr-109--bluegreen-deployment-erdafa)
+Built with: python, fastapi, react, postgresql, tailwind, gitlab.
+
 ### Boulder Coach
-Boulder Coach plans daily training for intermediate climbers. It adjusts each session to recent performance, workload and readiness, even when the climber is offline.
+I built an offline training planner for V4–V6 climbers. It adjusts the next session using recent training load, performance and how the climber feels that day.
 Built with: nextjs, typescript, react, tailwind, playwright, vitest.
 Links: https://boulder-coach-gamma.vercel.app · https://github.com/dafandikri/boulder-coach
 
 ### Portfolio Website
-My portfolio pairs a stack of personal photos with a short reel of my engineering work. This walkthrough shows the earlier, scroll-driven edition.
-Built with: react, typescript, vitest, github.
+I built this portfolio around my climbing footage and interactive 3D holds. Scroll through the page or tap a hold to set it in motion.
+[Play Jakarta Climb](https://dafandikri.dev/#climb)
+Built with: react, typescript, three, cannon-es, vitest, github.
 Links: https://dafandikri.dev · https://github.com/dafandikri/portfolio-website
 
 ### Interbio.id Website
@@ -46,10 +54,16 @@ Links: https://interbio.id
 
 ## Awards
 
+- **Favorite Finalist**, Jakarta AI Connect, Telkom Indonesia, 8 December 2026. Won with Bursawatch as Bursawatch (2 members). Daffa and I demoed Bursawatch at Telkom’s Innovation in AIction. It uses AI to turn Indonesian market news into short Discord briefs with links to the original reports. We won the Favorite Finalist award.
+  [Official results](https://www.vritimes.com/id/articles/b7d3f721-cbcd-11ee-a262-0a58a9feac02/ecd0428b-ed46-4971-94f8-b3605c42dcc6)
+  Team roster: [Erdafa Andikri](https://www.linkedin.com/in/dafandikri/), [Daffa Abhipraya Putra](https://id.linkedin.com/in/daffaabhipraya).
 - **Best Presentation**, RISTEK Hackathon 2026, Fakultas Ilmu Komputer, Universitas Indonesia, 14 August 2026. Won with Talk-Active as Team FAM (5 members). RISTEK is the student tech collective at Fasilkom UI, and its hackathon ends with a live pitch to the judges. Five of us went in as Team FAM against 37 teams, shipped Talk-Active, and came out with Best Presentation.
-  Huge shoutout to our mentor, [I Made Indra Mahaarta](https://id.linkedin.com/in/indramhrt)! You helped us shape our ideas and build Talk-Active, and that work paid off.
+  [Finalist list](https://cs.ui.ac.id/2026/09/01/ristek-hackaton-2026-build-innovate-impact/)
+  Huge shoutout to our mentor, [I Made Indra Mahaarta](https://id.linkedin.com/in/indramhrt)! He helped us decide what to build and how to present it.
   Team roster: [Sultan Ibnu Mansiz](https://id.linkedin.com/in/sultanibnumansiz), [Farrel Athalla Muljawan](https://id.linkedin.com/in/farrel-muljawan-ba8161289), [Erdafa Andikri](https://www.linkedin.com/in/dafandikri/), [Ivan Jehuda Angi](https://id.linkedin.com/in/ivan-jehuda-angi), [Abhiseka Susanto](https://id.linkedin.com/in/abhiseka-susanto).
 - **Tech Wizard Award**, PPL x Propensi 2026, Fakultas Ilmu Komputer, Universitas Indonesia, 4 June 2026. Won with SIRA — Smart Invoice Reminder AI as Kelompok C2 (9 members). PPL is the software engineering project course at Fasilkom UI: one client, one semester, one system you actually have to hand over. Nine of us built SIRA as Kelompok C2 and took the Tech Wizard Award at the exhibition that closes it.
+  [Official results](https://cs.ui.ac.id/2026/06/22/ppl-x-propensi-exhibition-2026-from-academic-projects-to-real-world-impact/) · [Daffa’s review of my deployment work](https://blog.abhipraya.dev/ppl/part-b/s2w2-code-review/#mr-109--bluegreen-deployment-erdafa)
+- **1st Place**, Ideaton Battle T-Fest, 2022. Technology business proposal and pitch. [Event coverage](https://fliphtml5.com/ccsjy/lrje/Majalah_Al_Azhar_Edisi_320_-_HAMKA%2C_Islam_dan_Pancasila/27/)
 
 ## Skills
 
@@ -61,4 +75,4 @@ Frontend Development, Backend Development, Database Management, Mobile Developme
 - Primary language: English
 - Location: Jakarta, Indonesia
 - Role: Software Engineer
-- Generated from source data on build; do not edit by hand.
+- Generated from source data on build, do not edit by hand.

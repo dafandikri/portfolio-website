@@ -29,9 +29,18 @@ data:
             try_files $uri =404;
         }
 
-        # SPA catch-all routing
+        # An intentional visit is a 200. A lost route keeps its 404 status.
+        location = /climb {
+            try_files /404.html =404;
+        }
+
+        location = /climb/ {
+            return 308 /climb;
+        }
+
         location / {
-            try_files $uri $uri/ /index.html;
+            error_page 404 /404.html;
+            try_files $uri $uri/ =404;
         }
 
         location ~ /\. {

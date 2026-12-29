@@ -3,6 +3,9 @@ import { awardsData } from '../../data/awards'
 import { projectsData } from '../../data/projects'
 import type { AwardBrand, AwardPerson } from '../../data/schema'
 import { useInView } from '../../hooks/useInView'
+import aiConnectLogo from '../../assets/img/favicon/ai-connect.webp'
+import bursawatchLogo from '../../assets/img/favicon/bursawatch.svg'
+import aiConnectPhoto from '../../assets/img/awards/bursawatch-favorite-finalist.webp'
 import nashtaLogo from '../../assets/img/favicon/nashta.png'
 import ristekLogo from '../../assets/img/favicon/ristek.png'
 import siraLogo from '../../assets/img/favicon/sira.png'
@@ -16,6 +19,8 @@ const WOLVERINE_REVEAL_DELAY_MS = 2400
 export const WOLVERINE_EXIT_MS = 520
 
 const BRAND_LOGOS: Readonly<Partial<Record<string, string>>> = {
+  'ai-connect': aiConnectLogo,
+  bursawatch: bursawatchLogo,
   'nashta-group': nashtaLogo,
   ristek: ristekLogo,
   sira: siraLogo,
@@ -23,6 +28,7 @@ const BRAND_LOGOS: Readonly<Partial<Record<string, string>>> = {
 }
 
 const AWARD_PHOTOS: Readonly<Record<string, string>> = {
+  'bursawatch-favorite-finalist': aiConnectPhoto,
   'team-fam-best-presentation': teamFamPhoto,
   'team-sira-tech-wizard': teamSiraPhoto,
 }

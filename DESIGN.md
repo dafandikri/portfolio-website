@@ -1,6 +1,6 @@
 ---
 name: Erdafa Andikri — Portfolio
-description: Film photography, a project reel and a minimal, type-led portfolio.
+description: A personal portfolio with a climbing montage and a scroll-controlled 3D transition.
 colors:
   stock: "#ffffff"
   stock-shade: "#fbfaf9"
@@ -147,17 +147,18 @@ components:
 
 # Design System: Erdafa Andikri — Portfolio
 
-## Film print edition
+## Climbing edition
 
-Use the tokens in `src/index.css` for the current portfolio. Personal photos
-carry the cinema theme. Instrument Serif sets headings, DM Sans handles
-reading and navigation, and Caveat appears in a few handwritten accents.
-The palette is warm paper, near-black ink and a vermilion pencil mark.
-Motion responds to focus, hover and deliberate actions. Keep scrolling
-native and show the finished layout with reduced motion.
+The current tokens live in `src/index.css`. Bricolage Grotesque sets display
+type and DM Sans handles reading. Warm paper and near-black ink carry most
+of the page, with cobalt, vermilion and the colors of the climbing wall
+marking section changes. Use real project footage and team photos.
 
-The surrounding token catalog and the scene specifications below document
-the earlier edition preserved in the portfolio walkthrough.
+Scroll position controls a reversible 3D hold drop between the hero and Work.
+People can also tap a grip to release the holds. Use native navigation,
+keyboard controls and a still layout with reduced motion. Keep the pixel
+art in the climbing game. The earlier token catalog and the scene
+specifications below are historical.
 
 ## Previous edition
 

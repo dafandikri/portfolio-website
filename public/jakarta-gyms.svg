@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="128" viewBox="0 0 512 128" shape-rendering="crispEdges" role="img" aria-labelledby="title description">
+  <title id="title">Bouldering in Jakarta</title>
+  <desc id="description">Four cutaway climbing gyms along an imaginary Jakarta street. From left to right, Alpine Outpost, Boulder Planet, Dreamstone Kelapa Gading and Indoclimb.</desc>
+  <defs>
+    <pattern id="bolts" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path fill="#182c46" fill-opacity=".25" d="M0 0h1v1H0z"/>
+    </pattern>
+    <pattern id="paint" width="64" height="8" patternUnits="userSpaceOnUse">
+      <path fill="#fff4bf" d="M0 4h21v2H0zm38 0h26v2H38z"/>
+    </pattern>
+    <g id="green">
+      <path fill="#16394a" d="M0 22V12h3V9h4v3h2V3h4V0h3v5h2v5h3V7h4V4h4v6h-2v3h-2v2h4v-2h3v5h-2v4z"/>
+      <path fill="#16866d" d="M2 13h2v-2h2v2h3v3h2v-2h2v6H8v-4H5v-2H2zM10 9V4h4V2h1v6h2v6h-2v-3h-3V9zM17 18v-5h3v-2h2V8h4V6h2v3h-2v3h-3v4h-2v4h-3zM24 20v-3h3v-2h3v1h-2v4z"/>
+      <path fill="#89d556" d="M2 13h3v1H2zM10 5h1V3h2V1h2v3h-3v5h-2zM22 8h3V5h3v2h-2v2h-3v2h-2V9h1zM25 17h2v1h-2z"/>
+    </g>
+    <g id="pebble">
+      <path fill="#1b203c" fill-opacity=".72" d="M0 2h2V1h5v4H5v1H1V5H0z"/>
+      <path fill="currentColor" d="M0 1h2V0h4v1h1v2H5v1H1V3H0z"/>
+      <path fill="#fff" fill-opacity=".65" d="M1 1h3v1H1z"/>
+    </g>
+    <g id="volume">
+      <path fill="#1b203c" fill-opacity=".63" d="M0 9h3V7h3V5h3V3h3V2h4v5h-2v5h-2v3H9v-1H5v-2H0z"/>
+      <path fill="currentColor" d="M0 7h3V5h3V3h3V1h3V0h3v5h-2v5h-2v3H9v-1H6v-2H3V9H0z"/>
+      <path fill="#fff" fill-opacity=".4" d="M0 7h3V5h3V3h3V1h3V0h2v2h-2v2h-2v2H8v1H4v1H0z"/>
+      <path fill="#182343" fill-opacity=".33" d="M0 8h9v5H8v-1H6v-2H3V9H0z"/>
+    </g>
+    <g id="jug">
+      <path fill="#20223c" fill-opacity=".58" d="M0 4h2V2h8v2h2v4h-2v2H5v2H2v-2H0z"/>
+      <path fill="currentColor" d="M0 2h2V0h8v2h2v4h-2v2H5v2H2V8H0z"/>
+      <path fill="#182343" fill-opacity=".45" d="M2 6h2V4h2V3h4v2H7v1H5v2H2z"/>
+      <path fill="#fff" fill-opacity=".55" d="M1 2h2V1h4v1H4v1H1z"/>
+    </g>
+    <g id="pad">
+      <path fill="#22233f" d="M0 0h106v12H0z"/>
+      <path fill="#8694b0" d="M0 1h106v5H0z"/>
+      <path fill="#b3c6d1" d="M0 4h106v2H0z"/>
+      <path fill="#556581" d="M24 1h2v2h-2v2h-2V3h2zm50 0h2v2h2v2h-2V3h-2zM0 7h106v3H0z"/>
+      <path fill="#36415f" d="M22 7h2v3h-2zm54 0h2v3h-2z"/>
+    </g>
+    <g id="visor">
+      <path fill="#172036" d="M0 0h106v5H0z"/>
+      <path fill="#fffbd3" d="M6 2h21v2H6zm35 0h24v2H41zm38 0h21v2H79z"/>
+      <path fill="#fffbd3" fill-opacity=".15" d="M6 5h21v2h3v2h3v3H0V9h3V7h3zm35 0h24v2h3v2h3v3H35V9h3V7h3zm38 0h21v2h3v2h3v3H73V9h3V7h3z"/>
+    </g>
+    <g id="climber">
+      <path fill="#202039" d="M1 0h5v9h3V6h7v1h2v8h-2v3h2v2h3v-4h4v7h-1v2h-7v5h-2v2h3v3H9v-4h1v-3H8v-2H5v5H0v-6h2v-3h3v-5H3v-4H1z"/>
+      <path fill="#f2a061" d="M2 2h3v9h2v4H5v-3H2zm17 19h3v-3h2v5h-5zM14 12h3v3h-2v2h-3v-3h2z"/>
+      <path fill="#fff4c7" d="M2 2h3v2H2zm20 16h2v2h-2z"/>
+      <path fill="#493944" d="M9 7h6v1h-4v2H9z"/>
+      <path fill="#394f87" d="M4 23h11v5h-2v-3H6v2H3v-2h1zm7 5h2v4h-2z"/>
+      <path fill="currentColor" d="M6 14h3v3h2v1h5v1h2v4h-2v-2h-2v2H7v-5H6z"/>
+      <path fill="#fffbe4" d="M7 17h2v2H7zm5 2h2v1h-2z"/>
+      <path fill="#ff8141" d="M15 23h3v5h-3z"/>
+      <path fill="#ffd844" d="M1 28h3v2H1zm10 5h6v1h-6z"/>
+    </g>
+    <g id="cat">
+      <path fill="#24233c" d="M0 3h2V1h2v2h3V1h2v2h1v7h4V7h2v5h-2v1H0z"/>
+      <path fill="#ff9948" d="M1 4h2V3h1v1h3V3h1v1h1v7h5V9h1v2h-1v1H1z"/>
+      <path fill="#fff8de" d="M1 8h4v4H1zm6 3h2v1H7z"/>
+      <path fill="#28223e" d="M2 5h1v2H2zm4 0h1v2H6z"/>
+    </g>
+    <g id="heel">
+      <path fill="#202039" d="M1 6h5v3h3V6h2V4h6v2h2v7h3V8h2V2h1V0h4v9h-1v6h-3v3h-5v6h-3v2h-2v4h3v3h-8v-7H8v-2H4v3H0v-8h5v-2h5v-2H6v-2H3v-2H1z"/>
+      <path fill="#e19356" d="M2 7h3v3h4v3H6v-1H4v-2H2zM11 9h3v3h3v2h-2v2h-3v-2h-1zm10 5h2V9h2V4h1V1h2v7h-1v5h-2v3h-4z"/>
+      <path fill="#fff5c6" d="M2 7h3v2H2zm24-6h2v2h-2z"/>
+      <path fill="#5d4245" d="M11 6h1V5h4v1h-2v1h-3z"/>
+      <path fill="currentColor" d="M8 13h3v3h4v-2h5v3h-2v5h-6v-5h-2v-2H8z"/>
+      <path fill="#6278a1" d="M2 20h6v-2h3v3h2v2h3v2h-2v4h-3v-5H9v-2H3v3H2z"/>
+      <path fill="#ffbc2d" d="M0 26h4v1H0zm11 5h6v1h-6z"/>
+      <path fill="#fefbdc" d="M16 16h2v2h-2zM12 20h6v1h-6z"/>
+      <path fill="#ed573a" d="M18 21h4v5h-4z"/>
+    </g>
+  </defs>
+  <!-- Curb -->
+  <path fill="#1e2844" d="M0 111h512v17H0z"/>
+  <path fill="#ffdb94" d="M0 113h512v5H0z"/>
+  <path fill="#c98261" d="M0 118h512v2H0z"/>
+  <path fill="#42496b" d="M0 122h512v6H0z"/>
+  <path fill="url(#paint)" d="M0 123h512v5H0z"/>
+  <g id="alpine-outpost">
+    <path fill="#1d2542" d="M7 114V39h9v-4h76v-3h16v7h12v75z"/>
+    <path fill="#8697ad" d="M9 41h109v70H9zM18 37h72v2H18zm76-3h12v5H94z"/>
+    <path fill="#fbefca" d="M9 41h109v4H9zm0 19h5v50H9zm103 0h6v50h-6z"/>
+    <path fill="#ac3548" d="M6 44h116v18H6z"/>
+    <path fill="#cb3030" d="M6 44h116v15H6z"/>
+    <path fill="#ff9466" d="M6 44h116v2H6z"/>
+    <!-- White crossing peaks on a projecting red disc. -->
+    <path fill="#26223b" d="M13 29h10v2h5v3h3v4h2v13h-2v4h-3v3h-4v2H12v-2H8v-3H5v-4H3V38h2v-4h3v-3h5z"/>
+    <path fill="#fff9e5" d="M13 31h10v2h4v2h2v4h2v11h-2v4h-2v2h-4v2H13v-2H9v-2H7v-4H5V39h2v-4h2v-2h4z"/>
+    <path fill="#f32225" d="M14 32h8v2h4v2h2v4h2v9h-2v3h-2v2h-4v2h-8v-2h-4v-2H8v-3H6v-9h2v-4h2v-2h4z"/>
+    <path fill="#fffbe9" d="M10 55v-6h1v-6h1v-5h1v-2h3v2h1v3h1v2h1v2h1v3h2v-1h2v1h2v2h2v2h-3v-1h-2v-1h-1v3h1v4h-3v-3h-1v-2h-2v2h-2v1h-2v2h-3v-2zm3-4h2v-1h2v-1h1v-1h-1v-2h-1v-3h-1v-1h-1v5h-1z" fill-rule="evenodd"/>
+    <path fill="#fffde6" transform="translate(35 48) scale(1 1.34)" d="M1 0h3v1h-3zM0 1h2v2h-2zM0 4h2v3h-2zM3 1h2v2h-2zM3 4h2v3h-2zM0 3h5v1h-5zM6 0h2v6h-2zM6 6h5v1h-5zM12 0h4v1h-4zM12 3h4v1h-4zM12 1h2v2h-2zM12 4h2v3h-2zM15 1h2v2h-2zM18 0h5v1h-5zM18 6h5v1h-5zM20 1h1v5h-1zM24 0h1v1h-1zM24 4h1v3h-1zM28 0h1v3h-1zM28 6h1v1h-1zM24 1h2v1h-2zM24 2h3v1h-3zM24 3h5v1h-5zM26 4h3v1h-3zM27 5h2v1h-2zM30 0h5v1h-5zM30 6h5v1h-5zM30 1h2v2h-2zM30 4h2v2h-2zM30 3h4v1h-4zM41 0h3v1h-3zM41 6h3v1h-3zM40 1h2v5h-2zM43 1h2v5h-2zM46 0h2v6h-2zM49 0h2v6h-2zM47 6h3v1h-3zM52 0h5v1h-5zM54 1h1v6h-1zM58 0h4v1h-4zM58 3h4v1h-4zM58 1h2v2h-2zM58 4h2v3h-2zM61 1h2v2h-2zM65 0h3v1h-3zM65 6h3v1h-3zM64 1h2v5h-2zM67 1h2v5h-2zM71 0h4v1h-4zM70 1h2v2h-2zM71 3h3v1h-3zM73 4h2v2h-2zM70 6h4v1h-4zM76 0h5v1h-5zM78 1h1v6h-1z"/>
+    <path fill="#d9efcd" d="M13 64h101v38H13z"/>
+    <path fill="#f3b978" d="M13 64h35v6h-5v6h-5v6h-5v5h-4v4h-4v6h-4v5h-8z"/>
+    <path fill="#a2c6ab" d="M13 102V94h19V89h24V84h22v-6h36v24z"/>
+    <path fill="#404966" d="M84 64h30v38H78v-9h2V80h2v-9h2z"/>
+    <path fill="#596683" d="M91 64h23v30h-3v-8h-5v-6h-4v-6h-6v-5h-5z"/>
+    <path fill="url(#bolts)" d="M13 65h101v37H13z"/>
+    <use href="#visor" x="11" y="61"/>
+    <use href="#pad" x="11" y="102"/>
+    <use href="#jug" x="17" y="72" color="#336ce9"/>
+    <use href="#pebble" x="27" y="68" color="#fb4d39"/>
+    <use href="#volume" x="19" y="85" color="#ff6741"/>
+    <use href="#pebble" x="32" y="79" color="#684be2"/>
+    <use href="#pebble" x="32" y="95" color="#2d64ee"/>
+    <use href="#pebble" x="38" y="72" color="#fe4e35"/>
+    <use href="#jug" x="43" y="85" color="#7c46db"/>
+    <use href="#pebble" x="49" y="95" color="#ff5331"/>
+    <use href="#pebble" x="51" y="67" color="#ff9d25"/>
+    <use href="#pebble" x="72" y="71" color="#356eed"/>
+    <use href="#pebble" x="75" y="85" color="#ff7f22"/>
+    <use href="#volume" transform="translate(102 88) scale(-1 1)" color="#fff2bc"/>
+    <use href="#pebble" x="84" y="69" color="#ffd01f"/>
+    <use href="#pebble" x="84" y="78" color="#ff4a7d"/>
+    <use href="#pebble" transform="translate(108 82) scale(-1 1)" color="#3abcff"/>
+    <use href="#jug" x="96" y="69" color="#fe5655"/>
+    <use href="#pebble" x="62" y="98" color="#ff7f22"/>
+    <use href="#climber" x="53" y="68" color="#fdf7d5"/>
+    <use href="#cat" x="80" y="102"/>
+    <path fill="#22233f" d="M5 45h2v15H5zm116 0h2v15h-2zM7 62h2v52H7zm111 0h2v52h-2z"/>
+  </g>
+  <g id="boulder-planet" transform="translate(128)">
+    <path fill="#22233f" d="M5 113V48h4v-4h6v-4h20v-4h24v-7h48v5h5v5h5v6h5v68z"/>
+    <path fill="#f2b993" d="M7 111V48h4v-3h7v-3h89v-4h6v5h4v4h3v64z"/>
+    <path fill="#e1f2f0" d="M62 31h43v3h4v3h-4v-2H62zM16 42h32v3H16zm-9 6h11v54H7z"/>
+    <path fill="#64bbd9" d="M64 35h39v6H64zM11 65h5v39h-5zm102 0h5v39h-5z"/>
+    <path fill="#ff763a" d="M8 45h112v17H8z"/>
+    <path fill="#121422" d="M8 47h112v13H8z"/>
+    <path fill="#fff4dc" transform="translate(17 49) scale(1.17 1.25)" d="M0 0h4v1h-4zM0 3h4v1h-4zM0 6h4v1h-4zM0 1h2v2h-2zM0 4h2v2h-2zM3 1h2v2h-2zM3 4h2v2h-2zM7 0h3v1h-3zM7 6h3v1h-3zM6 1h2v5h-2zM9 1h2v5h-2zM12 0h2v6h-2zM15 0h2v6h-2zM13 6h3v1h-3zM18 0h2v6h-2zM18 6h5v1h-5zM24 0h4v1h-4zM24 6h4v1h-4zM24 1h2v5h-2zM27 1h2v5h-2zM30 0h5v1h-5zM30 6h5v1h-5zM30 1h2v2h-2zM30 4h2v2h-2zM30 3h4v1h-4zM36 0h4v1h-4zM36 3h4v1h-4zM36 5h4v1h-4zM36 1h2v2h-2zM36 6h2v1h-2zM39 1h2v2h-2zM39 6h2v1h-2zM36 4h3v1h-3zM46 0h4v1h-4zM46 3h4v1h-4zM46 1h2v2h-2zM46 4h2v3h-2zM49 1h2v2h-2zM52 0h2v6h-2zM52 6h5v1h-5zM59 0h3v1h-3zM58 1h2v2h-2zM58 4h2v3h-2zM61 1h2v2h-2zM61 4h2v3h-2zM58 3h5v1h-5zM64 0h1v1h-1zM64 4h1v3h-1zM68 0h1v3h-1zM68 6h1v1h-1zM64 1h2v1h-2zM64 2h3v1h-3zM64 3h5v1h-5zM66 4h3v1h-3zM67 5h2v1h-2zM70 0h5v1h-5zM70 6h5v1h-5zM70 1h2v2h-2zM70 4h2v2h-2zM70 3h4v1h-4zM76 0h5v1h-5zM78 1h1v6h-1z"/>
+    <!-- Ivory BP ligature on a black roof sign. -->
+    <path fill="#25263b" d="M39 17h48v28H39z"/>
+    <path fill="#fff2d4" d="M41 18h44v25H41z"/>
+    <path fill="#121422" d="M42 19h42v23H42z"/>
+    <path fill="#fff4dc" d="M51 22h4v5h17v-2H57v-3h16v1h2v2h1v3h-1v2h-2v1H55v8h-4zm6 10h16v1h2v1h1v3h-1v1h-2v1H57v-3h15v-1H57z"/>
+    <path fill="#fa8852" d="M43 20h2v2h-2zm38 0h2v2h-2zM43 39h2v2h-2zm38 0h2v2h-2z"/>
+    <path fill="#e1a387" d="M14 64h100v39H14z"/>
+    <path fill="#fff1ce" d="M14 64h42v3h7v5h6v5h6v6h5v5h5v6h5v9H14z"/>
+    <path fill="#c2a48e" d="M14 78h9v5h8v4h8v6h8v5h7v5H14z"/>
+    <path fill="#b57364" d="M93 64h21v36h-6V87h-5v-7h-4v-9h-6z"/>
+    <path fill="url(#bolts)" d="M14 65h100v38H14z"/>
+    <use href="#visor" x="11" y="61"/>
+    <use href="#pad" x="11" y="102"/>
+    <use href="#volume" x="17" y="69" color="#6e52e4"/>
+    <use href="#pebble" x="19" y="87" color="#2a63c6"/>
+    <use href="#jug" x="28" y="88" color="#a6c83e"/>
+    <use href="#pebble" x="37" y="77" color="#ff7e27"/>
+    <use href="#pebble" x="43" y="95" color="#fe6041"/>
+    <use href="#pebble" x="34" y="70" color="#6d44dc"/>
+    <use href="#pebble" x="42" y="88" color="#2953c0"/>
+    <use href="#pebble" x="58" y="68" color="#1c60e9"/>
+    <use href="#pebble" x="70" y="94" color="#5730c8"/>
+    <use href="#pebble" x="77" y="73" color="#2953c0"/>
+    <use href="#pebble" x="86" y="68" color="#cbff50"/>
+    <use href="#pebble" x="99" y="70" color="#4836cf"/>
+    <use href="#volume" transform="translate(109 80) scale(-1 1)" color="#374467"/>
+    <use href="#pebble" x="101" y="95" color="#fe4e2e"/>
+    <use href="#jug" x="77" y="85" color="#b5d938"/>
+    <use href="#pebble" x="49" y="99" color="#2953c0"/>
+    <use href="#heel" x="34" y="68" color="#2e71dd"/>
+  </g>
+  <g id="dreamstone" transform="translate(256)">
+    <path fill="#1e2540" d="M8 114V44h5v-3h6v-3h6v-3h7v-3h9v-3h44v3h10v3h8v3h7v3h6v3h4v70z"/>
+    <path fill="#588699" d="M10 111V46h6v-3h6v-3h6v-3h7v-3h9v-3h38v3h10v3h8v3h7v3h7v3h4v65z"/>
+    <path fill="#90e8d6" d="M11 45h6v-3h6v-3h7v-3h7v-3h7v-2h39v2H45v3h-7v3h-7v3h-7v3h-6v3h-7z"/>
+    <path fill="#152642" d="M12 40h104v24H12z"/>
+    <path fill="#41d8bb" d="M13 39h102v2H13zM6 61h116v3H6z"/>
+    <!-- Cat ears in a space helmet. -->
+    <path fill="#1c2137" d="M14 30h12v2h5v3h3v4h2v7h2v6h-3v6h-4v4H12v-3H8v-4H5V41h2v-5h3v-3h4z"/>
+    <path fill="#fff9e9" d="M15 32h10v1h4v2h3v4h2v12h-2v4h-3v2H12v-2H9v-4H7V41h2v-4h2v-2h4zM12 58h19v3H12z"/>
+    <path fill="#69c3c2" d="M15 34h10v1h4v2h2v3h1v9H9v-7h2v-4h2v-2h2z"/>
+    <path fill="#152035" d="M10 48h1v-4h2v-4h1v-2h2v1h2v2h6v-1h2v-1h2v4h1v3h2v6h-2v2h-3v1H15v-1h-3v-2h-2z"/>
+    <path fill="#fff9e9" d="M14 46h1v1h2v-1h1v2h-4zm9 0h1v1h2v-1h1v2h-4zm-4 2h1v1h1v-1h1v1h-1v1h1v1h-1v-1h-1v1h-1v-1h1v-1h-1zM13 37h2v-1h3v1h-2v1h-3z"/>
+    <path fill="#71e4cf" d="M6 45h3v6H6zm26 0h3v6h-3z"/>
+    <path fill="#f7ffdf" transform="translate(40 43) scale(1.2 1.24)" d="M0 0h4v1h-4zM0 6h4v1h-4zM0 1h2v5h-2zM3 1h2v5h-2zM6 0h4v1h-4zM6 3h4v1h-4zM6 5h4v1h-4zM6 1h2v2h-2zM6 6h2v1h-2zM9 1h2v2h-2zM9 6h2v1h-2zM6 4h3v1h-3zM12 0h5v1h-5zM12 6h5v1h-5zM12 1h2v2h-2zM12 4h2v2h-2zM12 3h4v1h-4zM19 0h3v1h-3zM18 1h2v2h-2zM18 4h2v3h-2zM21 1h2v2h-2zM21 4h2v3h-2zM18 3h5v1h-5zM24 0h1v1h-1zM24 4h1v3h-1zM28 0h1v1h-1zM28 4h1v3h-1zM24 1h2v1h-2zM27 1h2v1h-2zM24 2h5v2h-5zM26 4h1v1h-1zM31 0h4v1h-4zM30 1h2v2h-2zM31 3h3v1h-3zM33 4h2v2h-2zM30 6h4v1h-4zM36 0h5v1h-5zM38 1h1v6h-1zM43 0h3v1h-3zM43 6h3v1h-3zM42 1h2v5h-2zM45 1h2v5h-2zM48 0h1v1h-1zM48 4h1v3h-1zM52 0h1v3h-1zM52 6h1v1h-1zM48 1h2v1h-2zM48 2h3v1h-3zM48 3h5v1h-5zM50 4h3v1h-3zM51 5h2v1h-2zM54 0h5v1h-5zM54 6h5v1h-5zM54 1h2v2h-2zM54 4h2v2h-2zM54 3h4v1h-4z"/>
+    <path fill="#70edda" transform="translate(41 54) scale(0.96 0.75)" d="M0 0h2v2h-2zM0 5h2v2h-2zM3 0h2v2h-2zM3 5h2v2h-2zM0 2h4v1h-4zM0 4h4v1h-4zM0 3h3v1h-3zM6 0h5v1h-5zM6 6h5v1h-5zM6 1h2v2h-2zM6 4h2v2h-2zM6 3h4v1h-4zM12 0h2v6h-2zM12 6h5v1h-5zM19 0h3v1h-3zM18 1h2v2h-2zM18 4h2v3h-2zM21 1h2v2h-2zM21 4h2v3h-2zM18 3h5v1h-5zM24 0h4v1h-4zM24 3h4v1h-4zM24 1h2v2h-2zM24 4h2v3h-2zM27 1h2v2h-2zM31 0h3v1h-3zM30 1h2v2h-2zM30 4h2v3h-2zM33 1h2v2h-2zM33 4h2v3h-2zM30 3h5v1h-5zM41 0h4v1h-4zM40 1h2v5h-2zM43 3h2v3h-2zM41 6h3v1h-3zM47 0h3v1h-3zM46 1h2v2h-2zM46 4h2v3h-2zM49 1h2v2h-2zM49 4h2v3h-2zM46 3h5v1h-5zM52 0h4v1h-4zM52 6h4v1h-4zM52 1h2v5h-2zM55 1h2v5h-2zM58 0h5v1h-5zM58 6h5v1h-5zM60 1h1v5h-1zM64 0h1v1h-1zM64 4h1v3h-1zM68 0h1v3h-1zM68 6h1v1h-1zM64 1h2v1h-2zM64 2h3v1h-3zM64 3h5v1h-5zM66 4h3v1h-3zM67 5h2v1h-2zM71 0h4v1h-4zM70 1h2v5h-2zM73 3h2v3h-2zM71 6h3v1h-3z"/>
+    <path fill="#394965" d="M13 64h101v39H13z"/>
+    <path fill="#f1e0be" d="M13 64h101v12h-9v5h-9v5h-8v4h-8v-5H69v-4H57v-4H44v-4H30v-3H13z"/>
+    <path fill="#536782" d="M13 77h11v4h13v4h13v4h12v4h11v5h12v5H13z"/>
+    <path fill="#1c364c" d="M68 103v-4h7v-5h9v-4h9v-5h10v-4h11v22z"/>
+    <path fill="url(#bolts)" d="M13 65h101v38H13z"/>
+    <use href="#visor" x="11" y="64"/>
+    <use href="#pad" x="11" y="102"/>
+    <use href="#pebble" x="17" y="71" color="#d84177"/>
+    <use href="#jug" x="17" y="85" color="#ed5089"/>
+    <use href="#volume" transform="translate(44 80) scale(-1 1)" color="#f6f8d2"/>
+    <use href="#pebble" x="35" y="97" color="#fa3f83"/>
+    <use href="#pebble" x="45" y="72" color="#ee437f"/>
+    <use href="#pebble" x="49" y="85" color="#ffcc32"/>
+    <use href="#pebble" x="57" y="95" color="#4ca3ff"/>
+    <use href="#pebble" x="65" y="69" color="#ffcd26"/>
+    <use href="#pebble" x="88" y="87" color="#ffcf26"/>
+    <use href="#pebble" x="82" y="96" color="#ff4484"/>
+    <use href="#volume" x="94" y="84" color="#548dff"/>
+    <use href="#jug" x="94" y="69" color="#f2be32"/>
+    <use href="#climber" x="64" y="69" color="#ff8186"/>
+    <use href="#cat" transform="translate(35 102) scale(-1 1)"/>
+  </g>
+  <g id="indoclimb" transform="translate(384)">
+    <path fill="#212842" d="M7 114V47h11v-7h15v-4h15v-4h12v-3h13v-3h10v-3h13v-3h14v27h11v67z"/>
+    <path fill="#73c5df" d="M10 111V49h11v-7h14v-4h15v-4h12v-3h13v-3h10v-3h13v-3h10v27h10v62z"/>
+    <path fill="#305781" d="M25 42h3v11h-3zm14-4h3v10h-3zm15-4h3v14h-3zm14-3h3v17h-3zm14-3h3v21h-3zm15-3h3v24h-3zM10 63h6v45h-6zm103 0h5v45h-5z"/>
+    <path fill="#d7faf0" d="M29 42h5v3h-5zm14-4h6v2h-6zm15-4h4v3h-4zm28-8h6v3h-6zm15-4h5v3h-5z"/>
+    <path fill="#20213d" d="M6 44h116v20H6z"/>
+    <path fill="#ffbb28" d="M7 45h114v17H7z"/>
+    <path fill="#ffe361" d="M7 45h114v13H7z"/>
+    <!-- A tiny climber reaches up the I. -->
+    <path fill="#232338" d="M12 30h13v2h4v3h3v4h2v13h-2v4h-3v3h-4v2H12v-2H8v-3H5v-4H3V39h2v-4h3v-3h4z"/>
+    <path fill="#ffcb29" d="M13 32h11v2h4v2h2v4h2v11h-2v4h-2v2h-4v2H13v-2H9v-2H7v-4H5V40h2v-4h2v-2h4z"/>
+    <path fill="#1d2136" d="M21 37h5v18h-5z"/>
+    <path fill="#822934" d="M10 41h4v4h-4zm1 5h4v-2h2v-3h2v-2h2v4h-2v3h-2v2h-3v2h2v-1h2v-2h3v2h-1v3h-3v1h4v2h-6v-2h-2v-2h-2v-2H9v-2h2z"/>
+    <path fill="#21213a" transform="translate(39 48) scale(1.41 1.46)" d="M0 0h5v1h-5zM0 6h5v1h-5zM2 1h1v5h-1zM6 0h1v1h-1zM6 4h1v3h-1zM10 0h1v3h-1zM10 6h1v1h-1zM6 1h2v1h-2zM6 2h3v1h-3zM6 3h5v1h-5zM8 4h3v1h-3zM9 5h2v1h-2zM12 0h4v1h-4zM12 6h4v1h-4zM12 1h2v5h-2zM15 1h2v5h-2zM19 0h3v1h-3zM19 6h3v1h-3zM18 1h2v5h-2zM21 1h2v5h-2zM25 0h4v1h-4zM25 6h4v1h-4zM24 1h2v5h-2zM30 0h2v6h-2zM30 6h5v1h-5zM36 0h5v1h-5zM36 6h5v1h-5zM38 1h1v5h-1zM42 0h1v1h-1zM42 4h1v3h-1zM46 0h1v1h-1zM46 4h1v3h-1zM42 1h2v1h-2zM45 1h2v1h-2zM42 2h5v2h-5zM44 4h1v1h-1zM48 0h4v1h-4zM48 3h4v1h-4zM48 6h4v1h-4zM48 1h2v2h-2zM48 4h2v2h-2zM51 1h2v2h-2zM51 4h2v2h-2z"/>
+    <path fill="#f3d090" d="M14 64h100v40H14z"/>
+    <path fill="#cd854c" d="M14 64h28v18h-7v10h-5v12H14zm100 0v40H82V87h10V74h9v-8z"/>
+    <path fill="#fdbd31" d="M14 64h100v8h-9v4H93v4H77v3H61v-4H46v-4H32v-3H14z"/>
+    <path fill="url(#bolts)" d="M14 66h100v37H14z"/>
+    <path fill="#6f4845" d="M27 65h1v39h-1zm73 0h1v39h-1z"/>
+    <use href="#visor" x="11" y="64"/>
+    <use href="#pad" x="11" y="102"/>
+    <use href="#pebble" x="18" y="73" color="#ff4673"/>
+    <use href="#jug" x="18" y="88" color="#3460cd"/>
+    <use href="#volume" x="32" y="73" color="#fa4768"/>
+    <use href="#pebble" x="39" y="96" color="#fa4961"/>
+    <use href="#pebble" x="47" y="87" color="#3865d3"/>
+    <use href="#pebble" x="48" y="68" color="#f82e44"/>
+    <use href="#pebble" x="73" y="74" color="#ff3164"/>
+    <use href="#pebble" x="61" y="99" color="#f23265"/>
+    <use href="#pebble" x="83" y="79" color="#312db3"/>
+    <use href="#pebble" x="93" y="70" color="#ed285d"/>
+    <use href="#pebble" x="104" y="82" color="#e92b48"/>
+    <use href="#jug" x="83" y="89" color="#f23265"/>
+    <use href="#pebble" x="75" y="95" color="#ef3156"/>
+    <use href="#heel" transform="translate(78 69) scale(-1 1)" color="#44d9b8"/>
+  </g>
+  <g id="street">
+    <use href="#green" x="-13" y="94"/>
+    <use href="#green" x="112" y="93"/>
+    <use href="#green" x="241" y="94"/>
+    <use href="#green" x="370" y="94"/>
+    <use href="#green" x="496" y="94"/>
+    <path fill="#383750" d="M176 112h4v3h-4zm6 0h25v3h-25zm28 0h4v3h-4zM150 99h4v17h-4zm71 0h4v17h-4zm251 0h4v17h-4zm-71 0h4v17h-4z"/>
+    <path fill="#ffba33" d="M150 102h4v6h-4zm71 0h4v6h-4zm251 0h4v6h-4zm-71 0h4v6h-4z"/>
+    <path fill="#c77e50" d="M30 115h42v1H30zm130 1h12v1h-12zm100-1h66v1h-66zm110 1h38v1h-38z"/>
+  </g>
+</svg>

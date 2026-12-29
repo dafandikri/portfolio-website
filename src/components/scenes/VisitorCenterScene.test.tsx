@@ -5,7 +5,14 @@ import VisitorCenterScene, {
   PaddockSurfaceTransition,
   WOLVERINE_EXIT_MS,
 } from './VisitorCenterScene'
-import { awards } from '../../data'
+import { awardsData as awards } from '../../data/awards'
+
+// Preserve coverage of the original, single-spread two-award layout.
+// The separate paging tests exercise today's complete collection.
+vi.mock('../../data/awards', async importActual => {
+  const data = await importActual<typeof import('../../data/awards')>()
+  return { ...data, awardsData: data.awardsData.filter(award => ['Talk-Active', 'SIRA — Smart Invoice Reminder AI'].includes(award.projectTitle ?? '')) }
+})
 
 afterEach(() => {
   cleanup()

@@ -1,12 +1,16 @@
 import type { TechStack, Skill } from './schema'
 
 /**
- * Tech stack (two marquee rows) and professional skillsets.
- * Edit THIS file to add/update a tool or skill. Validated at load time
- * (see ./index.ts). `icon` is an asset key resolved via getIcon()/getSkill().
+ * Technology logos and professional skills.
+ * Tool keys match the SVG filenames in src/assets/tools. Skill keys
+ * refer to the line icons in Toolbox.tsx.
  */
 export const techStackData: TechStack = {
   row1: [
+    { name: 'TypeScript', icon: 'typescript' },
+    { name: 'Next.js', icon: 'nextjs' },
+    { name: 'Supabase', icon: 'supabase' },
+    { name: 'PostgreSQL', icon: 'postgresql' },
     { name: 'JavaScript', icon: 'javascript' },
     { name: 'Dart', icon: 'dart' },
     { name: 'Discord', icon: 'discord' },
@@ -20,6 +24,10 @@ export const techStackData: TechStack = {
     { name: 'Postman', icon: 'postman' },
   ],
   row2: [
+    { name: 'FastAPI', icon: 'fastapi' },
+    { name: 'GitLab', icon: 'gitlab' },
+    { name: 'Playwright', icon: 'playwright' },
+    { name: 'Vitest', icon: 'vitest' },
     { name: 'IntelliJ', icon: 'ij' },
     { name: 'Java', icon: 'java' },
     { name: 'Python', icon: 'python' },

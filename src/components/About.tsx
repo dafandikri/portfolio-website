@@ -1,125 +1,180 @@
-import { useEffect } from 'react'
-import { awardsData } from '../data/awards'
+import { useEffect, useState } from 'react'
+import GameFooter from '../climb/GameFooter'
+import Awards from './Awards'
 import { card } from '../data/card'
-import { projectsData } from '../data/projects'
-import { skillsData, techStackData } from '../data/skills'
+import { resumeUrl } from '../data/contact'
+import Organization from './Organization'
 import { timeline } from '../data/timeline'
-import type { Award, Project } from '../data/schema'
-import { projectCardTitle } from './scenes/projectMedia'
-import { Arrow, ProfileLinks } from './Ink'
+import type { Project } from '../data/schema'
+import { Arrow, Hold, ProfileLinks } from './Ink'
+import RoleArt from './RoleArt'
+import Toolbox from './Toolbox'
+import { tap } from './soundEffects'
+import chalk from '../assets/img/about-chalk.webp'
+import friends from '../assets/img/about-friends.webp'
+import move from '../assets/img/about-move.webp'
 import './About.css'
+import './Contact.css'
 
-const photos = import.meta.glob<string>('../assets/img/awards/*.webp', {
-  eager: true, import: 'default',
-})
+const stack = [
+  { src: move, alt: 'Reaching past the orange volumes on the wall' },
+  { src: friends, alt: 'Our group at the climbing gym' },
+  { src: chalk, alt: 'Waving with chalk on my hands' },
+]
+
+function Album() {
+  const [front, setFront] = useState(0)
+  return (
+    <button className="album" type="button" aria-label="Next photo" onClick={() => {
+      setFront((front + 1) % stack.length)
+      tap()
+    }}>
+      {stack.map(({ src, alt }, index) => (
+        <img key={src} src={src} loading="lazy" width="600" height="750" alt={alt}
+          aria-hidden={index !== front} data-layer={(index - front + stack.length) % stack.length} />
+      ))}
+      <span><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.8" aria-hidden="true">
+        <path d="M3 10h22l-6-6m10 18H7l6 6" />
+      </svg></span>
+    </button>
+  )
+}
+
+function PaperPlane() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path fill="currentColor" d="M1 22 63 2 43 63 29 37 52 13 25 33Z" />
+    </svg>
+  )
+}
 
 function Experience() {
+  const [selected, setSelected] = useState(timeline[0]!.entry.id)
   return (
-    <details id="experience" className="disclosure">
-      <summary>Experience <span className="plus" aria-hidden="true" /></summary>
-      {timeline.map(({ entry }) => (
-        <article className="record" key={entry.id}>
-          <h3>{entry.role}</h3>
-          <div className="record__byline">
-            {entry.company ? (
-              <a href={entry.company.href} target="_blank" rel="noreferrer">
-                {entry.company.name} <Arrow />
-              </a>
-            ) : entry.org}
-            <span>{entry.date.replace(' - ', ' – ')}</span>
-          </div>
-          <p>{entry.description}</p>
-          {entry.achievements.length > 0 && (
-            <details className="record__notes">
-              <summary>Highlights</summary>
-              <ul>{entry.achievements.map(item => <li key={item}>{item}</li>)}</ul>
-            </details>
-          )}
-        </article>
-      ))}
-    </details>
-  )
-}
-
-type SelectProject = (project: Project) => void
-
-function AwardRecord({ award, onSelect }: { award: Award; onSelect: SelectProject }) {
-  const project = projectsData.find(item => item.title === award.projectTitle)
-  const { photo, mentor, lesson } = award
-  return (
-    <article className="record">
-      {photo && <img src={photos[`../assets/img/awards/${photo.asset}.webp`]} loading="lazy"
-        alt={photo.alt} width={photo.width} height={photo.height}
-        style={{ objectPosition: `50% ${photo.focusY ?? 60}%` }} />}
-      <h3>{award.title}</h3>
-      <div className="record__byline">{award.event}<span>{award.date}</span></div>
-      <p>{award.story}</p>
-      <details className="record__notes">
-        <summary>Team and reflection</summary>
-        <p>{award.team} · {award.host}</p>
-        {award.members && <ul>{award.members.map(member => (
-          <li key={member.name}>{member.linkedin
-            ? <a href={member.linkedin} target="_blank" rel="noreferrer">{member.name} <Arrow /></a>
-            : member.name}</li>
-        ))}</ul>}
-        {mentor && <p>Mentored by <a href={mentor.linkedin} target="_blank" rel="noreferrer">{mentor.name} <Arrow /></a>. {mentor.acknowledgment}</p>}
-        {lesson && <p><strong>{lesson.title}</strong><br />{lesson.body}</p>}
-      </details>
-      {project && <button className="record__project" onClick={() => onSelect(project)} aria-haspopup="dialog">
-        View {projectCardTitle(project.title)} <Arrow />
-      </button>}
-    </article>
-  )
-}
-
-export default function About({ onSelect }: { onSelect: SelectProject }) {
-  // Preserve direct links to the sections that used to be full-screen scenes.
-  useEffect(() => {
-    function showSection() {
-      const id = window.location.hash.slice(1)
-      if (!['experience', 'awards', 'skills'].includes(id)) return
-      const target = document.getElementById(id)
-      if (target instanceof HTMLDetailsElement) target.open = true
-    }
-    showSection()
-    window.addEventListener('hashchange', showSection)
-    return () => window.removeEventListener('hashchange', showSection)
-  }, [])
-
-  return (
-    <section className="chapter about" id="about" aria-labelledby="about-title">
-      <div className="about__bio">
-        <h2 className="headline" id="about-title">About me</h2>
-        <p>I study Computer Science at {card.affiliation.name}. At Interbio, I build data pipelines for Indonesia’s identity systems.</p>
-        <p>I also write about films on <a href="https://letterboxd.com/dafandikri/" target="_blank" rel="noreferrer">Letterboxd <Arrow /></a></p>
+    <section id="experience" className="chapter roles" aria-label="Experience">
+      <div className="role-heading">
+        <h2 className="headline" aria-label="Experience">Experience<Hold shape={4} color={0} /></h2>
+        <RoleArt id={selected} />
+        <div className="role-invite">
+          <p>Have a role in mind?</p>
+          <a href={card.email.href ?? undefined}>Let’s talk <PaperPlane /></a>
+          <a href={resumeUrl} target="_blank" rel="noreferrer">View résumé <Arrow /></a>
+        </div>
       </div>
       <div>
-        <Experience />
-        <details id="awards" className="disclosure">
-          <summary>Awards <span className="plus" aria-hidden="true" /></summary>
-          {awardsData.map(award => <AwardRecord key={award.title} award={award} onSelect={onSelect} />)}
-        </details>
-        <details id="skills" className="disclosure">
-          <summary>Skills &amp; tools <span className="plus" aria-hidden="true" /></summary>
-          <div className="record">
-            <p>{skillsData.map(s => s.name).join(' · ')}</p>
-            <p>{Object.values(techStackData).flat().map(s => s.name).join(', ')}</p>
-          </div>
-        </details>
+        {timeline.map(({ entry }) => {
+          return (
+            <article key={entry.id} onPointerEnter={event => {
+              if (event.pointerType === 'mouse') setSelected(entry.id)
+            }} onFocus={() => setSelected(entry.id)}>
+              <details className="disclosure role">
+                <summary onClick={() => { setSelected(entry.id); tap() }}>
+                  <Organization name={entry.logo} />
+                  <span><strong>{entry.org}</strong>{entry.role}</span>
+                  <time>{entry.date.replace(' - ', ' – ').replace(/([A-Za-z]{3})[a-z]+ (?=\d)/g, '$1 ')}</time>
+                  <span className="plus" aria-hidden="true" />
+                </summary>
+                <div className="role__body">
+                  <RoleArt id={entry.id} />
+                  <p>{entry.description}</p>
+                  {entry.company && <a href={entry.company.href} target="_blank" rel="noreferrer">{entry.company.linkName ?? entry.company.name} <Arrow /></a>}
+                </div>
+              </details>
+            </article>
+          )
+        })}
       </div>
     </section>
   )
 }
 
+type SelectProject = (project: Project) => void
+
+export default function About({ onSelect }: { onSelect: SelectProject }) {
+  return (
+    <>
+      <section className="chapter about" id="about" aria-label="About">
+        <div className="about__inner">
+          <div className="album-wrap">
+            <Album />
+            <svg className="chalk-line" viewBox="0 0 400 420" fill="none" stroke="#ffde57" strokeWidth="4" strokeLinecap="round" aria-hidden="true">
+              <path pathLength="1" d="M34 347C-9 357 6 399 70 401c46 2 92-15 85-35s-53 1-18 20c56 30 144 4 174-30m-21 1 24-4-7 22"/>
+              <path pathLength="1" d="m319 35 7-26m13 37 21-23m-9 42 26-6" />
+            </svg>
+          </div>
+          <div className="about__bio">
+            <h2 className="headline">About me<Hold shape={5} color={4} /></h2>
+            <p>I build data pipelines at <a href="#experience"><Organization name="totm-technologies" />InterBio</a> and study computer science at <a href="https://cs.ui.ac.id/" target="_blank" rel="noreferrer"><Organization name="fasilkom" />{card.affiliation.name}</a>.</p>
+            <p>After class, I’m usually trying a new route at the climbing gym or logging films on <a href="https://letterboxd.com/dafandikri/" target="_blank" rel="noreferrer">
+              <svg className="letterboxd" viewBox="0 0 56 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="11" fill="#ff8000" /><circle cx="28" cy="12" r="11" fill="#00e054" />
+                <circle cx="44" cy="12" r="11" fill="#40bcf4" />
+                <path fill="#fff" d="M20 4.45a11 11 0 0 1 0 15.1 11 11 0 0 1 0-15.1Zm16 0a11 11 0 0 1 0 15.1 11 11 0 0 1 0-15.1Z" />
+              </svg>Letterboxd <Arrow /></a></p>
+          </div>
+        </div>
+      </section>
+      <Experience />
+      <Awards onSelect={onSelect} />
+      <section id="skills" className="chapter" aria-label="Skills and tools">
+        <h2 className="headline">Skills &amp; tools<Hold shape={6} color={3} /></h2>
+        <Toolbox />
+      </section>
+    </>
+  )
+}
+
+function CopyEmail() {
+  const [notice, setNotice] = useState('')
+  useEffect(() => {
+    if (!notice) return
+    const timer = window.setTimeout(() => setNotice(''), 2000)
+    return () => window.clearTimeout(timer)
+  }, [notice])
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(card.email.label)
+      setNotice('Copied!')
+    } catch {
+      const address = document.querySelector('.email')
+      if (address) window.getSelection()?.selectAllChildren(address)
+      setNotice('Copy manually')
+    }
+  }
+
+  return (
+    <button className="copy-email" type="button" aria-label="Copy email address" onClick={copy}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {notice === 'Copied!' ? <path d="m4 12 5 5L20 6" /> :
+          <path d="M8 10a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2zM4 16H3V3h13v1" />}
+      </svg>
+      <span role="status">{notice}</span>
+    </button>
+  )
+}
+
 export function Contact() {
   return (
-    <footer id="contact" className="chapter contact">
-      <h2>Get in touch</h2>
-      <a className="email" href={card.email.href ?? undefined}>{card.email.label}<Arrow /></a>
-      <div className="contact__links">
-        <ProfileLinks />
-        <a href="#home" aria-label="Back to top"><Arrow direction="up" /></a>
+    <footer id="contact" className="chapter">
+      <div className="contact">
+        <div>
+          <h2 className="headline">Say hello<Hold shape={0} color={2} /></h2>
+          <div className="contact__email">
+            <a className="email" href={card.email.href ?? undefined}><PaperPlane />{card.email.label}</a>
+            <CopyEmail />
+          </div>
+        </div>
+        <div className="contact__links">
+          <ProfileLinks />
+          <a className="contact__play" href="#climb" aria-label="Play the climbing game" title="Play Jakarta Climb">
+            <svg viewBox="0 0 30 24" fill="currentColor" aria-hidden="true">
+              <path fillRule="evenodd" d="M4 4h5V2h4v2h4V2h4v2h5v4h2v5h2v8h-6v-2h-3v-3H9v3H6v2H0v-8h2V8h2ZM8 7v3H5v2h3v3h2v-3h3v-2h-3V7Zm10 4v3h3v-3zm4-4v3h3V7z" />
+            </svg>Play
+          </a>
+        </div>
       </div>
+      <GameFooter />
     </footer>
   )
 }

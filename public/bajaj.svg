@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="54" height="34" viewBox="0 0 54 34" shape-rendering="crispEdges" role="img" aria-label="Blue Jakarta bajaj with a driver in a red cap">
+  <defs>
+    <g id="wheel">
+      <path fill="#101b35" d="M2 0h6v1h2v2h1v5h-1v2H8v1H3v-1H1V8H0V3h1V1h1z"/>
+      <path fill="#4e5972" d="M2 2h1V1h4v1H4v1H3v2H1V3h1z"/>
+      <path fill="#94bed3" d="M4 2h3v1h1v1h1v3H8v1H7v1H4V8H3V7H2V4h1V3h1z"/>
+      <path fill="#fff5d9" d="M4 3h3v1H4v3H3V4h1z"/>
+      <path fill="#283658" d="M5 4h2v1h1v1H7v1H5V6H4V5h1z"/>
+    </g>
+  </defs>
+
+  <!-- Canvas roof, rolled-up flap and rear seat -->
+  <path fill="#101b35" d="M2 4h1V2h2V1h4V0h24v1h4v2h2v2h-1v3h2v3h2v3h2v3h4v1h2v3h1v3h2v3h-2v2H2v-2H0V13h1V7h1z"/>
+  <path fill="#303858" d="M3 5h1V3h2V2h4V1h21v1h5v1h1v1H12v1H6v9H2V8h1z"/>
+  <path fill="#536381" d="M5 3h2V2h4V1h17v1H12v1H8v1H5zM2 10h1V7h1V6h1v6H2z"/>
+  <path fill="#7ad1ec" d="M7 6h11v8H7zm14 0h4v8h-4zm5 0h9v3h2v4h2v4h-5v-2h-8z"/>
+  <path fill="#cefbfa" d="M8 6h4v2h-2v2H8zm7 0h2v1h-2v2h-2v2h-2V9h2V7h2zm17 0h3v2h-2v2h-2v2h-2V9h2V7h1z"/>
+  <path fill="#685863" d="M7 11h2v1h2v1h7v1H7zm14 1h3v4h-3z"/>
+  <path fill="#ffb640" d="M7 14h11v1H7z"/>
+  <path fill="#bdf7ff" d="M36 5h1v3h-1zm2 4h1v2h-1zm2 3h1v2h-1zm2 3h1v2h-1z"/>
+
+  <!-- Driver and mirror -->
+  <path fill="#13213b" d="M25 8h1V6h5v1h2v4h-1v2h-2v1h5v1h3v3H27v-2h-3v-5h1zM44 11h3v3h-1v3h-2v-1h1v-2h-1z"/>
+  <path fill="#fa5f3a" d="M26 7h1V6h4v1h3v1h-8z"/>
+  <path fill="#ffb578" d="M28 9h3v1h1v2h-2v1h-2zm3 6h4v-1h2v2h-6z"/>
+  <path fill="#13213b" d="M30 9h1v2h-1z"/>
+  <path fill="#fff6d5" d="M25 15h1v-2h3v1h2v2h-2v2h-4zM45 12h1v1h-1z"/>
+
+  <!-- Enamel body and brass trim -->
+  <path fill="#1354b3" d="M2 16h17v7h2v-6h10v1h4v1h9v-1h3v1h1v3h2v2h-5v1h-1v3H2z"/>
+  <path fill="#128ee6" d="M2 16h16v6h-4v-1H8v1H5v2H2zm20 2h9v1h5v2h-3v4H22zm17 1h6v3h-6z"/>
+  <path fill="#56d6ff" d="M2 16h16v1H2zm20 2h9v1h-9zm17 1h7v1h-7zM5 23h2v-1h2v1H7v1H5z"/>
+  <path fill="#ffb628" d="M2 18h16v2H2zm19 2h14v1H21zm18 1h5v1h-5z"/>
+  <path fill="#ffffb9" d="M2 18h15v1H2zm20 2h8v1h-8z"/>
+  <path fill="#15213e" d="M4 21h2v1H4zm12 0h2v1h-2zM0 21h3v5H0zm19-5h2v10h-2zm17 3h2v6h-2zm8 0h5v5h-5z"/>
+  <path fill="#fc5635" d="M0 22h2v3H0z"/>
+  <path fill="#ffaf23" d="M45 20h4v3h-4z"/>
+  <path fill="#fffac4" d="M46 20h3v2h-3z"/>
+  <path fill="#9ab6c7" d="M1 26h5v1H1zm17 0h17v1H18zm31-1h3v1h-3z"/>
+  <use href="#wheel" x="6" y="23"/>
+  <use href="#wheel" x="38" y="23"/>
+  <path fill="#101b35" d="M35 28v-2h1v-2h2v-1h2v-1h6v1h2v1h2v2h1v2h-3v-2h-2v-1h-6v1h-2v2z"/>
+  <path fill="#169aef" d="M36 27v-1h1v-2h3v-1h6v1h2v1h1v1h-1v-1h-3v-1h-5v1h-2v2z"/>
+  <path fill="#a4f3ff" d="M40 23h6v1h-6z"/>
+</svg>

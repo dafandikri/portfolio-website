@@ -6,6 +6,7 @@ import boulderCoachLogo from '../../assets/img/favicon/boulder-coach.svg'
 import interbioLogo from '../../assets/img/favicon/interbio.png'
 import siraLogo from '../../assets/img/favicon/sira.png'
 import talkActiveLogo from '../../assets/img/favicon/talkactive.png'
+import monaraLogo from '../../assets/img/favicon/monara.svg'
 import bursawatchLogo from '../../assets/img/favicon/bursawatch.svg'
 import KatoPerch from '../KatoPerch'
 import { projectCardTitle, projectMedia, type ProjectMedia } from './projectMedia'
@@ -153,6 +154,7 @@ interface ProjectLogo {
 }
 
 const PROJECT_LOGOS: Readonly<Partial<Record<string, ProjectLogo>>> = {
+  monara_project: { src: monaraLogo, label: 'Monara' },
   bursawatch_project: { src: bursawatchLogo, label: 'Bursawatch' },
   sira_project: { src: siraLogo, label: 'SIRA' },
   boulder_project: { src: boulderCoachLogo, label: 'Boulder Coach' },

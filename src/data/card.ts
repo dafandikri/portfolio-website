@@ -1,3 +1,4 @@
+import { resumeUrl } from './contact'
 import type { Card } from './schema'
 
 /**
@@ -40,7 +41,7 @@ export const card: Card = {
        * an earlier draft was titled for the company it was tailored to, which
        * would have leaked that targeting to every other reader.
        */
-      { label: 'Résumé', href: '/cv-erdafa-andikri-portfolio-2026-08-22.pdf' },
+      { label: 'Résumé', href: resumeUrl },
     ],
     [
       {

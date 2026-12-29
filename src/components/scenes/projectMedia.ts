@@ -5,6 +5,7 @@
  * video started. Taking the poster from the clip itself makes that handoff
  * seamless by construction.
  */
+import monaraProjectPoster from '../../assets/img/monara_project_poster.webp'
 import siraProjectPoster from '../../assets/img/sira_project_poster.webp'
 import boulderProjectPoster from '../../assets/img/boulder_project_poster.webp'
 import portfolioProjectPoster from '../../assets/img/portfolio_project_poster.webp'
@@ -29,6 +30,13 @@ const PROJECT_MEDIA: Readonly<Record<string, ProjectMedia>> = {
     detailSrc: '/bursawatch-walkthrough.mp4',
     poster: bursawatchProjectPoster,
     label: 'Bursawatch launch: Indonesian market news, analyst plans and operator workspace',
+  },
+  monara_project: {
+    kind: 'video',
+    src: '/monara-demo.mp4',
+    previewSrc: '/monara-preview.mp4',
+    poster: monaraProjectPoster,
+    label: 'Monara product demo showing transaction review and daily budgets',
   },
   sira_project: {
     kind: 'video',

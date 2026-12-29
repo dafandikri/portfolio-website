@@ -24,6 +24,7 @@ export const projectSchema = z.object({
   liveLink: z.string().min(1),
   liveLabel: z.string().min(1),
   repoLink: z.string().min(1),
+  references: z.array(z.object({ label: z.string().min(1), href: z.string().min(1) })).optional(),
 })
 export type Project = z.infer<typeof projectSchema>
 
@@ -75,11 +76,11 @@ export const experiencesSchema = z.record(z.string(), experienceYearSchema)
 export type Experiences = z.infer<typeof experiencesSchema>
 
 // ---------------------------------------------------------------------------
-// Tech stack (two marquee rows) + professional skillsets
+// Technology logos and professional skills
 // ---------------------------------------------------------------------------
 const namedIconSchema = z.object({
   name: z.string().min(1),
-  // asset key resolved via getIcon() / getSkill().
+  // Key for a technology logo or skill icon in Toolbox.
   icon: z.string().min(1),
 })
 
@@ -175,11 +176,22 @@ export type AwardPerson = z.infer<typeof awardPersonSchema>
  * it by title. The reference runs one way only, so a reader who wants to know
  * what a product does never has to read around a placing to find out.
  */
-export const awardSchema = z.object({
+const resultSchema = z.object({
   title: z.string().min(1),
   event: z.string().min(1),
-  host: z.string().min(1),
   date: z.string().min(1),
+  story: z.string().min(1),
+})
+const coverageSchema = z.object({ label: z.string().min(1), href: z.string().url() })
+const earlierAwardSchema = resultSchema.extend({
+  organizers: z.array(awardBrandSchema).min(1),
+  coverage: coverageSchema,
+})
+export const earlierAwardsSchema = z.array(earlierAwardSchema)
+export type EarlierAward = z.infer<typeof earlierAwardSchema>
+
+export const awardSchema = resultSchema.extend({
+  host: z.string().min(1),
   team: z.string().min(1),
   /**
    * What was actually judged. Hardcoding "Final pitch" in the view was wrong
@@ -206,8 +218,12 @@ export const awardSchema = z.object({
    * in isolation and cannot see across them.
    */
   projectTitle: z.string().min(1).nullable(),
-  story: z.string().min(1),
   highlights: z.array(z.string().min(1)).min(1),
+  issuer: awardBrandSchema,
+  summary: z.string().min(1),
+  recapUrl: z.string().url(),
+  recapLabel: z.string().min(1),
+  coverage: coverageSchema.optional(),
   /** A real field photograph mounted with the award, when one exists. */
   photo: z.object({
     asset: z.string().min(1),

@@ -5,7 +5,7 @@ import { projectsData } from '../data/projects'
 import ProjectDialog from './ProjectDialog'
 
 function openProject(image: string) {
-  const project = projectsData.find((entry) => entry.image === image)!
+  const project = projectsData.find((entry) => (image ? entry.image === image : entry.title === 'JagaRaga'))!
   const onClose = vi.fn()
   const { unmount } = render(
     <StrictMode>
@@ -22,9 +22,12 @@ describe('ProjectDialog', () => {
     expect(dialog).toHaveAttribute('open')
     expect(dialog).toHaveTextContent(project.description)
     for (const feature of project.features) expect(dialog).toHaveTextContent(feature)
-    expect(dialog).toHaveTextContent('Next.js, TypeScript, React, Supabase, Python, FastAPI')
+    expect([...dialog.querySelectorAll('.project-dialog__tool')].map(node => node.textContent))
+      .toEqual(['Next.js', 'TypeScript', 'React', 'Supabase', 'Python', 'FastAPI'])
     expect(screen.getByRole('link', { name: /Open Bursawatch/ })).toHaveAttribute('href', project.liveLink)
-    expect(screen.getByRole('link', { name: /Source code/ })).toHaveAttribute('href', project.repoLink)
+    expect(screen.queryByRole('link', { name: /Source code/ })).toBeNull()
+    expect(screen.getByText('Jakarta AI Connect').closest('a')).toHaveAttribute('href', expect.stringContaining('vritimes.com'))
+    expect(dialog.querySelector('.evidence')).toBeNull()
     const video = dialog.querySelector('video')
     expect(video).toHaveAttribute('src', '/bursawatch-walkthrough.mp4')
     expect(video).toHaveAttribute('preload', 'none')
@@ -33,22 +36,32 @@ describe('ProjectDialog', () => {
     expect(screen.getByRole('link', { name: /HD launch film/ })).toHaveAttribute('href', '/bursawatch-launch.mp4')
   })
 
+  it('credits Monara’s demo and links to the author’s actual changes', () => {
+    const { dialog } = openProject('monara_project')
+    expect(dialog.querySelector('video')).toHaveAttribute('src', '/monara-demo.mp4')
+    expect(screen.getByText('Demo by Praya')).toHaveAttribute('href', expect.stringContaining('youtu.be'))
+    expect(screen.getByText('My contributions')).toHaveAttribute('href', expect.stringContaining('author=dafandikri'))
+  })
+
   it('uses the full video when there is no alternative and identifies private deployments', () => {
     const { dialog } = openProject('sira_project')
     expect(dialog.querySelector('video')).toHaveAttribute('src', '/sira-promo-2k-60fps.mp4')
     expect(dialog).toHaveTextContent('Private deployment')
+    expect(dialog.querySelectorAll('a[href*="bluegreen-deployment-erdafa"]')).toHaveLength(1)
     expect(dialog.querySelector('a[href="#"]')).toBeNull()
     expect(screen.queryByRole('link', { name: /Source code/ })).toBeNull()
   })
 
   it('keeps the archived recording distinct from the current Interbio website', () => {
     const { project } = openProject('interbio_project')
-    expect(screen.getByText('Archive walkthrough')).toBeVisible()
+    expect(screen.getByText('2024 walkthrough')).toBeVisible()
     expect(screen.getByRole('link', { name: /Current Interbio site/ })).toHaveAttribute('href', project.liveLink)
   })
 
   it('supports a full-size still in place of a walkthrough', () => {
     const { dialog } = openProject('talkactive_project')
+    expect(screen.getByText('Finalist list').closest('a')).toHaveAttribute('href', expect.stringContaining('cs.ui.ac.id'))
+    expect(dialog.querySelector('.evidence')).toBeNull()
     const image = screen.getByRole('img', { name: /Talk-Active rehearsal workspace/ })
     expect(screen.getByRole('link', { name: /Full image/ })).toHaveAttribute('href', image.getAttribute('src'))
     expect(dialog.querySelector('video')).toBeNull()

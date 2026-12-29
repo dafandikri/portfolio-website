@@ -8,11 +8,14 @@ web
 
 ## Current edition
 
-The portfolio now uses personal photographs, a project gallery and an optional
-short reel. Visitors can reach the work, résumé and contact links without
-scrolling through scenes. Additional background, awards and technical notes
-open on request. The current interaction model supersedes the earlier
-scene-sequence and motion requirements described below.
+The portfolio introduces Erdafa through his engineering work, bouldering
+footage and team photographs. Visitors can see the work, résumé and contact
+links immediately. Award records link to the relevant project and event recap.
+The footer and missing pages include Jakarta Climb. Public scores use
+editable nicknames. Players can disable sharing and remove their entry at
+any time. Offline runs stay on the device.
+
+The earlier scene requirements below are historical context.
 
 ## Users
 

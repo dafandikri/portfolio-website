@@ -15,6 +15,8 @@ import type { Contact } from './schema'
  * The phone number that used to sit on the card is deliberately absent. Nothing
  * here should invite a call from a stranger who has not written first.
  */
+export const resumeUrl = '/cv-erdafa-andikri-portfolio-2026-08-22.pdf'
+
 export const contact: readonly Contact[] = [
   {
     role: 'Email',
@@ -37,7 +39,7 @@ export const contact: readonly Contact[] = [
   {
     role: 'Resume',
     label: 'Curriculum vitae (PDF)',
-    href: '/cv-erdafa-andikri-portfolio-2026-08-22.pdf',
+    href: resumeUrl,
     external: false,
   },
 ]

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="64" viewBox="0 0 92 64" shape-rendering="crispEdges" role="img" aria-label="A Jakarta street vendor fans glowing coals beneath satay skewers beside a red and cream food cart">
+  <defs>
+    <g id="cream">
+      <path fill="#fff6ce" d="M0 0h5v3H4v4H3v4h-6V7h1V3h2z"/>
+      <path fill="#ffd28e" d="M-3 8h6v3h-6z"/>
+      <path fill="#fffbea" d="M-3 11h6v3H2v1h-4v-1h-1z"/>
+      <path fill="#d99666" d="M-3 13h1v1h4v-1h1v2H2v1h-4v-1h-1z"/>
+    </g>
+    <g id="spark">
+      <path fill="#fffad2" d="M1 0h1v1h1v1H2v1H1V2H0V1h1z"/>
+    </g>
+  </defs>
+
+  <!-- Wood frame and glass display -->
+  <path fill="#171d37" d="M5 13h47v25h3v5h-3v13h-3v7h-5v-7H9v-1H5V43H1v-5h4z"/>
+  <path fill="#f08a3e" d="M6 16h3v22H6zm42 0h3v22h-3z"/>
+  <path fill="#ffd879" d="M6 17h1v21H6zm42 0h1v21h-1z"/>
+  <path fill="#aae4ed" d="M10 17h37v21H10z"/>
+  <path fill="#64aac5" d="M10 17h37v3H10zm27 3h10v18H37z"/>
+  <path fill="#e8ffed" d="M11 23h6v2h-2v2h-2v2h-2zm7 0h3v1h-2v2h-2v2h-2v-1h1v-2h2zm8 1h3v2h-2v2h-2v-2h1z"/>
+  <path fill="#272640" d="M10 25h22v2H10zm19 2h2v11h-2zm-19 6h21v2H10z"/>
+  <path fill="#fff6c9" d="M11 26h17v1H11zm0 7h18v1H11z"/>
+  <path fill="#b4522c" d="M12 30h3v-2h4v2h2v-1h4v2h2v2H12zm0 6h6v2h-6zm8-1h6v3h-6z"/>
+  <path fill="#ffae33" d="M12 30h4v1h-4zm3-2h4v1h-4zm6 1h4v1h-4zm-8 7h3v1h-3zm8-1h4v1h-4z"/>
+  <path fill="#152239" d="M34 28h3v3h1v7h-5v-7h1zm7-2h3v3h1v9h-5v-9h1z"/>
+  <path fill="#d83535" d="M34 31h3v6h-3zm7-5h3v2h-3z"/>
+  <path fill="#ffdb51" d="M34 28h3v2h-3zm7 2h3v7h-3z"/>
+  <path fill="#fff7dc" d="M34 33h3v2h-3zm7-1h3v2h-3z"/>
+
+  <!-- Awning with hand-lettered menu -->
+  <path fill="#151d37" d="M1 10h1V8h1V6h1V4h1V2h2V0h43v2h2v2h1v2h1v2h1v2h2v6h-1v1h-1v1h-6v-1h-3v1h-6v-1h-4v1h-6v-1h-4v1h-6v-1h-4v1h-6v-1H7v1H2v-1H1v-1H0v-6h1z"/>
+  <path fill="#ee4137" d="M2 10h1V8h1V6h1V4h2V2h43v2h2v3h1v2h1v2h2v4h-1v1H2v-1H1v-4h1z"/>
+  <path fill="#ff8556" d="M7 2h43v2H7z"/>
+  <path fill="#af2a3a" d="M2 10h52v2H2zm0 4h53v2H2z"/>
+  <use href="#cream" x="8" y="2"/>
+  <use href="#cream" x="18" y="2"/>
+  <use href="#cream" x="30" y="2"/>
+  <use href="#cream" x="41" y="2"/>
+  <use href="#cream" transform="translate(58 2) scale(-1 1)" x="8"/>
+  <g transform="translate(0 3)">
+  <path fill="#171d37" d="M10 6h1V5h34v1h1v14h-1v1H11v-1h-1z"/>
+  <path fill="#ffd645" d="M12 7h32v12H12z"/>
+  <path fill="#fff8a4" d="M12 7h32v1H12z"/>
+  <path fill="#7d2433" d="M14 9h6v2h-4v1h4v5h-6v-2h4v-1h-4zM22 17v-6h1V9h4v2h1v6h-2v-2h-2v2zm2-6v2h2v-2zM29 9h7v2h-2v6h-2v-6h-3zM37 9h6v2h-4v1h3v2h-3v1h4v2h-6z" fill-rule="evenodd"/>
+
+  </g>
+
+  <!-- Painted gerobak, metal rim and spokes -->
+  <path fill="#c33a35" d="M7 43h43v11H7z"/>
+  <path fill="#f56636" d="M7 43h40v9H7z"/>
+  <path fill="#ffd134" d="M3 39h50v2H3zm4 4h43v1H7zm0 9h43v1H7z"/>
+  <path fill="#fff5ad" d="M3 39h40v1H3z"/>
+  <path fill="#8f3033" d="M8 45h2v6H8zm17 0h2v6h-2zm17 0h2v6h-2z"/>
+  <path fill="#ffe367" d="M29 46h11v2h-1v1h-2v1h-5v-1h-2v-1h-1zm17-1h1v6h-1zm0 11h1v5h-1z"/>
+  <path fill="#171d37" d="M11 49h2v-2h3v-1h6v1h3v2h2v3h1v6h-1v2h-2v2h-3v2h-7v-1h-3v-2h-2v-3H9v-6h2z"/>
+  <path fill="#d5e2df" d="M12 52h1v-2h3v-1h5v1h2v1h1v2h1v5h-2v2h-2v1h-5v-1h-2v-1h-2z"/>
+  <path fill="#53617d" d="M13 53h2v-2h2v3h-2v1h-2zm7-2h2v2h1v2h-2v-1h-1zm-7 5h3v1h1v2h-2v-1h-2zm7 0h4v1h-2v2h-2z"/>
+  <path fill="#18203c" d="M16 54h1v-1h3v1h1v3h-2v1h-2v-1h-1z"/>
+  <path fill="#ffce4a" d="M17 54h2v2h-2z"/>
+
+  <!-- Cook, apron and woven bamboo fan -->
+  <path fill="#171d37" d="M71 17h3v-1h8v1h2v2h2v7h-1v3h-2v2h2v2h2v8h-2v4h-1v14h2v4h-9v-2h1v-9h-3v9h-1v2h-7v-3h3V43h-3v-5h1v-5h2v-2h3v-2h-2v-3h-2v-4h2z"/>
+  <path fill="#e44a38" d="M71 20h1v-2h2v-1h8v1h2v3H71zm-4 1h14v2H67z"/>
+  <path fill="#ff9f4e" d="M72 19h2v-1h5v1h-4v1h-3z"/>
+  <path fill="#f0a062" d="M72 23h8v2h2v-1h1v3h-2v2h-2v3h-4v-3h-2v-2h-2v-2h1z"/>
+  <path fill="#ffcb86" d="M72 23h4v3h-4zm1 3h5v2h-5z"/>
+  <path fill="#171d37" d="M73 24h1v2h-1zm4 0h1v2h-1zm-3 4h3v1h-3z"/>
+  <path fill="#ffedce" d="M71 32h3v1h5v-1h4v2h2v5h-4v5H71v-5h-2v-5h2z"/>
+  <path fill="#ffa738" d="M73 31h2v3h4v-3h2v5h-1v11h-9V36h2z"/>
+  <path fill="#e35526" d="M71 42h10v6H71zm1-6h7v1h-7z"/>
+  <path fill="#23527c" d="M71 48h12v7h-4v-4h-5v5h-3z"/>
+  <path fill="#fda96b" d="M71 56h3v4h-3zm8-1h4v5h-4z"/>
+  <path fill="#4a6f89" d="M68 61h5v1h-5zm11 0h6v1h-6z"/>
+  <path fill="#17203b" d="M60 29h3v2h2v3h2v2h2v4h-4v-2h-2v-3h-2v-3h-1z"/>
+  <path fill="#f9b964" d="M61 30h1v2h2v3h-2v-2h-1zm4 6h3v3h-2v-1h-1z"/>
+  <path fill="#171d37" d="M59 22h4v1h2v3h1v4h-2v1h-1v1h-5v-1h-2v-2h-1v-4h1v-2h3z"/>
+  <path fill="#f2a237" d="M59 23h4v2h1v5h-2v1h-3v-1h-2v-2h-1v-3h3z"/>
+  <path fill="#ffe58c" d="M59 23h3v2h-2v2h-2v-1h-1v-1h2zm3 4h1v2h-1zm-4 1h2v1h-2z"/>
+  <path fill="#182038" d="M81 37h5v5h-2v2H71v-4h8v-1h2z"/>
+  <path fill="#ffa86b" d="M82 38h3v3h-2v2H72v-2h8v-1h2z"/>
+
+  <!-- Smoking charcoal grill and skewers -->
+  <path fill="#15213b" d="M51 43h21v8h-2v2H54v-2h-2v-4h-2v-3h1zm3 9h3v11h-3zm13 0h2v11h-2z"/>
+  <path fill="#485d76" d="M53 46h17v4H53zm2 4h13v1H55z"/>
+  <path fill="#ee5a29" d="M54 46h3v2h-3zm5 0h3v2h-3zm5 0h4v2h-4z"/>
+  <path fill="#ffdf55" d="M54 46h2v1h-2zm5 0h1v1h-1zm5 0h2v1h-2z"/>
+  <path fill="#722d2a" d="M54 37h3v-1h3v1h2v-1h3v2h3v2H54zm-2 5h3v-1h3v1h2v-1h4v1h3v2H52z"/>
+  <path fill="#f3862c" d="M55 37h2v2h-2zm3 0h3v2h-3zm5 0h2v2h-2zm-10 5h2v1h-2zm3-1h2v2h-2zm4 1h3v1h-3zm4 0h2v1h-2z"/>
+  <path fill="#ffcf66" d="M55 37h2v1h-2zm4 0h2v1h-2zm1 5h2v1h-2z"/>
+  <path fill="#ffec9d" d="M66 38h6v1h-6zm1 4h7v1h-7z"/>
+  <path fill="#fffbde" fill-opacity=".85" d="M53 37v-3h1v-2h-2v-3h2v2h2v3h-1v3zm5 0v-2h1v-2h2v3h-1v1z"/>
+  <use href="#spark" x="88" y="24"/>
+  <use href="#spark" x="64" y="13"/>
+</svg>

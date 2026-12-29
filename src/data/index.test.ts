@@ -37,7 +37,7 @@ describe('content data integrity', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('maps the four requested experience cards to durable company destinations', () => {
+  it('maps the experience entries to durable company destinations', () => {
     const companies = Object.values(experiences)
       .flatMap((year) => year.entries)
       .flatMap((entry) => entry.company ? [[entry.id, entry.company.href]] : [])
@@ -46,7 +46,7 @@ describe('content data integrity', () => {
       '2026-06': 'https://totmtechnologies.com/',
       '2026-01': 'https://systatum.com/',
       '2025-07': 'https://www.transmigrasi.go.id/',
-      '2025-08': 'https://www.viciistudio.com/',
+      '2025-08': 'https://www.viciistudio.com/about',
       '2024-06': 'https://interbio.id',
       '2023-01': 'https://ristek.cs.ui.ac.id/',
     })
@@ -89,7 +89,7 @@ describe('awards', () => {
     // an award describes the competition. Enforced, not just intended.
     for (const project of projects) {
       const copy = `${project.description} ${project.context} ${project.features.join(' ')}`
-      expect(copy).not.toMatch(/hackathon|RISTEK|best presentation/i)
+      expect(copy).not.toMatch(/hackathon|RISTEK|best presentation|favorite finalist|tech wizard award/i)
     }
   })
 })

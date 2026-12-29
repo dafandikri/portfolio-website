@@ -1,9 +1,9 @@
-import { projectsSchema, experiencesSchema, techStackSchema, skillsSchema, awardsSchema, contactsSchema } from './schema'
+import { projectsSchema, experiencesSchema, techStackSchema, skillsSchema, awardsSchema, earlierAwardsSchema, contactsSchema } from './schema'
 import type { Award, Project } from './schema'
 import { projectsData } from './projects'
 import { experiencesData } from './experiences'
 import { techStackData, skillsData } from './skills'
-import { awardsData } from './awards'
+import { awardsData, earlierAwards as earlierAwardsData } from './awards'
 import { contact as contactData } from './contact'
 
 export type {
@@ -60,6 +60,7 @@ export function assertAwardProjectsExist(
 }
 
 export const awards = parseOrThrow('awards', awardsSchema.safeParse(awardsData))
+export const earlierAwards = parseOrThrow('earlierAwards', earlierAwardsSchema.safeParse(earlierAwardsData))
 export const contacts = parseOrThrow('contacts', contactsSchema.safeParse(contactData))
 assertAwardProjectsExist(awards, projects)
 
