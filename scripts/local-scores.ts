@@ -10,7 +10,10 @@ const localFile = join(homedir(), '.cache', 'dafandikri-portfolio', 'scores.sqli
 
 export function localStore(file: string): Store {
   return async (player, action) => {
-    const { DatabaseSync } = await import(/* @vite-ignore */ 'node:sqlite')
+    // Keep the specifier in a variable so Vitest on Node 22 doesn't hand
+    // node:sqlite to Vite's client resolver before Node loads it at runtime.
+    const sqlite = 'node:sqlite'
+    const { DatabaseSync } = await import(/* @vite-ignore */ sqlite) as typeof import('node:sqlite')
     mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
     const db = new DatabaseSync(file)
     try {
