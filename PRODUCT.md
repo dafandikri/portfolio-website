@@ -6,6 +6,14 @@
 
 web
 
+## Current edition
+
+The portfolio now uses personal photographs, a project gallery and an optional
+short reel. Visitors can reach the work, résumé and contact links without
+scrolling through scenes. Additional background, awards and technical notes
+open on request. The current interaction model supersedes the earlier
+scene-sequence and motion requirements described below.
+
 ## Users
 
 Four audiences, all confirmed, arriving with different budgets of attention:

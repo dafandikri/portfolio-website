@@ -29,7 +29,7 @@ const lines: string[] = [
   '',
   `> Portfolio of ${card.name}, a ${card.role.toLowerCase()} in Jakarta, Indonesia,`,
   `> ${card.affiliation.detail.toLowerCase()} at ${card.affiliation.name}. The site is a`,
-  '> single scrolled page of film-set scenes, each carrying real project data.',
+  '> cinema-inspired collection of project stills, walkthroughs and engineering notes.',
   '',
   '## Primary pages',
   '',

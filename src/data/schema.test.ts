@@ -13,6 +13,7 @@ const validProject = {
   title: 'Mock Project',
   year: '2025',
   featured: true,
+  subtitle: 'An example project',
   context: 'Independent build',
   description: 'A mock project used for testing.',
   image: '',

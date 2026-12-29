@@ -6,8 +6,8 @@ import type { Project } from './schema'
  * entry fails the build with a clear error instead of shipping broken.
  *
  * Fields:
- * - image: an asset key resolved via getImage(); "" renders a "Coming Soon" placeholder.
- * - techStack: asset keys resolved via getIcon().
+ * - image: the media registry key and filename prefix for gallery stills. Empty for text-only records.
+ * - techStack: technology keys for the project viewer.
  * - liveLink / repoLink: full URL, relative route, or "#".
  */
 export const projectsData: Project[] = [
@@ -15,9 +15,10 @@ export const projectsData: Project[] = [
     title: 'Bursawatch',
     year: '2026',
     featured: true,
+    subtitle: 'Market news and analyst briefs for Discord',
     context: 'Frontend · Team product',
     description:
-      'Bursawatch turns scattered Indonesian market news and analyst research into source-linked briefs and organized trading-plan threads in Discord. I designed and built its public website and operator workspace, giving a complex automation system a clear product identity and making source configuration, workflow controls, schedules, and run history easier to understand.',
+      'I designed and built the public site and operator workspace for Bursawatch. It turns Indonesian market news and analyst research into Discord briefs with links to the original sources.',
     image: 'bursawatch_project',
     features: [
       'AI-filtered company, industry and macro news, summarized in Indonesian with original source links and stock-price context',
@@ -34,14 +35,15 @@ export const projectsData: Project[] = [
     title: 'SIRA — Smart Invoice Reminder AI',
     year: '2025',
     featured: true,
+    subtitle: 'Invoice tracking and payment reminders',
     context: 'Team product · In use at NashTa Group',
     description:
-      'AI-powered invoice collection platform that predicts payment risk and sends tone-adapted reminders so finance teams stop chasing overdue clients manually. Built end-to-end by a 15-engineer team across a full semester, coordinating 214 merge requests through bot-driven automation.',
+      'SIRA predicts which invoices are likely to be paid late and adapts the tone of each reminder. Our team cut invoice tracking latency from 217 ms to 18 ms.',
     image: 'sira_project',
     features: [
       'ML risk engine scores each client LOW/MEDIUM/HIGH and drives tone-adaptive reminders (SOPAN/TEGAS/PERINGATAN) over email, WhatsApp & SMS',
       'FastAPI + Celery/Redis backend running daily scheduled overdue checks, validated end-to-end with Pydantic models',
-      'Killed N+1 queries via ORM profiling — invoice tracking latency cut from 217ms to 18ms',
+      'Found and removed N+1 queries through ORM profiling',
       'Three-tier QA gate (SonarQube static analysis, mutation/behavioral, performance) plus OWASP Top 10 hardening and Sentry telemetry',
     ],
     techStack: ['python', 'fastapi', 'react', 'postgresql', 'tailwind', 'gitlab'],
@@ -53,9 +55,10 @@ export const projectsData: Project[] = [
     title: 'Talk-Active',
     year: '2026',
     featured: true,
+    subtitle: 'Pitch and interview rehearsal',
     context: 'Team product · Live',
     description:
-      "A rehearsal workspace for students preparing a rubric-graded pitch, scholarship interview, thesis defence or competition Q&A. Rather than scoring delivery, it maps a spoken attempt against the evaluator's actual rubric, refuses any verdict it cannot support with a quote from the transcript, and turns the weakest claim into the next question the student has to answer.",
+      'Students rehearse a pitch or interview against a real rubric. Talk-Active quotes their transcript to explain each assessment, then asks a follow-up question about their weakest claim.',
     image: 'talkactive_project',
     features: [
       'Semantic analysis through the Vercel AI Gateway, with every model-proposed verdict rejected server-side unless its supporting quote is found verbatim in the transcript',
@@ -72,9 +75,10 @@ export const projectsData: Project[] = [
     title: 'Boulder Coach',
     year: '2026',
     featured: true,
+    subtitle: 'Adaptive training for climbers',
     context: 'Independent product · Live',
     description:
-      'An adaptive bouldering training PWA that tells an intermediate (V4–V6) climber exactly what to train today — adapting to performance and readiness while keeping them out of injury. Shipped alongside a tool-agnostic, AI-first development harness that lets any agent or human commit only verifiably correct work.',
+      'Boulder Coach plans daily training for intermediate climbers. It adjusts each session to recent performance, workload and readiness, even when the climber is offline.',
     image: 'boulder_project',
     features: [
       'Offline-first Next.js PWA: ACWR load monitoring, RAMP warm-ups, 6-week waved periodization & a safety-first adaptation engine',
@@ -91,17 +95,18 @@ export const projectsData: Project[] = [
     title: 'Portfolio Website',
     year: '2025–2026',
     featured: true,
+    subtitle: 'A cinema-inspired engineering portfolio',
     context: 'Independent build · Ongoing',
     description:
-      'A cinematic, scene-driven personal website that turns a conventional portfolio into a continuous interactive story. The current edition moves through tactile film references while keeping the underlying experience fast, accessible, and data-driven.',
+      'My portfolio pairs a stack of personal photos with a short reel of my engineering work. This walkthrough shows the earlier, scroll-driven edition.',
     image: 'portfolio_project',
     features: [
-      'Four connected cinematic scenes built as a continuous scroll experience rather than a template portfolio',
-      'Purpose-built 3D, canvas and motion systems with reduced-motion and keyboard-accessible alternatives',
-      'Data-validated project and experience content backed by unit, interaction and visual regression checks',
-      'Performance-conscious scene splitting, responsive layouts, SEO metadata and social previews',
+      'An interactive photo stack and a short film edited from project recordings',
+      'Project gallery with a compact archive, keyboard controls and on-demand walkthroughs',
+      'Typed project, experience and award records validated with Zod',
+      'Self-hosted fonts, lazy-loaded stills and automatically generated structured data',
     ],
-    techStack: ['react', 'javascript', 'vsc', 'github'],
+    techStack: ['react', 'typescript', 'vitest', 'github'],
     liveLink: 'https://dafandikri.dev',
     liveLabel: 'Open live site',
     repoLink: 'https://github.com/dafandikri/portfolio-website',
@@ -110,9 +115,10 @@ export const projectsData: Project[] = [
     title: 'Interbio.id Website',
     year: '2024 archive',
     featured: true,
+    subtitle: 'Corporate website redesign',
     context: 'Client redesign · Archived version',
     description:
-      'The 2024 redesign and relaunch of interbio.id for PT International Biometrics Indonesia. This case study documents the version I delivered; Interbio has since launched a newer website, so the recorded walkthrough is preserved here as an honest project archive.',
+      'I redesigned and relaunched Interbio’s website on WordPress in 2024. The walkthrough preserves my version. Interbio has since launched a new site.',
     image: 'interbio_project',
     features: [
       'Full website redesign and relaunch on WordPress platform',
@@ -129,9 +135,10 @@ export const projectsData: Project[] = [
     title: 'JagaRaga',
     year: '2025',
     featured: false,
+    subtitle: 'Workplace wellness app',
     context: 'HCI course project',
     description:
-      'A comprehensive health and wellness application designed through an end-to-end HCI cycle. Focused on translating complex health needs of office workers and students into an intuitive digital solution through extensive user research and data-driven design.',
+      'A wellness prototype for students and office workers, shaped by user research and refined through usability testing in Figma.',
     image: '',
     features: [
       'End-to-end HCI cycle implementation with Value Proposition Canvas',
@@ -148,9 +155,10 @@ export const projectsData: Project[] = [
     title: 'Solemates',
     year: '2025',
     featured: false,
+    subtitle: 'Secure online shoe store',
     context: 'Security engineering course',
     description:
-      'A secure Django-based e-commerce website for shoe retail built as part of Security-Driven Software Development course. Implemented OWASP Top 10 principles and secure coding practices, successfully passing independent penetration testing.',
+      'An online shoe store built with Django for a secure software development course. The team tested the application against the OWASP Top 10.',
     image: '',
     features: [
       'Django-based e-commerce platform with security focus',
@@ -167,9 +175,10 @@ export const projectsData: Project[] = [
     title: 'GeoBikunAlert',
     year: '2024',
     featured: false,
+    subtitle: 'Campus bus arrival alerts',
     context: 'Campus utility',
     description:
-      "An intelligent notification bot that revolutionizes campus transportation. Automatically tracks Bikun bus locations, converts data to GPS coordinates, and sends proximity alerts via Apple's API, improving commuting efficiency for 3000+ students and professors by 200%.",
+      'A notification bot that tracks campus buses at Universitas Indonesia and alerts riders when their bus is within 100 metres.',
     image: '',
     features: [
       'Real-time bus location scraping from bikun.ui.ac.id',
@@ -186,9 +195,10 @@ export const projectsData: Project[] = [
     title: 'DepeFood',
     year: '2024',
     featured: false,
+    subtitle: 'Food ordering for customers and restaurants',
     context: 'Software engineering course',
     description:
-      'A comprehensive food ordering platform built with JavaFX, featuring dual interfaces for administrators and customers. Streamlined restaurant management for admins while providing seamless ordering experience for customers.',
+      'A JavaFX ordering system with separate interfaces for customers and restaurant administrators.',
     image: '',
     features: [
       'JavaFX-based food ordering system',

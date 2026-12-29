@@ -13,6 +13,7 @@ export const projectSchema = z.object({
   title: z.string().min(1),
   year: z.string().min(1),
   featured: z.boolean(),
+  subtitle: z.string().min(1),
   context: z.string().min(1),
   description: z.string().min(1),
   // Empty string is allowed and means "no screenshot yet" (renders a placeholder).

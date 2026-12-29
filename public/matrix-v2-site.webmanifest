@@ -3,8 +3,8 @@
   "short_name": "Erdafa Andikri",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#08070a",
-  "theme_color": "#08070a",
+  "background_color": "#faf8f3",
+  "theme_color": "#faf8f3",
   "icons": [
     {
       "src": "/matrix-v2-icon-192.png",

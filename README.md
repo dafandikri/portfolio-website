@@ -1,6 +1,6 @@
 # Erdafa Andikri — Portfolio Website
 
-A nostalgic Windows 95-themed portfolio website built with React + Vite, showcasing my journey as a Software Engineer and CS student at Universitas Indonesia.
+My film-inspired portfolio as a software engineer and Computer Science student at Universitas Indonesia.
 
 ## Live
 
@@ -9,7 +9,7 @@ A nostalgic Windows 95-themed portfolio website built with React + Vite, showcas
 | Production | [dafandikri.dev](https://dafandikri.dev) | Vercel (CDN, auto-deploy) |
 | Infra Demo | [k8s.dafandikri.dev](https://k8s.dafandikri.dev) | k3s on DigitalOcean Droplet |
 
-## PageSpeed Insights
+## PageSpeed Insights (previous edition)
 
 ### Desktop
 
@@ -21,8 +21,7 @@ A nostalgic Windows 95-themed portfolio website built with React + Vite, showcas
 
 ## Tech Stack
 
-- **Frontend**: React 19, Vite, Bootstrap 5, Framer Motion
-- **Routing**: React Router v7
+- **Frontend**: React 19, TypeScript, Vite, CSS and native HTML dialogs
 - **Containerization**: Docker (multi-stage build, nginx-unprivileged)
 - **Container Registry**: GitHub Container Registry (`ghcr.io`)
 - **Orchestration**: k3s (lightweight Kubernetes) on DigitalOcean Droplet
@@ -31,9 +30,7 @@ A nostalgic Windows 95-themed portfolio website built with React + Vite, showcas
 
 ## Asset attributions
 
-Third-party model credits, licences, and adaptation notes are recorded in
-[docs/ATTRIBUTIONS.md](docs/ATTRIBUTIONS.md). The site also exposes a compact
-credit control while the relevant scene is in view.
+The project reel uses clips from my project recordings. Fonts are self-hosted with their licenses in `public/fonts/`. Model credits from the earlier edition are in [docs/ATTRIBUTIONS.md](docs/ATTRIBUTIONS.md).
 
 ## Architecture
 
@@ -62,19 +59,22 @@ Internet → :80/:443
 
 ## Features
 
-- Windows 95 aesthetic with retro UI components
-- Smooth animations with Framer Motion
-- Responsive design (mobile + desktop)
-- **Blog** — sprint/project write-ups as routed pages
-- **Letterboxd integration** — movie reviews fetched at build time via TMDB API
-- Vercel Analytics + Speed Insights
+- A keyboard-accessible stack of photos in 35 mm frames
+- Six featured projects, four archive entries and an optional silent reel
+- Project walkthroughs, work history, awards, team credits and contact links
+- Native page scrolling and reduced-motion support
+
+Edit project text in `src/data/projects.ts`. The image key selects the gallery
+still at `src/assets/img/<key>_landscape.webp`. Recordings are mapped in
+`src/components/scenes/projectMedia.ts`. The short reel lives separately at
+`public/selected-work.mp4` and plays only when requested.
 
 ## Development
 
 ### Prerequisites
 
 - Node.js 22+
-- npm
+- pnpm 10
 
 ### Setup
 
@@ -84,10 +84,10 @@ git clone https://github.com/dafandikri/portfolio-website.git
 cd portfolio-website
 
 # Install dependencies
-npm install
+pnpm install
 
 # Start dev server
-npm run dev
+pnpm dev
 ```
 
 ### Fetch Letterboxd Reviews (optional)
@@ -95,20 +95,20 @@ npm run dev
 Requires a TMDB API key set as `TMDB_API_KEY` in your environment or `.env`.
 
 ```bash
-npm run fetch-reviews
+pnpm fetch-reviews
 ```
 
 ### Build for Production
 
 ```bash
 # Build (without reviews)
-npm run build
+pnpm build
 
 # Build with reviews fetched first
-npm run build-with-reviews
+pnpm build-with-reviews
 
 # Preview production build locally
-npm run preview
+pnpm preview
 ```
 
 ### Docker (local)
@@ -146,15 +146,6 @@ Push to `main` triggers the GitHub Actions workflow (`.github/workflows/deploy.y
 | `traefik-config.yaml` | HelmChartConfig — Let's Encrypt ACME resolver + HTTP→HTTPS redirect |
 
 ## Future Updates
-
-### Awards & Achievements Section
-
-A dedicated section highlighting academic and professional accomplishments:
-
-- Competition wins and recognitions
-- Academic honors and scholarships
-- Certifications and professional achievements
-- Leadership roles and community contributions
 
 ### Interactive AI Assistant
 

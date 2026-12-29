@@ -1,112 +1,152 @@
-@import './styles/tokens.css';
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  src: url('/fonts/instrument-serif-latin-400-italic.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-weight: 100 1000;
+  src: url('/fonts/dm-sans.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Caveat;
+  font-weight: 400 700;
+  src: url('/fonts/caveat.woff2') format('woff2');
+  font-display: swap;
 }
 
-html,
+:root {
+  --ink: #191917;
+  --line: #19191730;
+  --muted: #5d5b56;
+  --paper: #faf8f3;
+  --accent: #b43220;
+  --red: #e54b32;
+  --display: 'Instrument Serif', Georgia, serif;
+  --body: 'DM Sans', system-ui, sans-serif;
+  --hand: Caveat, cursive;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --page: min(84vw, 60rem);
+  --spring: cubic-bezier(.22,1.5,.5,1);
+  --grain: url('./assets/print/grain.svg');
+}
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, figure { margin: 0; }
+html { scroll-padding-block: 2rem; }
 body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-}
-
-/*
- * The magnetism behind the timeline. `proximity` rather than `mandatory`:
- * mandatory can trap a visitor between snap points when a section is taller
- * than the viewport, whereas proximity settles when you are close and otherwise
- * leaves the scroll alone. Only elements that opt in with scroll-snap-align
- * actually catch.
- */
-html {
-  scroll-snap-type: y proximity;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-snap-type: none;
-  }
-}
-
-#home,
-#experience,
-#projects,
-#awards,
-#contact {
-  scroll-margin-top: 1rem;
-}
-
-body {
-  background: var(--backdrop);
+  font: 500 1rem/1.55 var(--body);
+  background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-text);
-  /* The card is no longer the whole page — scenes follow it. */
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
-
-#root {
-  min-height: 100%;
+#root { overflow: clip; }
+#root::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: .035;
+  background-image: var(--grain);
 }
-
-/* Reserves each cinematic chapter before its code is requested. The first
-   viewport therefore pays only for the business card; Three.js and the 3D
-   assets arrive as the visitor approaches their scenes.
-
-   This wrapper is also the containing block for positioned stages. Without
-   it, a stage can be placed against the page instead of its reserved viewport,
-   leaving a white hole at the end of the scroll. Isolation keeps each stage's
-   z-index inside its own chapter. */
-.deferred-scene {
-  position: relative;
-  isolation: isolate;
-  min-height: 100svh;
-  background: var(--scene-fallback, #030405);
+a, button, summary {
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
-
-/* Match every unloaded chapter to the set that is about to arrive. Suspense
-   can then take as long as it needs without flashing the card scene's white
-   body background between two dark scenes. */
-.deferred-scene[data-deferred-scene='departure'],
-.deferred-scene[data-deferred-scene='projects'] {
-  --scene-fallback: #050403;
-}
-
-.deferred-scene[data-deferred-scene='experience'] {
-  --scene-fallback: #030405;
-}
-
-.deferred-scene__fallback {
-  min-height: 100svh;
-  background: inherit;
-}
-
-/* Each scene owns a screen. The card scene is positioned so the scroll cue can
-   anchor to its bottom edge. */
-.scene--card {
-  position: relative;
-}
-
-/*
- * Available to screen readers, invisible on screen. Scenes are visually
- * self-evident but need real headings to be navigable by landmark.
- */
-.visually-hidden {
+button { font: inherit; padding: 0; border: none; background: none; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+::selection { color: white; background: #b82e22; }
+img { display: block; max-width: 100%; }
+.visually-hidden, .skip:not(:focus) {
   position: absolute;
   width: 1px;
   height: 1px;
-  margin: -1px;
-  padding: 0;
   overflow: hidden;
-  clip-path: inset(50%);
   white-space: nowrap;
-  border: 0;
+  clip-path: inset(50%);
+}
+.skip:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  background: var(--paper);
+  z-index: 4;
+  padding: 1rem;
+}
+.arrow { width: 1.15em; height: 1.15em; vertical-align: middle; transition: translate .2s ease; }
+.arrow--up-right { rotate: -45deg; }
+.arrow--up { rotate: -90deg; }
+:is(a, button):is(:hover, :focus-visible) .arrow--up-right { translate: 2px -2px; }
+.pencil-circle { position: absolute; width: 120%; height: 98%; inset: 1% -10%; pointer-events: none; }
+@media (max-width: 44rem) {
+  :root { --page: min(88vw, 33rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
-::selection {
-  background: rgba(0, 0, 0, 0.82);
-  color: var(--stock);
+.chapter {
+  width: var(--page);
+  margin: clamp(5rem, 9vw, 8rem) auto 0;
+}
+.headline {
+  display: flex;
+  align-items: center;
+  gap: .35em;
+  font: 400 clamp(2.5rem, 4.8vw, 4rem)/1.08 var(--display);
+  letter-spacing: -.02em;
+}
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+.plus {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: auto;
+  transition: rotate .22s var(--spring);
+}
+.plus::before, .plus::after {
+  content: '';
+  position: absolute;
+  height: 2px;
+  background: currentColor;
+  width: 100%;
+  top: calc(50% - 1px);
+  left: 0;
+}
+.plus::after { rotate: 90deg; }
+details[open] > summary .plus { rotate: 45deg; }
+.disclosure { border-top: 1px solid var(--line); }
+.disclosure:last-child { border-bottom: 1px solid var(--line); }
+.disclosure > summary {
+  display: flex;
+  align-items: center;
+  min-height: 4.6rem;
+  gap: 1rem;
+  font-size: 1.18rem;
+  font-weight: 550;
+  letter-spacing: -.025em;
+  transition: color .18s;
+}
+.disclosure > summary:is(:hover, :focus-visible) { color: var(--accent); }
+.disclosure > summary:hover .plus { scale: 1.15; }
+html:has(dialog[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: appear .2s ease-out; }
+  @keyframes appear { from { opacity: 0; transform: translateY(6px); } }
 }

@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom'
-import { vi } from 'vitest'
+import { beforeAll, vi } from 'vitest'
 
 /**
  * jsdom does not implement matchMedia, which useCardTilt queries to decide
@@ -88,3 +88,18 @@ export function stubIntersectionObserver(): IntersectionObserverMock[] {
   vi.stubGlobal('IntersectionObserver', InstalledIntersectionObserver)
   return instances
 }
+
+// jsdom exposes the element but lacks the native modal methods.
+beforeAll(() => {
+  const prototype = HTMLDialogElement.prototype
+  if (typeof prototype.showModal === 'function') return
+  prototype.showModal = function () { this.open = true }
+  prototype.close = function () {
+    this.open = false
+    this.dispatchEvent(new Event('close'))
+  }
+  return () => {
+    Reflect.deleteProperty(prototype, 'showModal')
+    Reflect.deleteProperty(prototype, 'close')
+  }
+})

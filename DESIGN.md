@@ -1,6 +1,6 @@
 ---
 name: Erdafa Andikri — Portfolio
-description: A scroll through five film sets, each one built rather than drawn.
+description: Film photography, a project reel and a minimal, type-led portfolio.
 colors:
   stock: "#ffffff"
   stock-shade: "#fbfaf9"
@@ -147,7 +147,19 @@ components:
 
 # Design System: Erdafa Andikri — Portfolio
 
-## Overview
+## Film print edition
+
+Use the tokens in `src/index.css` for the current portfolio. Personal photos
+carry the cinema theme. Instrument Serif sets headings, DM Sans handles
+reading and navigation, and Caveat appears in a few handwritten accents.
+The palette is warm paper, near-black ink and a vermilion pencil mark.
+Motion responds to focus, hover and deliberate actions. Keep scrolling
+native and show the finished layout with reduced motion.
+
+The surrounding token catalog and the scene specifications below document
+the earlier edition preserved in the portfolio walkthrough.
+
+## Previous edition
 
 **Creative North Star: "The Practical Effect"**
 
