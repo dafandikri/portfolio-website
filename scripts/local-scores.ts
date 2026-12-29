@@ -10,7 +10,7 @@ const localFile = join(homedir(), '.cache', 'dafandikri-portfolio', 'scores.sqli
 
 export function localStore(file: string): Store {
   return async (player, action) => {
-    const { DatabaseSync } = await import('node:sqlite')
+    const { DatabaseSync } = await import(/* @vite-ignore */ 'node:sqlite')
     mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
     const db = new DatabaseSync(file)
     try {
