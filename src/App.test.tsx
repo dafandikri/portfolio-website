@@ -33,13 +33,34 @@ describe('Portfolio', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('lets visitors explore photos, tool names, effects and the game', async () => {
+  it('plays only the front Live Photo in view and returns to its matching still', () => {
+    const observers = stubIntersectionObserver()
+    render(<App />)
+    const album = screen.getByRole('button', { name: 'Next photo' })
+    const observer = observers.find(item => item.observed.has(album))!
+    act(() => observer.trigger(album, true))
+    for (const scene of ['gym', 'park', 'selfie']) {
+      const image = within(album).getByRole('img')
+      expect(image).toHaveAttribute('src', expect.stringContaining(`about-${scene}.webp`))
+      expect(album.querySelectorAll('video')).toHaveLength(1)
+      const clip = image.parentElement!.querySelector('video')!
+      expect(clip.src).toContain(`about-${scene}.mp4`)
+      expect(clip.muted && clip.playsInline && clip.autoplay).toBe(true)
+      expect(clip.loop).toBe(false)
+      fireEvent.playing(clip)
+      expect(clip).toHaveClass('playing')
+      fireEvent.ended(clip)
+      expect(clip).not.toHaveClass('playing')
+      fireEvent.click(album)
+    }
+    act(() => observer.trigger(album, false))
+    expect(album.querySelector('video')).toBeNull()
+    expect(within(album).getByRole('img')).toHaveAttribute('src', expect.stringContaining('about-gym.webp'))
+  })
+
+  it('lets visitors explore tool names, effects and the game', async () => {
     const user = userEvent.setup()
     render(<App />)
-    const photo = screen.getByRole('button', { name: 'Next photo' })
-    const first = within(photo).getByRole('img')
-    await user.click(photo)
-    expect(within(photo).getByRole('img')).not.toBe(first)
     const tools = screen.getByRole('radiogroup', { name: 'Tools' })
     const react = within(tools).getByRole('radio', { name: 'React' })
     await user.click(react)
@@ -138,6 +159,12 @@ describe('Portfolio', () => {
     const user = userEvent.setup()
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
     render(<App />)
+    const album = screen.getByRole('button', { name: 'Next photo' })
+    act(() => observers.find(item => item.observed.has(album))!.trigger(album, true))
+    const first = within(album).getByRole('img')
+    await user.click(album)
+    expect(within(album).getByRole('img')).not.toBe(first)
+    expect(album.querySelector('video')).toBeNull()
     const button = screen.getByRole('button', { name: 'Play montage' })
     const video = button.querySelector('video')!
     observers.find(item => item.observed.has(video))!.trigger(video, true)

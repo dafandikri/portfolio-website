@@ -39,6 +39,9 @@ describe('hold drop', () => {
     expect(collided).toBe(true)
     expect(Math.max(...drop.impacts)).toBeGreaterThan(.3)
     expect(Math.max(...drop.impacts)).toBeLessThanOrEqual(1)
+    expect(drop.pans.some(pan => pan < 0)).toBe(true)
+    expect(drop.pans.some(pan => pan > 0)).toBe(true)
+    expect(drop.pans.every((pan, tick) => !pan || (drop.impacts[tick]! > 0 && Math.abs(pan) <= .65))).toBe(true)
     expect(drop.items.some(({ body }) => body.position.y < -2 && body.velocity.y > 0)).toBe(true)
 
     // Finish by falling through the released floor before the time limit.

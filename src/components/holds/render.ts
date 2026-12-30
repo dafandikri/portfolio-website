@@ -4,7 +4,7 @@ import {
 } from 'three'
 import { makeRenderer } from './renderer'
 import { createHoldGeometry, HOLD_VARIANTS } from './geometry'
-import { impact, swish, tap } from '../soundEffects'
+import { enableAudio, effectsAllowed, impact, swish, tap } from '../soundEffects'
 import { makeDrop, recordDrop } from './physics'
 
 const colors = [0x2554ff, 0xff4925, 0xffc310, 0xfe5596, 0x86d534, 0x9c63ff, 0x00be9d]
@@ -125,15 +125,18 @@ export function mountHolds(root: HTMLElement) {
   }
 
   // Limit closely spaced collisions to a handful of distinct clacks.
-  function contacts(impacts: Float32Array) {
+  function contacts({ impacts, pans }: ReturnType<typeof makeDrop>) {
     let previous = 0
     let last = -Infinity
     return (tick: number) => {
       const now = performance.now()
       if (tick > previous && now - last >= 72) {
-        const force = Math.max(0, ...impacts.subarray(previous + 1, tick + 1))
-        if (force) {
-          impact(force, last === -Infinity)
+        let hit = 0
+        for (let i = previous + 1; i <= tick; i++) {
+          if (impacts[i]! > impacts[hit]!) hit = i
+        }
+        if (hit) {
+          impact(impacts[hit]!, last === -Infinity, pans[hit])
           last = now
         }
       }
@@ -163,7 +166,7 @@ export function mountHolds(root: HTMLElement) {
       return seed / 2147483647
     }, starts)
     const sample = recordDrop(simulation)
-    const playContacts = contacts(simulation.impacts)
+    const playContacts = contacts(simulation)
     const pieces = simulation.items.map(({ kind, radius }, i) =>
       hold(kind, starts[i]?.color ?? (i * 3 + kind) % colors.length, radius))
     return {
@@ -222,6 +225,7 @@ export function mountHolds(root: HTMLElement) {
   function drop() {
     if (motion.matches || dropping || crossing || disposed || document.hidden) return
     dropping = true
+    if (effectsAllowed()) enableAudio(true)
     tap()
     cancelAnimationFrame(frame)
     const starts = grips.map((mesh, i) => {
@@ -239,7 +243,7 @@ export function mountHolds(root: HTMLElement) {
     }).filter(({ y, radius }) => y + radius > -5 && y - radius < 5)
     const simulation = makeDrop(expand(), heights, Math.random, starts)
     const pieces = simulation.items.map(({ kind, radius }, i) => hold(kind, starts[i]?.color ?? (i * 3 + kind) % colors.length, radius))
-    const playContacts = contacts(simulation.impacts)
+    const playContacts = contacts(simulation)
     let start: number | undefined
     function animate(now: number) {
       start ??= now

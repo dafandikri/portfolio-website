@@ -134,7 +134,7 @@ export default function About({ onSelect }: { onSelect: SelectProject }) {
           </div>
           <div className="about__bio">
             <h2 className="headline">About me<Hold shape={5} color={4} /></h2>
-            <p>I build data pipelines at <a href="#experience"><Organization name="totm-technologies" />InterBio</a> and study computer science at <a href="https://cs.ui.ac.id/" target="_blank" rel="noreferrer"><Organization name="fasilkom" />{card.affiliation.name}</a>.</p>
+            <p>I study computer science at <a href="https://cs.ui.ac.id/" target="_blank" rel="noreferrer"><Organization name="fasilkom" />{card.affiliation.name}</a> and build data pipelines at <a href="#experience"><Organization name="totm-technologies" />InterBio</a>.</p>
             <p>After class, I’m usually trying a new route at the climbing gym or logging films on <a href="https://letterboxd.com/dafandikri/" target="_blank" rel="noreferrer">
               <svg className="letterboxd" viewBox="0 0 56 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="11" fill="#ff8000" /><circle cx="28" cy="12" r="11" fill="#00e054" />

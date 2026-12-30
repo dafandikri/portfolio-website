@@ -46,7 +46,7 @@
 .billing { min-width: 0; }
 .billing h1 {
   font: 800 min(12.4vw, 11.5rem)/.825 var(--display);
-  font-variation-settings: 'opsz' 52, 'wdth' 100;
+  font-variation-settings: 'opsz' 52;
   letter-spacing: -.025em;
   margin: 0 0 0 -.045em;
 }

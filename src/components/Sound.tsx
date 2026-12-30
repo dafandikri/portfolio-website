@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import { enableAudio, gameEffects, soundEnabled, subscribeSound, tap } from './soundEffects'
+import { enableAudio, effectsAllowed, soundEnabled, subscribeSound, tap } from './soundEffects'
 
 export default function Sound({ game = false }: { game?: boolean }) {
-  const on = useSyncExternalStore(subscribeSound, game ? gameEffects : soundEnabled)
+  const on = useSyncExternalStore(subscribeSound, game ? effectsAllowed : soundEnabled)
   return (
     <button type="button" className="sound" aria-label={game ? 'Game sound effects' : 'Sound effects'} aria-pressed={on}
       title={on ? 'Mute effects' : 'Enable effects'} onClick={() => { enableAudio(!on); if (!on) tap() }}>

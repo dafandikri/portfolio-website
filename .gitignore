@@ -30,8 +30,10 @@ coverage
 # Environment variables
 .env*
 
-# Infrastructure
+# Private keys and local Vercel settings
 certs/
+.vercel/
+
 # Stray tooling output; also triggers dev-server page reloads when watched.
 .lavish/
 

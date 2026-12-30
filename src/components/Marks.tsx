@@ -1,8 +1,8 @@
 import bursawatch from '../assets/img/favicon/bursawatch.svg'
 import monara from '../assets/img/favicon/monara.svg'
 import boulder from '../assets/img/favicon/boulder-coach.svg'
-import sira from '../assets/img/favicon/sira.png'
-import talk from '../assets/img/favicon/talkactive.png'
+import sira from '../assets/img/favicon/sira.webp'
+import talk from '../assets/img/favicon/talkactive.webp'
 import interbio from '../assets/organizations/interbio.svg'
 
 const marks: Record<string, string> = {

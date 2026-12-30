@@ -38,6 +38,7 @@ it('installs only the supplied game files and prunes only prior game caches', as
   await dispatch('install')
   expect(addAll.mock.calls[0]![0].map((request: Request) => new URL(request.url).pathname))
     .toEqual(['/climb', '/assets/game.js'])
+  expect(addAll.mock.calls[0]![0].map((request: Request) => request.cache)).toEqual(['reload', 'force-cache'])
   await dispatch('activate')
   expect(remove).toHaveBeenCalledExactlyOnceWith('ea-climb-old')
 })

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { stubIntersectionObserver } from '../test/setup'
 import Climb from './Climb'
 
 const key = (key: string) => fireEvent.keyDown(window, { key })
@@ -52,6 +53,25 @@ it('keeps the best climb local through a pause, timeout, retry and reload', () =
   for (const [,options] of vi.mocked(fetch).mock.calls) expect(options?.method).toBe('GET')
 })
 
+it('remembers the music choice across the footer and standalone game independently of effects', () => {
+  const { unmount } = render(<Climb missing={false} embedded />)
+  const music = () => screen.getByRole('button', { name: 'Game music' })
+  const effects = () => screen.getByRole('button', { name: 'Game sound effects' })
+  expect(music()).toHaveAttribute('aria-pressed', 'true')
+  fireEvent.click(music())
+  expect(localStorage.getItem('ea.climb.music')).toBe('off')
+  expect(effects()).toHaveAttribute('aria-pressed', 'true')
+  unmount()
+  render(<Climb missing={false} />)
+  expect(music()).toHaveAttribute('aria-pressed', 'false')
+  fireEvent.click(effects())
+  fireEvent.click(music())
+  click('Left')
+  expect(effects()).toHaveAttribute('aria-pressed', 'false')
+  expect(localStorage.getItem('ea.climb.music')).toBe('on')
+  fireEvent.click(effects())
+})
+
 it('pauses the clock on scoreboard focus and ignores game shortcuts there', () => {
   render(<Climb missing={false} />)
   click('Left')
@@ -78,6 +98,24 @@ it('leaves arrow keys to the portfolio until the footer wall is visible', () => 
   bounds.mockReturnValue(new DOMRect(0, 80, 300, 400))
   expect(key('ArrowLeft')).toBe(false)
   expect(best()).toBe('1')
+})
+
+it('alternates gym cheers and stops street calls when the scene leaves view', () => {
+  const observers = stubIntersectionObserver()
+  const { container } = render(<Climb missing={false} embedded />)
+  const street = container.querySelector('.city__blocks')!
+  const observer = observers.find(item => item.observed.has(street))!
+  act(() => observer.trigger(street, true))
+  act(() => observer.trigger(street, false))
+  act(() => { vi.advanceTimersByTime(31000) })
+  expect(screen.queryByText('Allez!')).toBeNull()
+  expect(screen.queryByText('Sate!')).toBeNull()
+  act(() => observer.trigger(street, true))
+  const firstGym = screen.getByText('Allez!').dataset.gym
+  act(() => { vi.advanceTimersByTime(9500) })
+  expect(screen.getByText('Sate!')).toBeInTheDocument()
+  act(() => { vi.advanceTimersByTime(7500) })
+  expect(screen.getByText('Allez!').dataset.gym).not.toBe(firstGym)
 })
 
 it('keeps all four gyms in the Jakarta streetscape and celebrates a new best', () => {

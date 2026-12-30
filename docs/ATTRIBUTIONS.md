@@ -1,19 +1,24 @@
-# Third-party asset attributions
+# Asset credits
 
-## Jurassic Park Gate
+## Portfolio and game
 
-- **Title:** [Jurassic Park Gate](https://sketchfab.com/3d-models/jurassic-park-gate-f85e89d2c0ef44beb3fe7fd7e72afdc7)
-- **Creator:** Mathzilla5335
-- **License:** [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
-- **Changes:** The original texture maps were resized for web delivery. The merged
-  mesh is partitioned at runtime so its two doors can swing from their hinges.
-  UVs are duplicated for ambient occlusion, and the model is presented with new
-  PBR material settings, eight animated torch flames, local point lights,
-  cinematic tone mapping, and a directional shadow setup.
+Erdafa supplied the home montage footage and the three group Live Photos in About.
+The web versions pair WebP stills with silent H.264 clips. The Portfolio project
+shows a screen recording of this site. See the [Bursawatch media notes](projects/bursawatch.md)
+for the launch footage and brand sources.
 
-The compact `i` control shown at the edge of the gate scene provides the same
-title, creator, source, license, and adaptation notice without typesetting legal
-copy into the cinematic frame.
+OpenAI Sound generated the original Jakarta Climb music, bajaj engine,
+grip catches, grill sizzle and photo shuffles. The [game player](../src/climb/audio.ts)
+uses `src/climb/jakarta.mp3` for the music loop and `src/climb/bajaj.mp3` for the
+passing vehicle. [Shared effects](../src/components/soundEffects.ts) play individual
+cuts from `src/assets/touch.mp3`. Keep the start offsets and durations in sync
+when replacing that file.
+
+The falling holds use edited [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+recordings from Freesound. Six hits combine [jomse’s plastic impacts](https://freesound.org/people/jomse/packs/29592/)
+with [SoundGuy1billione’s rock drops](https://freesound.org/people/SoundGuy1billione/sounds/666673/).
+The three longer tumbles layer [MTJohnson’s rocks](https://freesound.org/people/MTJohnson/sounds/426318/)
+and [Tim Verberne’s falling rocks](https://freesound.org/people/Tim_Verberne/sounds/576103/).
 
 ## Monara
 
@@ -30,7 +35,7 @@ licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 ## Technology marks
 
 The vector logos in `src/assets/tools/` are from [Gil Barbara’s SVG Logos](https://github.com/gilbarbara/logos)
-via [Iconify Logos 1.2.21](https://www.npmjs.com/package/@iconify-json/logos/v/1.2.21).
+via [Iconify Logos 1.2.21](https://registry.npmjs.org/@iconify-json/logos/1.2.21).
 The collection uses CC0 1.0. The trademarks belong to their respective owners.
 
 ## Organizations and game

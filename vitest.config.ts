@@ -11,6 +11,9 @@ export default defineConfig({
       provider: 'v8',
       include: [
         'src/App.tsx',
+        'src/scrollMotion.ts',
+        'src/components/soundEffects.ts',
+        'src/climb/audio.ts',
         'src/data/**/*.ts',
         'src/climb/**/*.tsx',
         'src/components/**/*.tsx',

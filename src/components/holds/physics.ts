@@ -46,12 +46,16 @@ export function makeDrop(aspect: number, shapes: readonly number[], random = Mat
   // Keep a small contact track alongside the reversible pose recording.
   // Each tick stores the strongest floor impact, even on a slow render.
   const impacts = new Float32Array(151)
+  const pans = new Float32Array(151)
   floor.addEventListener('collide', ({ body }: { body: Body }) => {
     const weight = -body.velocity.y * Math.sqrt(body.mass)
-    if (weight > 4) impacts[tick + 1] = Math.max(impacts[tick + 1]!, Math.min(1, weight / 29))
+    const force = Math.min(1, weight / 29)
+    if (weight <= 4 || force <= impacts[tick + 1]!) return
+    impacts[tick + 1] = force
+    pans[tick + 1] = Math.max(-.65, Math.min(.65, body.position.x / width * 1.3))
   })
   return {
-    items, impacts,
+    items, impacts, pans,
     advance(seconds: number) {
       // The floor gives way just after the first rebounds. Cap catch-up after a tab switch.
       const end = Math.min(150, Math.floor(seconds * 90))

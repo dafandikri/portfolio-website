@@ -8,7 +8,7 @@ let enabled: boolean | undefined
 const listeners = new Set<() => void>()
 
 export const soundEnabled = () => enabled === true
-export const gameEffects = () => enabled !== false
+export const effectsAllowed = () => enabled !== false
 export function subscribeSound(listener: () => void) {
   listeners.add(listener)
   return () => { listeners.delete(listener) }
@@ -107,13 +107,11 @@ export function grill() {
   play(8.8, 2.56, .3, .36)
 }
 
-export function impact(force: number, cascade = false) {
-  const pan = Math.random() - .5
-  if (cascade) {
-    const index = choose(12, 3)
-    play([12.37, 13.13, 14.13][index]!, index ? .96 : .72, .56, -pan)
-  }
-  play(3 + choose(3, 6) * .5, .46, .42 + force * .4, pan, 1.05 - force * .14)
+export function impact(force: number, cascade = false, pan = 0) {
+  // A wide scatter under the first strike, then individual knocks at the
+  // contact points. Heavy holds land a little lower and louder.
+  if (cascade) play(11.4 + choose(11, 3), .96, .55, pan * .25)
+  play(3 + choose(3, 6) * .5, .46, .38 + force * .4, pan, 1.07 - force * .14)
 }
 
 // Short musical accents are reserved for the arcade.

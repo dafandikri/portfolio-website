@@ -43,9 +43,11 @@ export default function Street({ score, paused }: { score: number; paused: boole
     if (!drive) return
     // The 24s crossing starts 6s into its cycle. Bring the engine up
     // just before the cab reaches the wall, then pan across the street.
-    let stop: (() => void) | undefined
-    const crossing = () => { stop = passBy() }
     const position = Number(drive.currentTime) % 24000
+    // Unmuting or coming back mid-pass should pick up at the cab's position.
+    const elapsed = (position - 3400) / 1000
+    let stop = elapsed > 0 && elapsed < 5.5 ? passBy(elapsed) : undefined
+    const crossing = () => { stop = passBy() }
     let timer: number | undefined
     const first = window.setTimeout(() => {
       crossing()
@@ -71,7 +73,7 @@ export default function Street({ score, paused }: { score: number; paused: boole
   const milestone = Math.floor(score / 5)
   return (
     <>
-      <div className="city" role="img" aria-label="A Jakarta street with Monas, Wisma 46, a satay cart and a blue bajaj. Alpine Outpost, Boulder Planet, Dreamstone Kelapa Gading and Indoclimb line the street.">
+      <div className="city" role="img" aria-label="A Jakarta street with Monas, Wisma 46, a satay cart and a blue bajaj. Alpine Outpost, Boulder Planet, Dreamstone and Indoclimb line the street.">
         <div className="city__sky" />
         <div className="city__blocks" ref={blocks}>
           <div className="city__west">

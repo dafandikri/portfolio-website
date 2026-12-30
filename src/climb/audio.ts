@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
-import { decode, enableAudio, gameEffects, impact, palm, soundEnabled, tone, unlock } from '../components/soundEffects'
+import { decode, enableAudio, effectsAllowed, impact, palm, soundEnabled, tone, unlock } from '../components/soundEffects'
 import theme from './jakarta.mp3'
 import engine from './bajaj.mp3'
 
-function sample(file: string, volume: number, loop = false) {
+function sample(file: string, volume: number, loop = false, offset = 0) {
   const ctx = unlock()
   if (!ctx) return
   let stopped = false
   const bus = ctx.createGain()
   const player = ctx.createBufferSource()
   void decode(ctx, file).then(buffer => {
-    if (stopped || document.hidden) return
+    if (stopped || document.hidden || offset >= buffer.duration) return
     player.buffer = buffer
     player.loop = loop
     const t = ctx.currentTime
@@ -19,12 +19,12 @@ function sample(file: string, volume: number, loop = false) {
     if (loop || !ctx.createStereoPanner) player.connect(bus)
     else {
       const pan = ctx.createStereoPanner()
-      pan.pan.setValueAtTime(-.65, t)
-      pan.pan.linearRampToValueAtTime(.65, t + buffer.duration)
+      pan.pan.setValueAtTime(-.65 + 1.3 * offset / buffer.duration, t)
+      pan.pan.linearRampToValueAtTime(.65, t + buffer.duration - offset)
       player.connect(pan).connect(bus)
     }
     bus.connect(ctx.destination)
-    player.start()
+    player.start(0, offset)
   }).catch(() => { /* Gameplay never depends on audio availability. */ })
   return () => {
     stopped = true
@@ -34,8 +34,8 @@ function sample(file: string, volume: number, loop = false) {
   }
 }
 
-export function passBy() {
-  if (soundEnabled()) return sample(engine, .22)
+export function passBy(offset = 0) {
+  if (soundEnabled()) return sample(engine, .22, false, offset)
 }
 
 const musicKey = 'ea.climb.music'
@@ -54,7 +54,7 @@ export function useMusic(active: boolean) {
   }
 
   function begin() {
-    if (gameEffects()) enableAudio(true)
+    if (effectsAllowed()) enableAudio(true)
     else if (music) unlock()
   }
   return { music, toggleMusic, begin }

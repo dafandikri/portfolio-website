@@ -3,9 +3,13 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import type { Plugin, PreviewServer, ViteDevServer } from 'vite'
 
-// Run after Vite has served static files and resolved directory indexes, but
-// before it transforms HTML. Keep the original browser URL on missing pages.
 function gameRoutes(server: ViteDevServer | PreviewServer) {
+  // Vercel resolves the study hub's directory index. Let Vite serve that
+  // same public file before the missing-page game handles unknown routes.
+  server.middlewares.use((req, _res, next) => {
+    req.url = req.url?.replace(/^\/datmin\/?(?=\?|$)/, '/datmin/index.html')
+    next()
+  })
   return () => {
     server.middlewares.use(async (req, res, next) => {
       if (req.method !== 'GET' && req.method !== 'HEAD') return next()

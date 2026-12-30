@@ -3,7 +3,10 @@
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(GAME_CACHE)
-    await cache.addAll(GAME_FILES.map(url => new Request(url, { cache: 'reload' })))
+    // Only Vite's hashed URLs are immutable across releases. Reuse the
+    // browser cache for these, including the React bundle and game audio.
+    await cache.addAll(GAME_FILES.map(url =>
+      new Request(url, { cache: url.startsWith('/assets/') ? 'force-cache' : 'reload' })))
     await self.skipWaiting()
   })())
 })
