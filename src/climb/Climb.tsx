@@ -60,6 +60,7 @@ export default function Climb({ missing, embedded = false }: { missing: boolean;
   const [best, setBest] = useState(savedBest)
   const [record, setRecord] = useState(false)
   const [paused, setPaused] = useState(false)
+  const [feedback, setFeedback] = useState('')
   const { score, lane, over, route, deadline } = run
   const target = route[0]!
   const limit = (points: number) => Math.max(510, Math.round(3450 * .923 ** points + 320))
@@ -202,7 +203,7 @@ export default function Climb({ missing, embedded = false }: { missing: boolean;
               <button type="button" onClick={paused ? resume : retry}>{paused ? 'Resume' : 'Climb again'}</button>
             </div>}
           </div>
-          <p role="status">{over ? 'Try another route.' : paused ? 'Take a breather.' :
+          <p role="status">{over ? (feedback ? <a href="#high-scores" className="run-result">{feedback}</a> : 'Try another route.') : paused ? 'Take a breather.' :
             score > 0 && score % 10 === 0 ? <strong key={score}>{score} holds! Keep going.</strong> :
             <>Grab the lowest gold hold.<span className="visually-hidden"> Next move {directions[target]}.</span></>}</p>
           <div className="pad">
@@ -213,10 +214,10 @@ export default function Climb({ missing, embedded = false }: { missing: boolean;
               </svg>
             </button>)}
           </div>
-          <a className="score-notice" href="#high-scores"><span>Scores post under a nickname. </span>Sharing settings ↓</a>
+          <a className="score-notice" href="#high-scores">{!over && <span>Scores post under a nickname. </span>}High scores &amp; sharing ↓</a>
         </section>
         <div id="high-scores" onFocusCapture={() => { if (score && !over) setPaused(true) }}>
-          <Leaderboard best={best} result={over ? score : undefined} />
+          <Leaderboard best={best} result={over ? score : undefined} onFeedback={setFeedback} />
         </div>
         <div className="city__bajaj" aria-hidden="true" />
       </div>

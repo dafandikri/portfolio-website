@@ -49,7 +49,7 @@ describe('discoverability artifacts', () => {
 
   it('publishes the current mark in the page, manifest and Apple fallback', () => {
     const game = readFileSync('404.html', 'utf8')
-    for (const path of ['/favicon.ico', '/favicon.svg', '/favicon-16x16.png', '/favicon-32x32.png', '/apple-touch-icon.png']) {
+    for (const path of ['/favicon.ico', '/favicon.svg', '/favicon-16x16.png', '/favicon-32x32.png', '/apple-touch-icon.png', '/safari-pinned-tab.svg']) {
       expect(html).toContain(path)
       expect(game).toContain(path)
       expect(existsSync('public' + path)).toBe(true)

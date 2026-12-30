@@ -8,6 +8,10 @@
     <pattern id="paint" width="64" height="8" patternUnits="userSpaceOnUse">
       <path fill="#fff4bf" d="M0 4h21v2H0zm38 0h26v2H38z"/>
     </pattern>
+    <pattern id="board" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path fill="#cb966d" d="M1 1h3v2H1z"/>
+      <path fill="#f3d1a5" d="M1 1h2v1H1z"/>
+    </pattern>
     <g id="green">
       <path fill="#16394a" d="M0 22V12h3V9h4v3h2V3h4V0h3v5h2v5h3V7h4V4h4v6h-2v3h-2v2h4v-2h3v5h-2v4z"/>
       <path fill="#16866d" d="M2 13h2v-2h2v2h3v3h2v-2h2v6H8v-4H5v-2H2zM10 9V4h4V2h1v6h2v6h-2v-3h-3V9zM17 18v-5h3v-2h2V8h4V6h2v3h-2v3h-3v4h-2v4h-3zM24 20v-3h3v-2h3v1h-2v4z"/>
@@ -180,10 +184,18 @@
     <path fill="url(#bolts)" d="M13 65h101v38H13z"/>
     <use href="#visor" x="11" y="64"/>
     <use href="#pad" x="11" y="102"/>
-    <use href="#pebble" x="17" y="71" color="#d84177"/>
-    <use href="#jug" x="17" y="85" color="#ed5089"/>
-    <use href="#volume" transform="translate(44 80) scale(-1 1)" color="#f6f8d2"/>
-    <use href="#pebble" x="35" y="97" color="#fa3f83"/>
+    <!-- Dreamstone's training board, with a route picked out in LEDs. -->
+    <g transform="translate(17 71)">
+      <path fill="#16233c" d="M0 0h25v7h1v8h1v8h1v8H2v-9H1V12H0z"/>
+      <path fill="#af7b54" d="M1 1h23v27H3v-7H2V11H1z"/>
+      <path fill="#344562" d="M3 3h20v21H3z"/>
+      <path fill="url(#board)" d="M4 3h19v21H4z"/>
+      <path fill="#ff74c4" d="M10 5h5v4h-5z"/>
+      <path fill="#4cdbff" d="M15 10h5v4h-5zM5 15h5v4H5z"/>
+      <path fill="#74ee99" d="M10 20h5v4h-5z"/>
+      <path fill="#ffffe3" d="M11 6h3v1h-3zm5 5h3v1h-3zM6 16h3v1H6zm5 5h3v1h-3z"/>
+      <path fill="#17273f" d="M6 26h14v1H6z"/>
+    </g>
     <use href="#pebble" x="45" y="72" color="#ee437f"/>
     <use href="#pebble" x="49" y="85" color="#ffcc32"/>
     <use href="#pebble" x="57" y="95" color="#4ca3ff"/>
@@ -213,7 +225,7 @@
     <path fill="#cd854c" d="M14 64h28v18h-7v10h-5v12H14zm100 0v40H82V87h10V74h9v-8z"/>
     <path fill="#fdbd31" d="M14 64h100v8h-9v4H93v4H77v3H61v-4H46v-4H32v-3H14z"/>
     <path fill="url(#bolts)" d="M14 66h100v37H14z"/>
-    <path fill="#6f4845" d="M27 65h1v39h-1zm73 0h1v39h-1z"/>
+    <path fill="#6f4845" d="M27 65h1v39h-1z"/>
     <use href="#visor" x="11" y="64"/>
     <use href="#pad" x="11" y="102"/>
     <use href="#pebble" x="18" y="73" color="#ff4673"/>
@@ -230,6 +242,13 @@
     <use href="#jug" x="83" y="89" color="#f23265"/>
     <use href="#pebble" x="75" y="95" color="#ef3156"/>
     <use href="#heel" transform="translate(78 69) scale(-1 1)" color="#44d9b8"/>
+    <!-- An auto-belay line clipped to the mat-side gate. -->
+    <path fill="#24243c" d="M100 67h5v2h2v6h-2v2h-2v15h-2V77h-2v-2h-2v-6h3z"/>
+    <path fill="#ffc939" d="M99 70h6v5h-6z"/>
+    <path fill="#475370" d="M101 71h3v3h-3z"/>
+    <path fill="#21243d" d="M101 89h3v3h2v4h2v6H96v-6h2v-4h3z"/>
+    <path fill="#ffdf45" d="M101 92h2v2h2v4h1v3h-8v-3h1v-4h2z"/>
+    <path fill="#24243c" d="M101 95h2v3h-2zm0 4h2v1h-2z"/>
   </g>
   <g id="street">
     <use href="#green" x="-13" y="94"/>

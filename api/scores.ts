@@ -80,6 +80,32 @@ const redis: Store = async (player, action) => {
 
 const maxBytes = 512
 
+// Serverless adapters can expose a stream even for an empty DELETE. Check
+// the bytes, not just the presence of a stream or chunked framing.
+async function emptyDeleteBody(request: Request) {
+  if (request.bodyUsed) return false
+  const reader = request.body?.getReader()
+  if (!reader) return true
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<null>(resolve => {
+    timer = setTimeout(() => resolve(null), 1000)
+  })
+  try {
+    // A producer can return empty chunks indefinitely without yielding to timers.
+    for (let reads = 0; reads < 16; reads++) {
+      const chunk = await Promise.race([reader.read(), timeout])
+      if (!chunk) return false
+      if (chunk.done) return true
+      if (chunk.value.byteLength) return false
+    }
+    return false
+  } finally {
+    clearTimeout(timer)
+    void reader.cancel().catch(() => {})
+    reader.releaseLock()
+  }
+}
+
 async function readSubmission(request: Request) {
   if (request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') return 415
   if (Number(request.headers.get('content-length')) > maxBytes) return 413
@@ -124,8 +150,9 @@ export async function handleScores(request: Request, store: Store): Promise<Resp
     session ??= randomBytes(32).toString('hex')
     action = { method, ...input }
   } else {
-    const hasBody = !!request.headers.get('transfer-encoding') || Number(request.headers.get('content-length')) > 0
-    if (hasBody) return fail(400)
+    if (Number(request.headers.get('content-length')) > 0) return fail(400)
+    if (method === 'GET' && request.headers.has('transfer-encoding')) return fail(400)
+    if (method === 'DELETE' && !await emptyDeleteBody(request).catch(() => false)) return fail(400)
     action = { method }
   }
 

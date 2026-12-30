@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import './Leaderboard.css'
 
 type Player = { name: string; score: number }
@@ -37,9 +37,11 @@ type Props = {
   best: number
   /** A completed climb. Reset to undefined when the next climb starts. */
   result?: number
+  /** Show the server-confirmed result at the wall, also on small screens. */
+  onFeedback?: (message: string) => void
 }
 
-export default function Leaderboard({ best, result }: Props) {
+export default function Leaderboard({ best, result, onFeedback }: Props) {
   const id = useId()
   const [anonymous] = useState(alias)
   const [sharing, setSharing] = useState(sharingEnabled)
@@ -49,9 +51,11 @@ export default function Leaderboard({ best, result }: Props) {
   const [busy, setBusy] = useState<Method | null>(null)
   const [pending, setPending] = useState(0)
   const panel = useRef<HTMLElement>(null)
+  const list = useRef<HTMLOListElement>(null)
   const active = useRef(false)
   const lastResult = useRef<number | undefined>(undefined)
   const personal = board?.personal
+  const rank = board ? board.scores.findIndex(player => player.mine) + 1 : 0
   const name = personal?.name ?? anonymous
   const nickname = draft?.trim().normalize('NFC')
   const invalid = nickname !== undefined && !/^[\p{L}\p{N} ._-]{1,16}$/u.test(nickname)
@@ -65,6 +69,7 @@ export default function Leaderboard({ best, result }: Props) {
       const response = await fetch('/api/scores', {
         method,
         cache: 'no-store',
+        keepalive: method !== 'GET',
         signal: AbortSignal.timeout(12000),
         ...(entry && {
           headers: { 'Content-Type': 'application/json' },
@@ -107,19 +112,40 @@ export default function Leaderboard({ best, result }: Props) {
 
   useEffect(() => {
     void request('GET')
+    // Stop spending reads when a tab sits open on the game overnight.
+    const idleAfter = 120000
+    let lastActivity = Date.now()
     const refresh = () => {
       if (!document.hidden && navigator.onLine) void request('GET')
     }
-    const timer = setInterval(() => {
+    const visible = () => {
       const rect = panel.current?.getBoundingClientRect()
-      if (rect && rect.top <= window.innerHeight && rect.bottom >= 0) refresh()
+      return rect && rect.top <= window.innerHeight && rect.bottom >= 0
+    }
+    const wake = () => {
+      if (document.hidden) return
+      const now = Date.now()
+      if (now - lastActivity >= idleAfter) {
+        if (!visible()) return
+        refresh()
+      }
+      lastActivity = now
+    }
+    const timer = setInterval(() => {
+      if (Date.now() - lastActivity < idleAfter && visible()) refresh()
     }, 30000)
     window.addEventListener('online', refresh)
-    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('pointerdown', wake)
+    window.addEventListener('keydown', wake)
+    window.addEventListener('scroll', wake, { passive: true })
+    document.addEventListener('visibilitychange', wake)
     return () => {
       clearInterval(timer)
       window.removeEventListener('online', refresh)
-      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('pointerdown', wake)
+      window.removeEventListener('keydown', wake)
+      window.removeEventListener('scroll', wake)
+      document.removeEventListener('visibilitychange', wake)
     }
   }, [request])
 
@@ -167,6 +193,37 @@ export default function Leaderboard({ best, result }: Props) {
     }
   }, [board, busy, error, name, pending, personal, request, sharing])
 
+  // Keep the new score in view without moving the page or taking focus away
+  // from the game. A background refresh of an unchanged score leaves it alone.
+  useLayoutEffect(() => {
+    const scores = list.current
+    if (!scores || !rank) return
+    const row = scores.querySelector<HTMLElement>('.scores-mine')
+    if (!row) return
+    const top = row.offsetTop
+    const bottom = top + row.offsetHeight
+    if (top < scores.scrollTop) scores.scrollTop = top
+    else if (bottom > scores.scrollTop + scores.clientHeight) scores.scrollTop = bottom - scores.clientHeight
+  }, [rank, personal?.score])
+
+  function resultMessage() {
+    if (!result) return ''
+    if (!sharing) return 'Private climb'
+    if (error?.method === 'POST' && !error.editing) return 'Save failed · Retry'
+    if (personal && personal.score >= result) {
+      return (rank ? 'Rank #' + rank + ' · Best ' : 'Public best · ') + holds(personal.score)
+    }
+    if (busy === 'POST' || pending) return 'Saving score…'
+    return 'On this device only'
+  }
+  const feedback = resultMessage()
+  useEffect(() => { onFeedback?.(feedback) }, [onFeedback, feedback])
+
+  function scrollScores(direction: number) {
+    const scores = list.current
+    if (scores) scores.scrollBy({ top: direction * scores.clientHeight })
+  }
+
   function cancelEdit() {
     setDraft(null)
     if (error?.editing) setError(null)
@@ -174,12 +231,23 @@ export default function Leaderboard({ best, result }: Props) {
 
   return (
     <section ref={panel} className="scores-panel" aria-labelledby={id}>
-      <h3 id={id}><Trophy /> High scores</h3>
+      <div className="scores-header">
+        <h3 id={id}><Trophy /> High scores</h3>
+        {board && board.scores.length > 4 && <div className="scores-paging">
+          {['Higher scores', 'Lower scores'].map((label, i) => (
+            <button key={label} aria-label={label} title={label} type="button" onClick={() => scrollScores(i ? 1 : -1)}>
+              <svg viewBox="0 0 16 12" width="14" height="12" fill="currentColor" aria-hidden="true">
+                <path d="M0 8h2V6h2V4h2V2h4v2h2v2h2v2h2v3h-4V9h-2V7H6v2H4v2H0z" />
+              </svg>
+            </button>
+          ))}
+        </div>}
+      </div>
       {board?.scores.length ? (
-        <ol aria-label="Top ten climbers">
+        <ol ref={list} aria-label="Top ten climbers">
           {board.scores.slice(0, 10).map(({ score, name, mine }, index) => (
             <li key={index} className={mine ? 'scores-mine' : undefined}>
-              <span aria-hidden="true">{index + 1}</span>
+              <span aria-hidden="true" className="scores-rank">{index + 1}</span>
               <span><bdi>{name}</bdi>{mine && <small> You</small>}</span>
               <strong>{score}<span className="visually-hidden"> holds</span></strong>
             </li>
@@ -189,7 +257,7 @@ export default function Leaderboard({ best, result }: Props) {
         <p className="scores-empty">{board ? 'Be the first climber on the board.'
           : error ? 'Your best · ' + holds(best) : 'Loading scores…'}</p>
       )}
-      {personal && !board.scores.some(player => player.mine) && (
+      {personal && !rank && (
         <p className="scores-mine scores-personal"><bdi>{personal.name}</bdi> · You <strong>{holds(personal.score)}</strong></p>
       )}
       <div className="scores-settings">

@@ -9,11 +9,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-block: clamp(1.8rem, 3.4vw, 3rem) .55rem;
+  padding-block: clamp(1.35rem, 4svh, 3rem) .18rem;
   gap: 1rem;
 }
 .contact .headline {
-  font-size: clamp(2.85rem, 4.8vw, 4.75rem);
+  font-size: clamp(2.85rem, min(4.8vw, 7.2svh), 4.75rem);
   gap: .18em;
   letter-spacing: -.044em;
 }
@@ -78,7 +78,7 @@
 .contact__links .contact__play:is(:hover, :focus-visible) { background: #ffd23c; color: var(--ink); }
 .contact__play:is(:hover, :focus-visible) svg { rotate: -15deg; }
 #climb:not(:has(.climb)) {
-  min-height: max(37rem, min(47vw, 84svh), min(43vw, 54rem));
+  min-height: max(35rem, min(47vw, 81svh), min(42vw, 54rem));
   background: linear-gradient(var(--paper), #7ecdfc);
   text-align: center;
 }

@@ -51,6 +51,35 @@ it('reads the board immediately and submits only completed new runs, never a sto
   }))
 })
 
+it('shows a confirmed rank at the wall even when the score is below the first four rows', async () => {
+  const user = userEvent.setup()
+  const feedback = vi.fn()
+  let finish!: (response: Response) => void
+  const request = vi.fn().mockResolvedValueOnce(empty())
+    .mockReturnValueOnce(new Promise<Response>(resolve => { finish = resolve }))
+    .mockResolvedValueOnce(empty())
+  vi.stubGlobal('fetch', request)
+  const { rerender } = render(<Leaderboard best={12} onFeedback={feedback} />)
+  await screen.findByText(/first climber/)
+  rerender(<Leaderboard best={12} result={5} onFeedback={feedback} />)
+  expect(feedback).toHaveBeenLastCalledWith('Saving score…')
+  const personal = { name: 'Falcon', score: 5 }
+  const scores = Array.from({ length: 6 }, (_, i) => ({ name: 'Climber', score: 15 - i, mine: false }))
+  scores.push({ ...personal, mine: true })
+  await act(async () => finish(Response.json({ scores, personal })))
+  expect(feedback).toHaveBeenLastCalledWith('Rank #7 · Best 5 holds')
+  const list = screen.getByRole('list')
+  Object.defineProperty(list, 'clientHeight', { value: 136 })
+  list.scrollBy = vi.fn()
+  await user.click(button('Higher scores'))
+  expect(list.scrollBy).toHaveBeenCalledWith({ top: -136 })
+  await user.click(button('Lower scores'))
+  expect(list.scrollBy).toHaveBeenCalledWith({ top: 136 })
+  await user.click(toggle())
+  expect(feedback).toHaveBeenLastCalledWith('Private climb')
+  expect(request.mock.calls.at(-1)?.[1]).toMatchObject({ method: 'DELETE', keepalive: true })
+})
+
 it('validates nickname edits and preserves the public score even after clearing the local record', async () => {
   const user = userEvent.setup()
   const request = vi.fn().mockResolvedValueOnce(shared(6)).mockResolvedValueOnce(shared(6, 'José-山'))
@@ -149,6 +178,22 @@ it('refreshes visible scores and clears the timer on unmount', async () => {
   unmount()
   await act(async () => vi.advanceTimersByTimeAsync(60000))
   expect(request).toHaveBeenCalledTimes(2)
+})
+
+it('pauses idle reads, then refreshes once when someone returns to the game', async () => {
+  vi.useFakeTimers()
+  const request = vi.fn().mockImplementation(async () => empty())
+  vi.stubGlobal('fetch', request)
+  render(<Leaderboard best={0} />)
+  await act(async () => vi.advanceTimersByTimeAsync(120000))
+  const reads = request.mock.calls.length
+  await act(async () => vi.advanceTimersByTimeAsync(600000))
+  expect(request).toHaveBeenCalledTimes(reads)
+  await act(async () => {
+    window.dispatchEvent(new Event('scroll'))
+    window.dispatchEvent(new Event('pointerdown'))
+  })
+  expect(request).toHaveBeenCalledTimes(reads + 1)
 })
 
 it('does not queue a run during an outage or reveal it after reconnecting', async () => {

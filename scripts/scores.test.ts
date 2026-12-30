@@ -1,5 +1,5 @@
 import { mkdtempSync, rmSync } from 'node:fs'
-import { createServer } from 'node:http'
+import { createServer, request as httpRequest } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -37,6 +37,11 @@ function getCookie(res: Response) {
   return res.headers.get('set-cookie')!.split(';')[0]!
 }
 
+function streamedDelete(body: ReadableStream<Uint8Array>) {
+  const init = { method: 'DELETE', headers: { origin, 'transfer-encoding': 'chunked' }, body, duplex: 'half' }
+  return new Request(url, init)
+}
+
 describe('Score sharing', () => {
   it('publishes only with consent, keeps the best across requests and revokes it on deletion', async () => {
     const initial = await request('GET')
@@ -60,6 +65,77 @@ describe('Score sharing', () => {
     expect(deleted.headers.get('set-cookie')).toContain('Max-Age=0')
     expect(await deleted.json()).toEqual({ scores: [], personal: null })
     expect(await (await request('GET', session)).json()).toEqual({ scores: [], personal: null })
+  })
+
+  it('accepts zero-byte DELETE streams with or without request framing', async () => {
+    const store = localStore(file)
+    const framing: Record<string, string>[] = [{}, { 'content-length': '0' }, { 'transfer-encoding': 'chunked' }]
+    for (const headers of framing) {
+      const cookie = getCookie(await request('POST'))
+      const remove = new Request(url, { method: 'DELETE', headers: { origin, cookie, ...headers }, body: '' })
+      expect(remove.body).not.toBeNull()
+      const response = await handleScores(remove, store)
+      expect(response.status).toBe(200)
+      expect(response.headers.get('set-cookie')).toContain('Max-Age=0')
+      expect(await response.json()).toEqual({ scores: [], personal: null })
+    }
+  })
+
+  it('rejects actual DELETE payloads before storage, including bytes after an empty chunk', async () => {
+    const store = vi.fn()
+    const remove = new Request(url, { method: 'DELETE', headers: { origin }, body: 'data' })
+    expect(remove.headers.has('content-length')).toBe(false)
+    expect((await handleScores(remove, store)).status).toBe(400)
+    const cancel = vi.fn()
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array())
+        controller.enqueue(Uint8Array.of(42))
+      },
+      cancel,
+    })
+    expect((await handleScores(streamedDelete(body), store)).status).toBe(400)
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(store).not.toHaveBeenCalled()
+  })
+
+  it('bounds both the wait and the number of reads for unfinished DELETE streams', async () => {
+    const store = vi.fn()
+    const cancel = vi.fn()
+    vi.useFakeTimers()
+    try {
+      const stalled = streamedDelete(new ReadableStream<Uint8Array>({ cancel }))
+      const response = handleScores(stalled, store)
+      await vi.advanceTimersByTimeAsync(1100)
+      expect((await response).status).toBe(400)
+      expect(cancel).toHaveBeenCalledOnce()
+    } finally {
+      vi.useRealTimers()
+    }
+    const emptyChunks = new ReadableStream<Uint8Array>({
+      pull(controller) { controller.enqueue(new Uint8Array()) },
+      cancel,
+    })
+    expect((await handleScores(streamedDelete(emptyChunks), store)).status).toBe(400)
+    expect(cancel).toHaveBeenCalledTimes(2)
+    expect(store).not.toHaveBeenCalled()
+  })
+
+  it('keeps GET read-only and rejects declared payloads on GET and DELETE', async () => {
+    const store = vi.fn(async () => [[], null])
+    for (const method of ['GET', 'DELETE']) {
+      const req = makeRequest(method)
+      req.headers.set('content-length', '3')
+      expect((await handleScores(req, store)).status).toBe(400)
+    }
+    const get = makeRequest('GET')
+    get.headers.set('transfer-encoding', 'chunked')
+    expect((await handleScores(get, store)).status).toBe(400)
+    expect(store).not.toHaveBeenCalled()
+    get.headers.delete('transfer-encoding')
+    get.headers.set('content-length', '0')
+    expect((await handleScores(get, store)).status).toBe(200)
+    expect(store).toHaveBeenCalledWith('', { method: 'GET' })
   })
 
   it('expires each best and its owner cookie 90 days after the last successful share', async () => {
@@ -203,6 +279,18 @@ it('serves real HTTP requests in the Vite middleware without intercepting the ap
     expect(shared.headers.get('set-cookie')).not.toContain('Secure')
     const headers = { origin: root, cookie: getCookie(shared) }
     expect((await (await fetch(path, { headers })).json()).personal).toEqual(player)
+    const chunkedDelete = (payload: string) => new Promise<number | undefined>((resolve, reject) => {
+      const req = httpRequest(path, { method: 'DELETE', headers: { ...headers, 'transfer-encoding': 'chunked' } }, response => {
+        response.resume()
+        resolve(response.statusCode)
+      })
+      req.on('error', reject)
+      req.end(payload)
+    })
+    expect(await chunkedDelete('data')).toBe(400)
+    expect((await (await fetch(path, { headers })).json()).personal).toEqual(player)
+    expect(await chunkedDelete('')).toBe(200)
+    expect(await (await fetch(path, { headers })).json()).toEqual({ scores: [], personal: null })
     expect(await (await fetch(path, { method: 'DELETE', headers })).json()).toEqual({ scores: [], personal: null })
   } finally {
     server.close()
