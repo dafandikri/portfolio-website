@@ -1,31 +1,14 @@
-import { projectsSchema, experiencesSchema, techStackSchema, skillsSchema, awardsSchema, earlierAwardsSchema, contactsSchema } from './schema'
+import { cardSchema, projectsSchema, experiencesSchema, techStackSchema, skillsSchema, awardsSchema, earlierAwardsSchema, contactsSchema } from './schema'
 import type { Award, Project } from './schema'
 import { projectsData } from './projects'
 import { experiencesData } from './experiences'
 import { techStackData, skillsData } from './skills'
 import { awardsData, earlierAwards as earlierAwardsData } from './awards'
 import { contact as contactData } from './contact'
+import { card as profile } from './card'
 
-export type {
-  Project,
-  ExperienceEntry,
-  ExperienceYear,
-  Experiences,
-  TechItem,
-  TechStack,
-  Skill,
-  Card,
-  CardField,
-  AwardBrand,
-  Award,
-} from './schema'
-
-/**
- * Validate all content against its schema at module load.
- * Because this module is imported by the app (and by scripts/validate-data.ts),
- * any malformed/incomplete data fails the build with a clear Zod error rather
- * than rendering broken or shipping silently.
- */
+// Scripts and tests validate the full data set here. Client components import
+// only their typed content modules, keeping Zod off the critical path.
 export function parseOrThrow<T>(label: string, result: { success: boolean; data?: T; error?: unknown }): T {
   if (!result.success) {
     throw new Error(`Invalid content in "${label}":\n${String(result.error)}`)
@@ -64,6 +47,4 @@ export const earlierAwards = parseOrThrow('earlierAwards', earlierAwardsSchema.s
 export const contacts = parseOrThrow('contacts', contactsSchema.safeParse(contactData))
 assertAwardProjectsExist(awards, projects)
 
-// The card validates itself at its own module, so that rendering it does not
-// drag the rest of the content into the bundle. Re-exported here for scripts.
-export { card } from './card'
+export const card = parseOrThrow('profile', cardSchema.safeParse(profile))

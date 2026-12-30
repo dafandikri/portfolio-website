@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { awardsData, earlierAwards } from '../data/awards'
 import { projectsData } from '../data/projects'
 import type { Award, Project } from '../data/schema'
-import { projectCardTitle } from './scenes/projectMedia'
+import { projectCardTitle } from './projectMedia'
 import { Arrow, Hold } from './Ink'
 import { ProjectMark, Rosette } from './Marks'
 import Organization from './Organization'
@@ -52,7 +52,7 @@ function AwardRecord({ award, onSelect }: { award: Award; onSelect: SelectProjec
           <button type="button" aria-controls={id} aria-expanded={expanded}
             onClick={() => { setExpanded(!expanded); tap() }}>Details <span className="plus" aria-hidden="true" /></button>
           <a href={award.recapUrl} target="_blank" rel="noreferrer"
-            aria-label={`${award.recapLabel} · ${award.partner.asset === 'ai-connect' ? award.partner.label : award.event}`}>
+            aria-label={`${award.recapLabel} · ${award.recapEvent ?? award.event}`}>
             <Symbol name="result" /> {award.recapLabel} <Arrow />
           </a>
           {project && <button type="button" onClick={() => onSelect(project)} aria-haspopup="dialog"

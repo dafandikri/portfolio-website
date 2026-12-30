@@ -212,18 +212,14 @@
   .award__issuer time::before { content: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .award__photo, .award__copy {
-      animation: award-land linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 78%;
-    }
-    .award__copy { animation-name: award-text; animation-range: entry 0% entry 46%; }
-    @keyframes award-land {
-      from { transform: translateY(3rem) rotate(calc(5 * var(--angle))) scale(.85); }
-      80% { transform: translateY(-.25rem) rotate(calc(-.7 * var(--angle))) scale(1.01); }
-      to { transform: none; }
-    }
-    @keyframes award-text { from { opacity: .25; translate: 0 1.25rem; } }
+  .award__photo, .award__copy {
+    animation: award-land 1s linear var(--seek, -1s) both paused;
   }
+  .award__copy { animation-name: award-text; }
+  @keyframes award-land {
+    from { transform: translateY(3rem) rotate(calc(5 * var(--angle))) scale(.85); }
+    80% { transform: translateY(-.25rem) rotate(calc(-.7 * var(--angle))) scale(1.01); }
+    to { transform: none; }
+  }
+  @keyframes award-text { from { opacity: .25; translate: 0 1.25rem; } }
 }

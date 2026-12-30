@@ -1,26 +1,4 @@
-/* One scroll position drives the whole school. Phase depends on the column,
-   so the two rows crest together, even when they wrap on small screens. */
-@property --tool-wave {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 1;
-}
-.toolbox {
-  --phase: calc((1 - var(--tool-wave, 1)) * 1.4turn);
-  --swell: sin(calc(var(--tool-wave, 1) * .5turn));
-}
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .toolbox {
-      animation: swim cubic-bezier(.32, .3, .68, 1) both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 72%;
-    }
-    @keyframes swim { from { --tool-wave: 0; } to { --tool-wave: 1; } }
-  }
-}
 .toolbox__skills {
-  --columns: 4;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.05em 1em;
@@ -38,12 +16,9 @@
   overflow-wrap: anywhere;
 }
 .toolbox__skills svg {
-  --angle: calc(var(--phase) + mod(var(--index), var(--columns)) * 80deg);
   flex: none;
   width: 1.18em;
   color: var(--red);
-  transform: translateY(calc(-21% * var(--swell) * sin(var(--angle))))
-    rotate(calc(-7deg * var(--swell) * cos(var(--angle))));
   transition: rotate .4s var(--spring);
 }
 .toolbox__skills li:nth-child(4n+2) svg,
@@ -51,7 +26,6 @@
 .toolbox__skills li:hover svg { rotate: -15deg; }
 
 .toolbox__logos {
-  --columns: 15;
   padding-top: clamp(1rem, 2vw, 2rem);
 }
 .toolbox__row {
@@ -59,8 +33,6 @@
   justify-content: center;
 }
 .toolbox__row label {
-  --angle: calc(var(--phase) + mod(var(--index), var(--columns)) * 320deg / var(--columns));
-  --lift: calc((-13% - 26% * var(--swell)) * sin(var(--angle)));
   flex: 1 1 0;
   min-width: 0;
   min-height: 4.6rem;
@@ -85,7 +57,7 @@
   width: 60%;
   height: 60%;
   object-fit: contain;
-  transform: translateY(var(--lift)) rotate(calc((-3deg - 5deg * var(--swell)) * cos(var(--angle))));
+  pointer-events: none;
   transition: scale .32s var(--spring), rotate .32s var(--spring), translate .3s var(--ease);
 }
 .toolbox__row span {
@@ -110,19 +82,17 @@
 .toolbox__logos:not(:has(:focus-visible)) label:hover,
 .toolbox__logos:not(:has(label:hover, :focus-visible)) label:has(:checked) {
   z-index: 1;
-  & img { scale: 1.16; translate: 0 calc(-18% - var(--lift)); rotate: 5deg; }
+  & img { scale: 1.16; translate: 0 -30%; rotate: 5deg; }
   & span { opacity: 1; translate: 0; }
 }
 
 @media (max-width: 64rem) {
   .toolbox__skills {
-    --columns: 2;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     font-size: clamp(1rem, 2.7vw, 1.35rem);
   }
 }
 @media (max-width: 46rem) {
-  .toolbox__logos { --columns: 5; }
   .toolbox__row { flex-wrap: wrap; }
   .toolbox__row label {
     flex: 0 0 20%;

@@ -1,11 +1,11 @@
-import { useState } from 'react'
-import { enableAudio } from './soundEffects'
+import { useSyncExternalStore } from 'react'
+import { enableAudio, gameEffects, soundEnabled, subscribeSound, tap } from './soundEffects'
 
-export default function Sound() {
-  const [on, setOn] = useState(false)
+export default function Sound({ game = false }: { game?: boolean }) {
+  const on = useSyncExternalStore(subscribeSound, game ? gameEffects : soundEnabled)
   return (
-    <button type="button" className="sound" aria-label="Sound effects" aria-pressed={on}
-      title={on ? 'Mute effects' : 'Enable effects'} onClick={() => { enableAudio(!on); setOn(!on) }}>
+    <button type="button" className="sound" aria-label={game ? 'Game sound effects' : 'Sound effects'} aria-pressed={on}
+      title={on ? 'Mute effects' : 'Enable effects'} onClick={() => { enableAudio(!on); if (!on) tap() }}>
       <svg viewBox="0 0 26 24" fill="none" stroke="currentColor" strokeWidth="2.2"
         strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M3 9h4l6-5v16l-6-5H3Z" fill="currentColor" />

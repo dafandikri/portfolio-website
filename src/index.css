@@ -142,16 +142,12 @@ html:has(dialog[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  @supports (animation-timeline: view()) {
-    .gallery .project-print, .about__bio, .contact .email {
-      animation: lift linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 36%;
-    }
-    @keyframes lift {
-      from { opacity: .15; translate: 0 2.3rem; }
-      to { opacity: 1; translate: 0 0; }
-    }
+  .gallery .project-print, .about__bio, .contact .email {
+    animation: lift 1s linear var(--seek, -1s) both paused;
+  }
+  @keyframes lift {
+    from { opacity: .15; translate: 0 2.3rem; }
+    to { opacity: 1; translate: 0 0; }
   }
 
   @supports (interpolate-size: allow-keywords) {
@@ -184,17 +180,13 @@ html:has(dialog[open]) { overflow: hidden; }
 .grip:not(:disabled):is(:hover,:focus-visible) canvas { transform: rotate(-22deg) scale(1.2); }
 .grip:disabled { cursor: auto; }
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .grip {
-      animation: catch linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
-    }
-    @keyframes catch {
-      0% { translate: 110% 15%; scale: .6; }
-      63% { translate: -7% -15%; scale: 1.15; }
-      100% { translate: 0; scale: 1; }
-    }
+  .grip {
+    animation: catch 1s linear var(--seek, -1s) both paused;
+  }
+  @keyframes catch {
+    0% { translate: 110% 15%; scale: .6; }
+    63% { translate: -7% -15%; scale: 1.15; }
+    100% { translate: 0; scale: 1; }
   }
 }
 .sound {
@@ -217,9 +209,7 @@ html:has(dialog[open]) { overflow: hidden; }
   to { filter: drop-shadow(0 0 0 #fc589a00) drop-shadow(0 0 0 #ffc31000); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .grip { animation-name: catch, echoes; }
-  }
+  .grip { animation-name: catch, echoes; }
 }
 @media (max-width: 46rem) {
   .headline, .roles .headline, .work .headline { font-size: min(10.9vw,4rem); gap: .18em; }

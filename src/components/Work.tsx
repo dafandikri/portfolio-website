@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { projectsData } from '../data/projects'
 import type { Project } from '../data/schema'
-import { projectCardTitle, projectMedia } from './scenes/projectMedia'
+import { projectCardTitle, projectMedia } from './projectMedia'
 import { ProjectMark } from './Marks'
 import { Arrow, Hold } from './Ink'
+import { tap } from './soundEffects'
 import './Work.css'
 
 const stills = import.meta.glob<string>('../assets/img/*_landscape.webp', {
@@ -63,7 +64,7 @@ export default function Work({ onSelect }: WorkProps) {
         {featured.map(project => <ProjectPrint key={project.title} project={project} onSelect={onSelect} />)}
       </div>
       <details className="more-projects disclosure" onToggle={event => setExpanded(event.currentTarget.open)}>
-        <summary>{expanded ? 'Show fewer projects' : 'See more projects'} <span className="plus" aria-hidden="true" /></summary>
+        <summary onClick={() => tap()}>{expanded ? 'Show fewer projects' : 'See more projects'} <span className="plus" aria-hidden="true" /></summary>
         {more.map(project => <ProjectPrint key={project.title} project={project} onSelect={onSelect} />)}
       </details>
     </section>

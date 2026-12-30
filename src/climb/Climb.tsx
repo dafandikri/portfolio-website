@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import Sound from '../components/Sound'
-import { tap } from '../components/soundEffects'
+import Street from './Street'
+import { finish, grab, useMusic } from './audio'
+import { tap, tone } from '../components/soundEffects'
 import Leaderboard from './Leaderboard'
 import ArcadeMark from './ArcadeMark'
 import './Climb.css'
@@ -65,15 +67,22 @@ export default function Climb({ missing, embedded = false }: { missing: boolean;
   const target = route[0]!
   const limit = (points: number) => Math.max(510, Math.round(3450 * .923 ** points + 320))
 
+  const active = Boolean(deadline && !over && !paused)
+  const { music, toggleMusic, begin } = useMusic(active)
+
+  useEffect(() => {
+    if (over) finish(record)
+  }, [over, record])
+
   function move(next: number) {
     if (over || paused) return
+    if (!score) begin()
     if (next !== target || (deadline && performance.now() >= deadline)) {
-      tap(0, 280)
       setRun({ ...run, over: true })
       return
     }
     const points = score + 1
-    tap(0, 750 + 125 * next)
+    grab(next, points)
     if (points > best) {
       setRecord(true)
       setBest(points)
@@ -86,16 +95,17 @@ export default function Climb({ missing, embedded = false }: { missing: boolean;
   }
 
   function retry() {
+    tap()
     setRecord(false)
     setRun(start())
   }
 
   function resume() {
+    begin()
+    tone(587, 0, .17, .07, 784)
     setRun({ ...run, deadline: performance.now() + limit(score) })
     setPaused(false)
   }
-
-  const active = Boolean(deadline && !over && !paused)
 
   // Don't let a scroll away from the game cost the player a move.
   useEffect(() => {
@@ -154,18 +164,9 @@ export default function Climb({ missing, embedded = false }: { missing: boolean;
       {!embedded && <header>
         <a href="/">← Portfolio</a>
         {missing && <strong>404 · Off route</strong>}
-        <Sound />
       </header>}
       <div className="arcade">
-        <div className="city" role="img" aria-label="A Jakarta street with Monas, Wisma 46, a satay cart and a blue bajaj. Alpine Outpost, Boulder Planet, Dreamstone Kelapa Gading and Indoclimb line the street.">
-          <div className="city__sky" />
-          <div className="city__blocks">
-            <div className="city__west" />
-            <div className="city__east" />
-            <div className="city__cart" />
-          </div>
-          <div className="city__street" />
-        </div>
+        <Street score={score} paused={paused} />
         <div className="game-title">
           <Title>
             <span className="visually-hidden">{missing ? '404 · Off route' : 'Jakarta Climb'}</span>
@@ -174,9 +175,21 @@ export default function Climb({ missing, embedded = false }: { missing: boolean;
           {missing && <p className="visually-hidden">Page not found</p>}
         </div>
         <section className="crag" aria-label="Bouldering game" ref={wall} tabIndex={0}>
-          <div className="scoreline" key={record ? 'record' : 'playing'}>
-            <span>Holds <b>{score}</b></span>
-            {score > 0 && !over && !paused && <button type="button" onClick={() => setPaused(true)} aria-label="Pause climb">Ⅱ</button>}
+          <div className="scoreline">
+            <span>Holds <b key={score}>{score}</b></span>
+            <div className="game-audio">
+              <Sound game />
+              {active && <button type="button" onClick={() => { tap(); setPaused(true) }} aria-label="Pause climb">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z" /></svg>
+              </button>}
+              <button type="button" aria-pressed={music} title={music ? 'Mute music' : 'Enable music'}
+                aria-label="Game music" onClick={toggleMusic}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                  <path d="M8 5v10H4v2H2v4h2v1h5v-2h2V9l8-2v6h-4v1h-2v5h2v1h5v-2h2V2z" />
+                  {!music && <path d="M2 2l20 20" stroke="currentColor" strokeWidth="2.5" />}
+                </svg>
+              </button>
+            </div>
             <span>Best <b>{best}</b></span>
           </div>
           <div className="face">
@@ -196,6 +209,7 @@ export default function Climb({ missing, embedded = false }: { missing: boolean;
               </div>
             ))}
             <div className="climber" style={{ '--lane': lane } as CSSProperties}><Climber score={score} /></div>
+            {score > 0 && <i key={score} className="chalk-puff" aria-hidden="true" style={{ '--lane': lane } as CSSProperties} />}
             {(over || paused) && <div className="finish">
               <strong>{paused ? 'Paused' : score === 9999 ? 'Summit!' : 'You slipped!'}</strong>
               {over && record && <b className="new-best">★ New best ★</b>}
@@ -219,7 +233,6 @@ export default function Climb({ missing, embedded = false }: { missing: boolean;
         <div id="high-scores" onFocusCapture={() => { if (score && !over) setPaused(true) }}>
           <Leaderboard best={best} result={over ? score : undefined} onFeedback={setFeedback} />
         </div>
-        <div className="city__bajaj" aria-hidden="true" />
       </div>
       {embedded && <a className="arcade__top" href="#home" aria-label="Return to the top">
         <svg viewBox="0 0 12 13" width="20" height="22" fill="currentColor" aria-hidden="true">

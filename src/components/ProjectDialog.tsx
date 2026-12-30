@@ -6,7 +6,7 @@ import { toolLogo } from './tools'
 import Organization from './Organization'
 import { ProjectMark } from './Marks'
 import { Arrow } from './Ink'
-import { projectMedia, type ProjectMedia } from './scenes/projectMedia'
+import { projectMedia, type ProjectMedia } from './projectMedia'
 import './ProjectDialog.css'
 
 const techNames: Record<string, string> = {

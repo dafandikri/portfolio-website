@@ -17,7 +17,7 @@ const awardCount = awards.length + earlierAwards.length
 const contactCount = contacts.length
 
 console.log(
-  `✓ content valid — card for ${card.name} with ${card.footer.length} footer fields, ` +
+  `✓ content valid — profile for ${card.name}, ` +
     `${projectCount} projects, ${experienceCount} experiences ` +
     `across ${experienceYears} years, ${techCount} tech items, ${skillCount} skills, ` +
     `${awardCount} awards`,

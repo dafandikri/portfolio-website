@@ -8,7 +8,10 @@ dist-ssr
 !.env.example
 *.md
 LICENSE
-readme/
+reference/
+coverage/
+.*
+docs/
 certs/
 k8s/
 .DS_Store

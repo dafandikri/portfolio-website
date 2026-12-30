@@ -201,15 +201,11 @@
 }
 a:is(:hover, :focus-visible) .profile-icon { rotate: -12deg; scale: 1.2; }
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .billing {
-      animation: name-out linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
-    }
-    @keyframes name-out {
-      to { rotate: -4deg; translate: -9% 0; }
-    }
+  .billing {
+    animation: name-out 1s linear var(--seek, -1s) both paused;
+  }
+  @keyframes name-out {
+    to { rotate: -4deg; translate: -9% 0; }
   }
 }
 

@@ -2,14 +2,6 @@ import { readFileSync, existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { contacts } from './index'
 
-/**
- * The generated crawler-facing files must point at things that exist.
- *
- * llms.txt once linked a CV that had been renamed. Because vercel.json rewrites
- * every unmatched path to `/`, that dead link answered 200 with the homepage
- * instead of 404, so nothing surfaced it — a model following the link would have
- * read the site's markup as the résumé.
- */
 describe('discoverability artifacts', () => {
   const llms = readFileSync('public/llms.txt', 'utf8')
   const html = readFileSync('index.html', 'utf8')

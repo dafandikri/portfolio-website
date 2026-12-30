@@ -18,7 +18,7 @@ interface Hold {
 const well = (x: number, y: number) => 1 / (1 + (x * x + y * y) ** 3)
 const ridge = (x: number, y: number) => Math.exp(-x * x - y * y)
 
-const holds: Hold[] = [
+export const holds: readonly Hold[] = [
   {
     name: 'Jug',
     bolt: [.06, -.28], radius: .087, undercut: .23,

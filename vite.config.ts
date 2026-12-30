@@ -34,7 +34,5 @@ export default defineConfig({
   // Optimize dependencies
   optimizeDeps: {
     include: ['react', 'react-dom'],
-    // Force pre-bundling of critical dependencies
-    force: true,
   },
 })

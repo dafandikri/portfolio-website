@@ -1,9 +1,10 @@
 import {
   DataTexture, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial,
-  OrthographicCamera, RedFormat, RepeatWrapping, Scene, WebGLRenderer,
+  OrthographicCamera, RedFormat, RepeatWrapping, Scene,
 } from 'three'
+import { makeRenderer } from './renderer'
 import { createHoldGeometry, HOLD_VARIANTS } from './geometry'
-import { tap } from '../soundEffects'
+import { impact, swish, tap } from '../soundEffects'
 import { makeDrop, recordDrop } from './physics'
 
 const colors = [0x2554ff, 0xff4925, 0xffc310, 0xfe5596, 0x86d534, 0x9c63ff, 0x00be9d]
@@ -14,9 +15,7 @@ export function mountHolds(root: HTMLElement) {
   const film = root.parentElement!
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const canvas = document.createElement('canvas')
-  const context = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' })
-  if (!context) return
-  const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true })
+  const renderer = makeRenderer(canvas)
   const camera = new OrthographicCamera(-5, 5, 5, -5, .1, 50)
   camera.position.z = 20
   const scene = new Scene()
@@ -125,6 +124,23 @@ export function mountHolds(root: HTMLElement) {
     layout()
   }
 
+  // Limit closely spaced collisions to a handful of distinct clacks.
+  function contacts(impacts: Float32Array) {
+    let previous = 0
+    let last = -Infinity
+    return (tick: number) => {
+      const now = performance.now()
+      if (tick > previous && now - last >= 72) {
+        const force = Math.max(0, ...impacts.subarray(previous + 1, tick + 1))
+        if (force) {
+          impact(force, last === -Infinity)
+          last = now
+        }
+      }
+      previous = tick
+    }
+  }
+
   function beginCrossing() {
     cancelAnimationFrame(frame)
     crossing = true
@@ -147,6 +163,7 @@ export function mountHolds(root: HTMLElement) {
       return seed / 2147483647
     }, starts)
     const sample = recordDrop(simulation)
+    const playContacts = contacts(simulation.impacts)
     const pieces = simulation.items.map(({ kind, radius }, i) =>
       hold(kind, starts[i]?.color ?? (i * 3 + kind) % colors.length, radius))
     return {
@@ -167,6 +184,7 @@ export function mountHolds(root: HTMLElement) {
         work.style.opacity = String(clamp((p - .28) * 10))
         wipe.style.translate = '0 ' + (100 * (clamp(p / .37) + clamp((p - .37) / .47) - 1)) + '%'
         const poses = sample(p * .89)
+        playContacts(Math.round(p * .89 * 150))
         pieces.forEach((mesh, i) => {
           mesh.position.fromArray(poses, i * 7)
           mesh.quaternion.fromArray(poses, i * 7 + 3)
@@ -193,7 +211,7 @@ export function mountHolds(root: HTMLElement) {
     if (p > .002 && p < .998) {
       transition ??= beginCrossing()
       transition.seek(p)
-      if (p >= .33 && lastProgress < .33) { tap(0, 880); tap(.07, 620) }
+      if (p <= .62 && lastProgress > .62) swish(true)
     } else if (transition) {
       transition.end()
       transition = undefined
@@ -204,9 +222,7 @@ export function mountHolds(root: HTMLElement) {
   function drop() {
     if (motion.matches || dropping || crossing || disposed || document.hidden) return
     dropping = true
-    tap(.34, 900)
-    tap(.43, 620)
-    tap(.54, 450)
+    tap()
     cancelAnimationFrame(frame)
     const starts = grips.map((mesh, i) => {
       mesh.visible = false
@@ -223,6 +239,7 @@ export function mountHolds(root: HTMLElement) {
     }).filter(({ y, radius }) => y + radius > -5 && y - radius < 5)
     const simulation = makeDrop(expand(), heights, Math.random, starts)
     const pieces = simulation.items.map(({ kind, radius }, i) => hold(kind, starts[i]?.color ?? (i * 3 + kind) % colors.length, radius))
+    const playContacts = contacts(simulation.impacts)
     let start: number | undefined
     function animate(now: number) {
       start ??= now
@@ -234,6 +251,7 @@ export function mountHolds(root: HTMLElement) {
         scrollFrame()
         return
       }
+      playContacts(Math.floor(time * 90))
       simulation.items.forEach(({ body }, i) => {
         const mesh = pieces[i]!
         mesh.position.copy(body.position)
@@ -265,6 +283,7 @@ export function mountHolds(root: HTMLElement) {
     function tilt() {
       if (dropping || crossing || motion.matches) return
       cancelAnimationFrame(frame)
+      tap()
       grips.forEach((grip, j) => grip.rotation.copy(poses[j]!))
       const start = performance.now()
       function settle(now: number) {
@@ -295,7 +314,7 @@ export function mountHolds(root: HTMLElement) {
     button.addEventListener('click', drop, { signal })
     return { button, context: surface.getContext('2d')!, mesh, last: -1 }
   })
-  let stageRenderer: WebGLRenderer | undefined
+  let stageRenderer: ReturnType<typeof makeRenderer> | undefined
   let pending = 0
   function paint() {
     pending = 0
@@ -308,7 +327,7 @@ export function mountHolds(root: HTMLElement) {
       if (stamp.last === p) continue
       stamp.last = p
       if (!stageRenderer) {
-        stageRenderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' })
+        stageRenderer = makeRenderer(document.createElement('canvas'))
         stageRenderer.setSize(256, 256)
       }
       const turn = Math.max(0, p - .53)

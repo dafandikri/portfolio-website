@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { card } from '../data/card'
 import { PencilCircle, ProfileLinks } from './Ink'
 import Sound from './Sound'
+import { tap } from './soundEffects'
 import './BoxOffice.css'
 
 export function Masthead() {
   return (
     <header id="home" className="masthead">
       <a className="monogram" href="#home" aria-label="Erdafa Andikri home">ea<span>.</span></a>
-      <nav aria-label="Main">
+      <nav aria-label="Main" onClick={event => { if ((event.target as Element).closest('a')) tap() }}>
         <a href="#projects">Work<PencilCircle /></a>
         <a href="#about">About<PencilCircle /></a>
         <a href="#contact">Contact<PencilCircle /></a>
@@ -22,12 +23,12 @@ function Holds() {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const root = ref.current!
-    if (!window.WebGL2RenderingContext || !window.ResizeObserver) return
+    if (!window.ResizeObserver) return
     let cleanup: (() => void) | undefined
     let cancelled = false
     void import('./holds/render').then(({ mountHolds }) => {
       if (!cancelled) cleanup = mountHolds(root)
-    }).catch(() => { /* The film also works on devices without WebGL. */ })
+    }).catch(() => { /* Keep the montage playable if canvas is unavailable. */ })
     return () => { cancelled = true; cleanup?.() }
   }, [])
   return (
@@ -68,6 +69,7 @@ function Montage() {
   }, [])
 
   function toggle() {
+    tap()
     const video = film.current!
     pausedByUser.current = !video.paused
     if (video.paused) void video.play().catch(() => {})
@@ -78,8 +80,8 @@ function Montage() {
     <div className="film">
       <button className="montage" aria-label={playing ? 'Pause montage' : 'Play montage'}
         aria-describedby="montage-description" onClick={toggle}>
-        <video ref={film} muted playsInline loop preload="none" poster="/portrait.webp?v=2"
-          src="/montage.mp4?v=3" aria-hidden="true" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+        <video ref={film} muted playsInline loop preload="none" poster="/portrait.webp?v=3"
+          src="/montage.mp4?v=4" aria-hidden="true" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
         <span className="playback">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
             <path d={playing ? 'M4 3h3.4v12H4zm6.6 0H14v12h-3.4z' : 'M4 2 16 9 4 16Z'} />

@@ -3,6 +3,8 @@ import About, { Contact } from './components/About'
 import BoxOffice, { Masthead } from './components/BoxOffice'
 import ProjectDialog from './components/ProjectDialog'
 import Work from './components/Work'
+import { swish } from './components/soundEffects'
+import { mountScrollMotion } from './scrollMotion'
 import type { Project } from './data/schema'
 
 export default function App() {
@@ -15,17 +17,24 @@ export default function App() {
     target.scrollIntoView?.({ behavior: 'instant' })
   }, [])
 
+  useLayoutEffect(mountScrollMotion, [])
+
+  function openProject(item: Project) {
+    swish()
+    setProject(item)
+  }
+
   return (
     <>
       <a className="skip" href="#projects">Skip to projects</a>
       <Masthead />
       <main>
         <BoxOffice />
-        <Work onSelect={setProject} />
-        <About onSelect={setProject} />
+        <Work onSelect={openProject} />
+        <About onSelect={openProject} />
       </main>
       <Contact />
-      {project && <ProjectDialog project={project} onClose={() => setProject(null)} />}
+      {project && <ProjectDialog project={project} onClose={() => { swish(true); setProject(null) }} />}
     </>
   )
 }

@@ -33,22 +33,43 @@
   margin: auto;
   border-radius: 5%;
 }
-.album img {
+.album > [data-layer] {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
   border-radius: 6% / 5%;
   background: #91caff;
   box-shadow: 0 1rem 2rem #0b0c5e42;
   transition: transform .6s var(--spring), rotate .45s var(--ease), z-index .45s;
 }
+.print > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.print > video { opacity: 0; transition: opacity .22s; }
+.print > video.playing { opacity: 1; }
+.album .wide {
+  max-width: none;
+  width: 142%;
+  height: 85.2%;
+  inset: 8% auto auto -21%;
+  border-radius: 5% / 6%;
+}
 .album [data-layer="0"] { z-index: 3; transform: rotate(-4deg); }
 .album [data-layer="1"] { z-index: 2; transform: translate(13%, 0) rotate(9deg); }
 .album [data-layer="2"] { z-index: 1; transform: translate(-13%, 1%) rotate(-14deg); }
+.album .wide[data-layer="1"] { transform: translate(4%, 4%) rotate(11deg) scale(.88); }
+.album .wide[data-layer="2"] { transform: translate(-5%, 2%) rotate(-13deg) scale(.85); }
 .album:is(:hover,:focus-visible) [data-layer="1"] { transform: translate(25%, 2%) rotate(15deg); }
+.album:is(:hover,:focus-visible) .wide[data-layer="1"] { transform: translate(9%, 1%) rotate(15deg) scale(.9); }
 .album:is(:hover,:focus-visible) [data-layer="2"] { transform: translate(-21%, 4%) rotate(-20deg); }
-.album span {
+.album:is(:hover,:focus-visible) .wide[data-layer="2"] { transform: translate(-9%, 2%) rotate(-17deg) scale(.86); }
+.album > span:not(.print) {
   position: absolute;
   inset: auto -5% -3% auto;
   display: grid;
@@ -61,8 +82,8 @@
   border-radius: 50%;
   transition: rotate .5s var(--spring);
 }
-.album span svg { width: 56%; }
-.album:hover span { rotate: 180deg; }
+.album > span svg { width: 56%; }
+.album:is(:hover, :focus-visible) > span:not(.print) { rotate: 180deg; }
 .roles { display: grid; grid-template-columns: 40% 55%; justify-content: space-between; }
 .roles .headline { font-size: min(5.45vw,5rem); gap: .24em; }
 .role > summary { gap: min(1.5vw, 1.6rem); padding: 1.2rem 0; font-size: 1rem; }
@@ -82,44 +103,43 @@
 .role__body a { display: inline-flex; align-items: center; gap: .3em; margin-top: .55rem; min-height: 44px; }
 .roles article:not(:last-child) .role { border-bottom: none; }
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    /* The three colors open around the album on one scroll timeline. */
-    .about {
-      view-timeline-name: --about;
-      position: relative;
-      isolation: isolate;
-      background: transparent;
-      overflow: clip;
-    }
-    .about::before, .about::after, .about__inner::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: -3;
-      background: #ff689c;
-      animation: wash linear both;
-      animation-timeline: --about;
-      animation-range: entry 0% entry 46%;
-    }
-    .about::after { background: #ffd23c; animation-range: entry 4% entry 52%; z-index: -2; }
-    .about__inner::before { background: #2346dd; animation-range: entry 8% entry 58%; z-index: -1; }
-    @keyframes wash {
-      from { clip-path: ellipse(17% 20% at 28% 19%); }
-      to { clip-path: ellipse(115% 123% at 28% 19%); }
-    }
-    .about:focus-within .about__inner::before { animation: none; }
-    .album {
-      animation: deal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 62%;
-    }
-    @keyframes deal { from { rotate: -25deg; scale: .75; } to { rotate: 3deg; scale: 1; } }
-    .role, .prize {
-      animation: lift linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 45%;
-    }
+  /* The three colors open around the album on one scroll timeline. */
+  .about {
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+    overflow: clip;
+  }
+  .about::before, .about::after, .about__inner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -3;
+    background: #ff689c;
+  }
+  .about::before { animation: wash 1s linear var(--pink, -1s) both paused; }
+  .about::after {
+    background: #ffd23c;
+    animation: wash 1s linear var(--yellow, -1s) both paused;
+    z-index: -2;
+  }
+  .about__inner::before {
+    background: #2346dd;
+    animation: wash 1s linear var(--blue, -1s) both paused;
+    z-index: -1;
+  }
+  @keyframes wash {
+    from { clip-path: ellipse(17% 20% at 28% 19%); }
+    to { clip-path: ellipse(115% 123% at 28% 19%); }
+  }
+  .about:focus-within .about__inner::before { animation: none; }
+  .album {
+    animation: deal 1s linear var(--seek, -1s) both paused;
+  }
+  @keyframes deal { from { rotate: -25deg; scale: .75; } to { rotate: 3deg; scale: 1; } }
+  .role, .prize {
+    animation: lift 1s linear var(--seek, -1s) both paused;
   }
 }
 @media (max-width: 64rem) {
@@ -166,25 +186,19 @@
   75% { rotate: 7deg; scale: 1.06; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .award .rosette, .role img, .prize .rosette {
-      animation: pin linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 35%;
-    }
-    @keyframes pin {
-      from { transform: translateY(-.6em) rotate(-75deg) scale(.45); }
-      70% { transform: rotate(8deg) scale(1.1); }
-      to { transform: none; }
-    }
-    .role:is([open],:hover) img { animation: logo-pop .56s var(--ease); }
-    .album img[data-layer="2"] {
-      animation: fan linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 58%;
-    }
-    @keyframes fan { from { translate: 45% 0; rotate: 30deg; } }
+  .award .rosette, .role img, .prize .rosette {
+    animation: pin 1s linear var(--pin, -1s) both paused;
   }
+  @keyframes pin {
+    from { transform: translateY(-.6em) rotate(-75deg) scale(.45); }
+    70% { transform: rotate(8deg) scale(1.1); }
+    to { transform: none; }
+  }
+  .role:is([open],:hover) img { animation: logo-pop .56s var(--ease); }
+  .album > [data-layer="2"] {
+    animation: fan 1s linear var(--fan, -1s) both paused;
+  }
+  @keyframes fan { from { translate: 45% 0; rotate: 30deg; } }
 }
 @media (max-width: 64rem) {
   .role-heading { display: contents; }
@@ -228,20 +242,14 @@
 .about__bio a:is(:hover,:focus-visible) :is(.organization, .letterboxd) { transform: rotate(-13deg) scale(1.15); }
 @media (prefers-reduced-motion: no-preference) {
   .role[open] .role__body { animation: rise-in .46s var(--ease); }
-  @supports (animation-timeline: view()) {
-    .chalk-line path {
-      stroke-dasharray: 1;
-      animation: trace linear both;
-      animation-timeline: view();
-      animation-range: entry 12% cover 52%;
-    }
-    .about__bio p {
-      animation: bio-line linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 30%;
-    }
-    @keyframes bio-line { from { translate: 4vw 1.5rem; opacity: .1; } }
+  .chalk-line path {
+    stroke-dasharray: 1;
+    animation: trace 1s linear var(--trace, -1s) both paused;
   }
+  .about__bio p {
+    animation: bio-line 1s linear var(--seek, -1s) both paused;
+  }
+  @keyframes bio-line { from { translate: 4vw 1.5rem; opacity: .1; } }
 }
 @media (max-width: 24rem) {
   .about__bio a { white-space: normal; }

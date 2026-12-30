@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import GameFooter from '../climb/GameFooter'
 import Awards from './Awards'
 import { card } from '../data/card'
@@ -9,29 +9,59 @@ import type { Project } from '../data/schema'
 import { Arrow, Hold, ProfileLinks } from './Ink'
 import RoleArt from './RoleArt'
 import Toolbox from './Toolbox'
-import { tap } from './soundEffects'
-import chalk from '../assets/img/about-chalk.webp'
-import friends from '../assets/img/about-friends.webp'
-import move from '../assets/img/about-move.webp'
+import { flip, tap } from './soundEffects'
+import gym from '../assets/img/about-gym.webp'
+import park from '../assets/img/about-park.webp'
+import selfie from '../assets/img/about-selfie.webp'
+import gymClip from '../assets/img/about-gym.mp4'
+import parkClip from '../assets/img/about-park.mp4'
+import selfieClip from '../assets/img/about-selfie.mp4'
 import './About.css'
 import './Contact.css'
 
 const stack = [
-  { src: move, alt: 'Reaching past the orange volumes on the wall' },
-  { src: friends, alt: 'Our group at the climbing gym' },
-  { src: chalk, alt: 'Waving with chalk on my hands' },
+  { src: gym, clip: gymClip, alt: 'With friends under the overhang at the climbing gym' },
+  { src: park, clip: parkClip, alt: 'Friends and a deer under the pines' },
+  { src: selfie, clip: selfieClip, alt: 'A group selfie with friends' },
 ]
 
 function Album() {
+  const album = useRef<HTMLButtonElement>(null)
   const [front, setFront] = useState(0)
+  const [visible, setVisible] = useState(false)
+
+  // Only load the front print. Play its paired capture once, then let the
+  // full-resolution still show until the next turn.
+  useEffect(() => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    let inView = false
+    const sync = () => setVisible(inView && !document.hidden && !motion.matches)
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = !!entry?.isIntersecting && entry.intersectionRatio >= .45
+      sync()
+    }, { threshold: .45 })
+    observer.observe(album.current!)
+    motion.addEventListener('change', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      observer.disconnect()
+      motion.removeEventListener('change', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [])
   return (
-    <button className="album" type="button" aria-label="Next photo" onClick={() => {
+    <button ref={album} className="album" type="button" aria-label="Next photo" onClick={() => {
       setFront((front + 1) % stack.length)
-      tap()
+      flip()
     }}>
-      {stack.map(({ src, alt }, index) => (
-        <img key={src} src={src} loading="lazy" width="600" height="750" alt={alt}
-          aria-hidden={index !== front} data-layer={(index - front + stack.length) % stack.length} />
+      {stack.map(({ src, alt, clip }, index) => (
+        <span key={src} className={src === selfie ? 'print wide' : 'print'}
+          aria-hidden={index !== front} data-layer={(index - front + stack.length) % stack.length}>
+          <img src={src} loading="lazy" alt={alt} />
+          {visible && index === front && <video muted playsInline autoPlay src={clip} aria-hidden="true"
+            onPlaying={event => event.currentTarget.classList.add('playing')}
+            onEnded={event => event.currentTarget.classList.remove('playing')} />}
+        </span>
       ))}
       <span><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.8" aria-hidden="true">
         <path d="M3 10h22l-6-6m10 18H7l6 6" />
@@ -49,7 +79,7 @@ function PaperPlane() {
 }
 
 function Experience() {
-  const [selected, setSelected] = useState(timeline[0]!.entry.id)
+  const [selected, setSelected] = useState(timeline[0]!.id)
   return (
     <section id="experience" className="chapter roles" aria-label="Experience">
       <div className="role-heading">
@@ -62,7 +92,7 @@ function Experience() {
         </div>
       </div>
       <div>
-        {timeline.map(({ entry }) => {
+        {timeline.map((entry) => {
           return (
             <article key={entry.id} onPointerEnter={event => {
               if (event.pointerType === 'mouse') setSelected(entry.id)
@@ -135,6 +165,7 @@ function CopyEmail() {
   async function copy() {
     try {
       await navigator.clipboard.writeText(card.email.label)
+      tap()
       setNotice('Copied!')
     } catch {
       const address = document.querySelector('.email')

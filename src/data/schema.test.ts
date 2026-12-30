@@ -26,12 +26,10 @@ const validProject = {
 
 const validEntry = {
   id: '2025-01',
-  monthLabel: 'January 2025',
   role: 'Mock Role',
   org: 'Test Co',
   date: 'January 2025 - Present',
   description: 'A mock experience entry used for testing.',
-  achievements: ['did a mock thing'],
   logo: 'github',
 }
 
@@ -41,7 +39,6 @@ const validAward = {
   host: 'Test University',
   date: '1 January 2025',
   team: 'Team Mock',
-  stage: 'Mock final',
   members: [{ name: 'Mock Person' }],
   projectTitle: 'Mock Project',
   story: 'A mock award used for testing.',
@@ -50,18 +47,6 @@ const validAward = {
   recapUrl: 'https://example.com/recap',
   recapLabel: 'Official results',
   coverage: { label: 'News', href: 'https://example.com/news' },
-  highlights: ['won a mock thing'],
-  partner: {
-    asset: 'mock-host',
-    label: 'Mock Host',
-    href: 'https://example.com/host',
-  },
-  productMark: {
-    asset: 'mock-project',
-    label: 'Mock Project',
-    href: null,
-  },
-  presentation: 'static' as const,
 }
 
 describe('awardSchema team credits', () => {
@@ -105,8 +90,8 @@ describe('experienceEntrySchema', () => {
     expect(experienceEntrySchema.safeParse(validEntry).success).toBe(true)
   })
 
-  it('rejects an entry with no achievements', () => {
-    expect(experienceEntrySchema.safeParse({ ...validEntry, achievements: [] }).success).toBe(false)
+  it('rejects an entry with a malformed date ID', () => {
+    expect(experienceEntrySchema.safeParse({ ...validEntry, id: '2026-13' }).success).toBe(false)
   })
 
   it('rejects an entry with an empty id', () => {
@@ -170,29 +155,19 @@ describe('awardSchema', () => {
     expect(awardSchema.safeParse({ ...validAward, members: [] }).success).toBe(false)
   })
 
-  it('rejects an award with no highlights', () => {
-    expect(awardSchema.safeParse({ ...validAward, highlights: [] }).success).toBe(false)
+  it('rejects an award with no summary', () => {
+    expect(awardSchema.safeParse({ ...validAward, summary: '' }).success).toBe(false)
   })
 
   it('rejects an award with an empty title', () => {
     expect(awardSchema.safeParse({ ...validAward, title: '' }).success).toBe(false)
   })
 
-  it('validates linked brands while permitting an intentionally static product mark', () => {
-    expect(awardSchema.safeParse(validAward).success).toBe(true)
+  it('rejects an invalid issuer link', () => {
     expect(awardSchema.safeParse({
       ...validAward,
-      partner: { ...validAward.partner, href: 'not a URL' },
+      issuer: { ...validAward.issuer, href: 'not a URL' },
     }).success).toBe(false)
-    expect(awardSchema.safeParse({
-      ...validAward,
-      productMark: { ...validAward.productMark, href: null },
-    }).success).toBe(true)
-  })
-
-  it('only accepts the supported physical dossier presentations', () => {
-    expect(awardSchema.safeParse({ ...validAward, presentation: 'pull-sheet' }).success).toBe(true)
-    expect(awardSchema.safeParse({ ...validAward, presentation: 'fade-up' }).success).toBe(false)
   })
 
   it('validates optional award photographs and personal lessons', () => {
@@ -201,7 +176,6 @@ describe('awardSchema', () => {
       photo: {
         asset: 'team-photo',
         alt: 'The team holding its award',
-        caption: 'Final pitching',
         width: 720,
         height: 960,
       },
