@@ -18,6 +18,7 @@
   letter-spacing: -.044em;
 }
 .contact .headline .grip { width: 1.05em; height: 1.05em; }
+.email { position: relative; display: inline-flex; vertical-align: middle; }
 .contact .email { margin-top: .42rem; font: 590 clamp(1.25rem, 1.9vw, 1.83rem)/1.25 var(--display); letter-spacing: -.02em; }
 .email button {
   display: inline-flex;

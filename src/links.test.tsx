@@ -22,6 +22,19 @@ function visit(hash: string) {
 it('opens Monara directly on a fresh visit', () => {
   visit('#projects/monara')
   expect(screen.getByRole('dialog', { name: 'Monara' })).toBeVisible()
+  expect(document.querySelector('[aria-label^="Copy link"]')).toBeNull()
+})
+
+it('puts each selected role and award in the address bar', async () => {
+  const user = userEvent.setup()
+  visit('#experience')
+  await user.click(screen.getByText('Solution Engineer Intern'))
+  expect(location.hash).toBe('#experience/interbio-2026')
+  const award = screen.getByRole('heading', { name: 'Best Presentation' }).closest('article')!
+  await user.click(within(award).getByRole('button', { name: 'Details' }))
+  expect(location.hash).toBe('#awards/best-presentation')
+  expect(screen.getByRole('link', { name: 'Ideaton Battle T-Fest' })).toHaveAttribute('href', '#awards/ideaton-battle-t-fest')
+  expect(screen.getByRole('link', { name: 'Play the climbing game' })).toHaveAttribute('href', '#climb')
 })
 
 it('reveals the extra projects behind a linked JagaRaga dialog', () => {

@@ -1,6 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
-import { fragment, projectId } from '../links'
-import CopyLink from './CopyLink'
+import { fragment } from '../links'
 import type { Project } from '../data/schema'
 import { techStackData } from '../data/skills'
 import { awardsData } from '../data/awards'
@@ -132,7 +131,6 @@ export default function ProjectDialog({ project, onClose }: ProjectDialogProps) 
     >
       <div className="project-dialog__bar">
         <h2 id={titleId} tabIndex={-1} aria-label={project.title}><ProjectMark name={project.image} />{title}</h2>
-        <CopyLink href={'#' + projectId(project)} label={project.title} />
         <button type="button" onClick={onClose} aria-label="Close project">
           <svg aria-hidden="true" width="52" height="52" viewBox="0 0 52 52">
             <path fill="currentColor" d="M50 25c0 13-10 24-25 25C12 51 2 44 2 29 2 14 14 3 32 2 44 1 50 10 50 25Z" />

@@ -1,5 +1,4 @@
 import { fragment, type Disclosures } from '../links'
-import CopyLink from './CopyLink'
 import { awardsData, earlierAwards } from '../data/awards'
 import { projectsData } from '../data/projects'
 import type { Award, Project } from '../data/schema'
@@ -64,7 +63,6 @@ function AwardRecord({ award, onSelect, disclosures }: AwardProps & { award: Awa
             aria-label={`View ${projectCardTitle(project.title)}`}>
             <ProjectMark name={project.image} /> {projectCardTitle(project.title)} <Arrow />
           </button>}
-          <CopyLink href={'#' + id} label={award.title} />
         </div>
         <div className="award__drawer" id={id + '-drawer'} inert={!expanded} aria-hidden={!expanded}>
           <div>
@@ -105,13 +103,12 @@ export default function Awards(props: AwardProps) {
         <article className="prize" key={award.event} id={fragment('awards', award.event)}>
           <Rosette />
           <h3>{award.title}</h3>
-          <div><strong>{award.event}</strong> · {award.date}
+          <div><strong><a href={'#' + fragment('awards', award.event)}>{award.event}</a></strong> · {award.date}
             <div>{award.organizers.map(org => <a key={org.asset} href={org.href ?? undefined} target="_blank" rel="noreferrer">
               <Organization name={org.asset} />{org.label}
             </a>)}</div>
           </div>
           <a href={award.coverage.href} target="_blank" rel="noreferrer"><Symbol name="press" />{award.coverage.label} <Arrow /></a>
-          <CopyLink href={'#' + fragment('awards', award.event)} label={award.event} />
         </article>
       ))}
     </section>

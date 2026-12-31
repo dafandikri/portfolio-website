@@ -25,6 +25,7 @@
 .project-dialog__bar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: clamp(.4rem, 1vw, .75rem);
   position: sticky;
   top: 0;

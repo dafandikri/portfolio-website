@@ -8,7 +8,7 @@ import { timeline } from '../data/timeline'
 import { projectsData } from '../data/projects'
 import type { Project } from '../data/schema'
 import { fragment, type Disclosures } from '../links'
-import CopyLink, { CopyEmail } from './CopyLink'
+import CopyEmail from './CopyEmail'
 import { Arrow, Hold, ProfileLinks } from './Ink'
 import { ProjectMark } from './Marks'
 import RoleArt from './RoleArt'
@@ -76,10 +76,10 @@ function Album() {
 
 type SelectProject = (project: Project) => void
 
-const roles = timeline.map(entry => {
-  const label = entry.org + ' ' + entry.id.slice(0, 4)
-  return { ...entry, label, anchor: fragment('experience', label) }
-})
+const roles = timeline.map(entry => ({
+  ...entry,
+  anchor: fragment('experience', entry.org + ' ' + entry.id.slice(0, 4)),
+}))
 const boulder = projectsData.find(project => project.image === 'boulder_project')
 const redesign = projectsData.find(project => project.image === 'interbio_project')
 
@@ -130,7 +130,6 @@ function Experience({ open, toggle, onSelect }: Disclosures & { onSelect: Select
                     </button>
                   )}
                   {entry.company && <a href={entry.company.href} target="_blank" rel="noreferrer">{entry.company.linkName ?? entry.company.name} <Arrow /></a>}
-                  <CopyLink href={'#' + entry.anchor} label={entry.label} />
                 </div>
               </div>
             </details>
@@ -192,7 +191,6 @@ export function Contact() {
               <path fillRule="evenodd" d="M4 4h5V2h4v2h4V2h4v2h5v4h2v5h2v8h-6v-2h-3v-3H9v3H6v2H0v-8h2V8h2ZM8 7v3H5v2h3v3h2v-3h3v-2h-3V7Zm10 4v3h3v-3zm4-4v3h3V7z" />
             </svg>Play
           </a>
-          <CopyLink href="#climb" label="Jakarta Climb" />
         </div>
       </div>
       <GameFooter />

@@ -25,7 +25,7 @@ To test offline play, visit the preview on localhost, let the game worker instal
 
 ## Share a detail
 
-Use the chain icon on a project, role, award or the footer game. [Monara](https://www.dafandikri.dev/#projects/monara) opens its demo, [InterBio](https://www.dafandikri.dev/#experience/interbio-2026) opens the 2026 internship and [Best Presentation](https://www.dafandikri.dev/#awards/best-presentation) opens the team credits. The [link helpers](src/links.ts) build these fragments from titles and employer names. Keep published links working when editing those labels.
+Open a project, expand a role or award, or choose Play in the footer. Copy the URL from the address bar. [Monara](https://www.dafandikri.dev/#projects/monara) opens its demo, [InterBio](https://www.dafandikri.dev/#experience/interbio-2026) opens the 2026 internship and [Best Presentation](https://www.dafandikri.dev/#awards/best-presentation) opens the team credits. The [link helpers](src/links.ts) build these fragments from titles and employer names. Keep published links working when editing those labels.
 
 ## Update the site
 

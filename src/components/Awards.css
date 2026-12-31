@@ -194,7 +194,8 @@
 .prize div div { gap: 0 1.25rem; }
 .prize .rosette { width: clamp(3rem, 4.6vw, 4.4rem); }
 .prize .organization { width: 1.55em; height: 1.55em; border-radius: .28rem; }
-.prize div a { font-size: 1rem; font-weight: 520; }
+.prize div div a { font-size: 1rem; font-weight: 520; }
+.prize strong a { font: inherit; letter-spacing: inherit; }
 .prize > a { margin-left: auto; }
 @media (min-width: 55rem) {
   .award[data-expanded="true"] .award__photo > span { aspect-ratio: .8; }
@@ -209,10 +210,8 @@
   .award__issuer { gap: .7rem; margin-block: 1rem; }
   .award__issuer .organization { width: 2.8em; height: 2.8em; }
   .award__actions { gap: .6rem 1.2rem; }
-  .award__actions > :last-child { margin-inline-start: 0; }
   .prize { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1rem; }
   .prize > div, .prize > a { grid-column: 2; }
-  .prize .copy-link { grid-area: 3 / 1; justify-self: center; }
   .prize > a { margin-left: 0; }
   .prize .rosette { align-self: start; grid-row: 1/3; }
 }
