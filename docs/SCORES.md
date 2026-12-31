@@ -1,13 +1,13 @@
 # Climbing game scores
 
-The footer, `/climb` and missing-page game use the same board. It loads alongside the game and refreshes every 30 seconds while visible and active. Polling pauses after two minutes of inactivity and resumes on interaction. Reading scores sets no cookie. The top ten appear publicly. Each player can also see their own best below tenth place.
+The footer, `/climb` and missing-page game use the same board. It loads alongside the game and refreshes every 30 seconds while visible and active. Polling pauses after two minutes of inactivity and resumes on interaction. The top ten appear publicly. Each player can also see their own best below tenth place.
 
 ## Player controls
 
 - **Public scores** starts on. Finishing a climb online posts its score under a random nickname when it beats the player's public record. Starting a climb, pausing and reopening the game do not publish anything. The local record is separate and is never uploaded on its own.
 - **Edit name** lets the player rename their public entry without beating the score. The new nickname appears on the board and stays with future updates in the same browser.
 - The game shows the confirmed public rank and best after a climb. On compact boards, the list scrolls to the player’s row and the arrow buttons page through the other scores.
-- Turning **Public scores** off before playing keeps new results private. Turning it off later also removes the entry from the board. The browser remembers this preference in local storage and applies it to other open tabs. Re-enabling sharing applies only to future climbs.
+- Turning **Public scores** off before playing keeps new results private. Shared entries stay until removed. To remove one, turn the switch off in the same browser before clearing cookies. The browser remembers this preference in local storage and applies it to other open tabs. Re-enabling sharing applies only to future climbs.
 - Players can climb offline. Offline results stay local after reconnection. If an online save fails, **Retry** resends that run’s score while the game is open. Refreshing the board checks for a successful save before offering another attempt.
 - If removal fails, keep the browser’s cookies and retry after reconnecting. The board will also attempt removal on the next successful refresh while sharing is off.
 
@@ -19,7 +19,9 @@ The footer, `/climb` and missing-page game use the same board. It loads alongsid
 
 ## Ownership and limits
 
-The browser receives a random, HttpOnly, SameSite=Strict cookie scoped to `/api/scores` on successful sharing. A digest of the cookie identifies the player's entry. The cookie and score expire 90 days after the last successful submission. Reading the board never extends this period. Expired entries are pruned before every read and write. Redis also expires the entire board after 90 days of inactivity. Clearing cookies loses control of the entry until it expires. The application records no IP addresses.
+The first successful submission sets a random, HttpOnly, SameSite=Strict cookie scoped to `/api/scores`. A digest of the cookie identifies the player’s entry. Successful submissions and reads that return the player’s own entry refresh the cookie for up to 400 days. Browsers may discard it sooner. Reading the board anonymously sets no cookie.
+
+Scores and nicknames do not expire. If the cookie expires or the player clears it, the entry remains and the player can no longer edit or remove it from the game. The application records no IP addresses.
 
 `POST` requires a same-origin JSON request with `{"name":"Dafa","score":18,"share":true}`. Nicknames accept 1–16 Unicode letters, numbers, spaces, periods, underscores and hyphens. Scores are integers from 1 to 9999. Up to six submissions per minute per player can change the nickname and raise the best. `DELETE` removes the player's entry and clears their cookie. Both requests return the same board shape as `GET`.
 

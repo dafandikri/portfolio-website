@@ -286,7 +286,7 @@ export default function Leaderboard({ best, result, onFeedback }: Props) {
         </form>
       )}
       <p id={id + '-help'} className="scores-help">
-        {sharing ? <>Scores post as <bdi>{name}</bdi> for 90 days. Turn off to remove.</>
+        {sharing ? <>Your best posts as <bdi>{name}</bdi> and stays until removed. Turn this off to remove it. You’ll need this browser’s cookie.</>
           : busy === 'DELETE' ? 'Removing your entry…' : 'New scores stay on this device.'}
       </p>
       {error && <p role="alert">

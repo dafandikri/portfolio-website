@@ -3,7 +3,7 @@ import { createServer, request as httpRequest } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import api, { handleScores, maxSubmissions, retentionSeconds, windowSeconds } from '../api/scores'
+import api, { handleScores, maxSubmissions, windowSeconds } from '../api/scores'
 import { localStore, scoreMiddleware } from './local-scores'
 
 const origin = 'https://portfolio.example'
@@ -49,7 +49,7 @@ describe('Score sharing', () => {
     expect(initial.headers.has('set-cookie')).toBe(false)
     expect(await initial.json()).toEqual({ scores: [], personal: null })
     const shared = await request('POST')
-    expect(shared.headers.get('set-cookie')).toMatch(/^climber=[a-f0-9]{64}; Max-Age=7776000; Path=\/api\/scores; HttpOnly; SameSite=Strict; Secure$/)
+    expect(shared.headers.get('set-cookie')).toMatch(/^climber=[a-f0-9]{64}; Max-Age=34560000; Path=\/api\/scores; HttpOnly; SameSite=Strict; Secure$/)
     const session = getCookie(shared)
     expect(await shared.json()).toEqual({ scores: [{ ...player, mine: true }], personal: player })
     const others = await request('GET', 'climber=bad')
@@ -138,24 +138,23 @@ describe('Score sharing', () => {
     expect(store).toHaveBeenCalledWith('', { method: 'GET' })
   })
 
-  it('expires each best and its owner cookie 90 days after the last successful share', async () => {
+  it('keeps public bests indefinitely and renews only a current owner’s cookie', async () => {
     const clock = vi.spyOn(Date, 'now').mockReturnValue(0)
-    const age = retentionSeconds * 1000
-    const a = getCookie(await request('POST'))
-    const b = getCookie(await request('POST'))
-    clock.mockReturnValue(age / 2)
-    const renewed = await request('POST', a, { ...payload, score: 1 })
-    expect(getCookie(renewed)).toBe(a)
-    expect(renewed.headers.get('set-cookie')).toContain('Max-Age=7776000')
-    clock.mockReturnValue(age - 1000)
-    const seen = await request('GET', b)
-    expect(seen.headers.has('set-cookie')).toBe(false)
-    expect((await seen.json()).scores).toHaveLength(2)
-    clock.mockReturnValue(age)
-    expect(await (await request('GET', b)).json()).toEqual({ scores: [{ ...player, mine: false }], personal: null })
-    clock.mockReturnValue(age * 1.5)
-    const fresh = await request('POST', a, { ...payload, score: 2 })
-    expect((await fresh.json()).personal.score).toBe(2)
+    const owner = getCookie(await request('POST'))
+    clock.mockReturnValue(89 * 86400000)
+    const seen = await request('GET', owner)
+    expect(getCookie(seen)).toBe(owner)
+    expect(seen.headers.get('set-cookie')).toContain('Max-Age=34560000')
+    clock.mockReturnValue(4000 * 86400000)
+    const publicView = await request('GET')
+    expect(publicView.headers.has('set-cookie')).toBe(false)
+    expect(await publicView.json()).toEqual({ scores: [{ ...player, mine: false }], personal: null })
+    const lower = await request('POST', owner, { ...payload, score: 1 })
+    expect((await lower.json()).personal).toEqual(player)
+    await request('DELETE', owner)
+    const stale = await request('GET', owner)
+    expect(stale.headers.has('set-cookie')).toBe(false)
+    expect(await stale.json()).toEqual({ scores: [], personal: null })
   })
 
   it('returns ten ranked players and a private personal result for players off the board', async () => {

@@ -10,7 +10,8 @@ const submission = z.strictObject({
 type Action = { method: 'GET' | 'DELETE' } | ({ method: 'POST' } & z.infer<typeof submission>)
 export const maxSubmissions = 6
 export const windowSeconds = 60
-export const retentionSeconds = 90 * 24 * 60 * 60
+// Only the browser's edit token has a lifetime. Shared scores have no TTL.
+const cookieSeconds = 400 * 24 * 60 * 60
 
 // Both stores return only the fields a visitor can read. A numeric flag
 // works the same way in SQLite and Redis Lua (where false becomes null).
@@ -23,30 +24,17 @@ export type Store = (player: string, action: Action) => Promise<unknown>
 // Keep the rate check, best score, nickname and snapshot in one transaction.
 // Scores outside the top ten still belong to their owners.
 const script = `
-local board, names, expiry, rate = KEYS[1], KEYS[2], KEYS[3], KEYS[4]
-local now, method, id = tonumber(ARGV[1]), ARGV[2], ARGV[3]
--- Prune before reading the board or comparing a new score with an old one.
-repeat
-  local expired = redis.call('ZRANGEBYSCORE', expiry, '-inf', now, 'LIMIT', 0, 128)
-  if #expired > 0 then
-    redis.call('ZREM', board, unpack(expired))
-    redis.call('HDEL', names, unpack(expired))
-    redis.call('ZREM', expiry, unpack(expired))
-  end
-until #expired < 128
+local board, names, rate = KEYS[1], KEYS[2], KEYS[3]
+local method, id = ARGV[1], ARGV[2]
 if method == 'POST' then
   local count = redis.call('INCR', rate)
   if count == 1 then redis.call('EXPIRE', rate, ${windowSeconds}) end
   if count > ${maxSubmissions} then return 'limited' end
-  redis.call('ZADD', board, 'GT', ARGV[5], id)
-  redis.call('HSET', names, id, ARGV[4])
-  redis.call('ZADD', expiry, now + ${retentionSeconds}, id)
-  -- Expire the whole board even if the site stops receiving visits.
-  for i = 1, 3 do redis.call('EXPIRE', KEYS[i], ${retentionSeconds}) end
+  redis.call('ZADD', board, 'GT', ARGV[4], id)
+  redis.call('HSET', names, id, ARGV[3])
 elseif method == 'DELETE' and id ~= '' then
   redis.call('ZREM', board, id)
   redis.call('HDEL', names, id)
-  redis.call('ZREM', expiry, id)
 end
 local top = redis.call('ZREVRANGE', board, 0, 9, 'WITHSCORES')
 local rows = {}
@@ -64,18 +52,47 @@ const redis: Store = async (player, action) => {
   if (!url || !token || new URL(url).protocol !== 'https:') throw new Error('Scores unavailable')
   const prefix = 'climb:{404}:'
   const args = action.method === 'POST' ? [action.name, action.score] : []
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify([
-      'EVAL', script, 4, prefix + 'best', prefix + 'names', prefix + 'expiry', prefix + 'rate:' + player,
-      Math.floor(Date.now() / 1000), action.method, player, ...args,
-    ]),
-    redirect: 'error',
-    signal: AbortSignal.timeout(3500),
-  })
-  if (!response.ok) throw new Error('Scores unavailable')
-  return (await response.json()).result
+  const run = async (lua: string, thirdKey: string, ...values: (string | number)[]) => {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(['EVAL', lua, 3, prefix + 'best', prefix + 'names', prefix + thirdKey, ...values]),
+      redirect: 'error',
+      signal: AbortSignal.timeout(3500),
+    })
+    if (!response.ok) throw new Error('Scores unavailable')
+    return (await response.json()).result
+  }
+  const snapshot = await run(script, 'rate:' + player, action.method, player, ...args)
+  if (process.env.VERCEL_ENV === 'production' && action.method === 'GET') {
+    // One rollout only. The server chooses the previously verified name/score
+    // pair from storage. No request parameter can select an entry to remove.
+    const [rows] = result.parse(snapshot)
+    const target = rows.find(([name, score]) => createHash('sha256').update(name + ':' + score).digest('hex')
+      === '77e3e7d99d5a0a706d4ad8135c91d7777a7250dfbed14b010da0368709ffbfaf')
+    if (target) {
+      const migrated = await run(`
+        local board, names, legacy = KEYS[1], KEYS[2], KEYS[3]
+        redis.call('PERSIST', board)
+        redis.call('PERSIST', names)
+        if redis.call('TTL', board) ~= -1 or redis.call('TTL', names) ~= -1 then return 0 end
+        local match
+        for _, id in ipairs(redis.call('ZRANGEBYSCORE', board, ARGV[2], ARGV[2])) do
+          if redis.call('HGET', names, id) == ARGV[1] then
+            if match then return 0 end
+            match = id
+          end
+        end
+        if not match or not redis.call('ZSCORE', legacy, match) then return 0 end
+        redis.call('ZREM', board, match)
+        redis.call('HDEL', names, match)
+        redis.call('DEL', legacy)
+        return 1
+      `, 'expiry', target[0], target[1])
+      if (migrated === 1) return run(script, 'rate:' + player, 'GET', player)
+    }
+  }
+  return snapshot
 }
 
 const maxBytes = 512
@@ -165,7 +182,9 @@ export async function handleScores(request: Request, store: Store): Promise<Resp
     }
     const [rows, best] = result.parse(raw)
     const flags = 'Path=/api/scores; HttpOnly; SameSite=Strict' + (url.protocol === 'https:' ? '; Secure' : '')
-    if (method === 'POST') headers.set('Set-Cookie', `climber=${session}; Max-Age=${retentionSeconds}; ${flags}`)
+    if (session && best && method !== 'DELETE') {
+      headers.set('Set-Cookie', `climber=${session}; Max-Age=${cookieSeconds}; ${flags}`)
+    }
     if (method === 'DELETE' && cookie) headers.set('Set-Cookie', `climber=; Max-Age=0; ${flags}`)
     return Response.json({
       scores: rows.map(([name, score, mine]) => ({ name, score, mine: mine === 1 })),

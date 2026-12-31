@@ -3,7 +3,7 @@ import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { Readable } from 'node:stream'
 import type { Connect, Plugin } from 'vite'
-import { handleScores, maxSubmissions, retentionSeconds, windowSeconds, type Store } from '../api/scores.ts'
+import { handleScores, maxSubmissions, windowSeconds, type Store } from '../api/scores.ts'
 
 // Keep even the local database outside Vite's served project directory.
 const localFile = join(homedir(), '.cache', 'dafandikri-portfolio', 'scores.sqlite')
@@ -20,21 +20,21 @@ export function localStore(file: string): Store {
       db.exec(`
         PRAGMA busy_timeout = 1000;
         CREATE TABLE IF NOT EXISTS scores (
-          player TEXT PRIMARY KEY, name TEXT, score INTEGER, until INTEGER, posts INTEGER, expires INTEGER
+          player TEXT PRIMARY KEY, name TEXT, score INTEGER, until INTEGER, posts INTEGER
         );
         BEGIN IMMEDIATE;
       `)
-      const now = Math.floor(Date.now() / 1000)
-      db.prepare('DELETE FROM scores WHERE expires <= ?').run(now)
       if (action.method === 'POST') {
+        const now = Math.floor(Date.now() / 1000)
+        // Older databases have an extra nullable expires column.
         const change = db.prepare(`
-          INSERT INTO scores VALUES (?, ?, ?, ?, 1, ?)
+          INSERT INTO scores (player, name, score, until, posts) VALUES (?, ?, ?, ?, 1)
           ON CONFLICT(player) DO UPDATE SET
-            name = excluded.name, score = max(score, excluded.score), expires = excluded.expires,
+            name = excluded.name, score = max(score, excluded.score),
             posts = CASE WHEN until <= ? THEN 1 ELSE posts + 1 END,
             until = CASE WHEN until <= ? THEN excluded.until ELSE until END
           WHERE until <= ? OR posts < ?
-        `).run(player, action.name, action.score, now + windowSeconds, now + retentionSeconds, now, now, now, maxSubmissions)
+        `).run(player, action.name, action.score, now + windowSeconds, now, now, now, maxSubmissions)
         if (!change.changes) return 'limited'
       } else if (action.method === 'DELETE') {
         db.prepare('DELETE FROM scores WHERE player = ?').run(player)
