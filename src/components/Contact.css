@@ -18,40 +18,27 @@
   letter-spacing: -.044em;
 }
 .contact .headline .grip { width: 1.05em; height: 1.05em; }
-.contact__email { display: flex; align-items: center; margin-top: .42em; }
-.email {
+.contact .email { margin-top: .42rem; font: 590 clamp(1.25rem, 1.9vw, 1.83rem)/1.25 var(--display); letter-spacing: -.02em; }
+.email button {
   display: inline-flex;
   align-items: center;
-  font: 590 clamp(1.25rem, 1.9vw, 1.83rem)/1.25 var(--display);
-  color: var(--accent);
-  letter-spacing: -.02em;
+  gap: .42em;
   min-height: 44px;
+  color: var(--accent);
+  font-weight: 640;
+  letter-spacing: inherit;
   transition: color .2s;
 }
-.email svg { width: .88em; margin-right: .4em; transition: transform .45s var(--spring); }
-.email:is(:hover,:focus-visible) svg { transform: translate(15%, -22%) rotate(10deg); }
-.email:hover { color: #2148dc; }
-.copy-email {
-  display: grid;
-  position: relative;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--muted);
-}
-.copy-email svg { width: 1.16em; transition: rotate .32s var(--spring); }
-.copy-email:hover svg { color: var(--accent); rotate: 12deg; }
-.copy-email span { position: absolute; }
-.copy-email span:not(:empty) {
-  bottom: 100%;
-  background: var(--ink);
-  color: var(--paper);
-  padding: .25em .7em;
-  border-radius: .5em;
-  font-weight: 650;
-  font-size: .88rem;
-  white-space: nowrap;
-  animation: rise-in .24s var(--ease);
+.email button span { -webkit-user-select: text; user-select: text; }
+.email button svg { width: .92em; height: .92em; transition: transform .3s var(--spring); }
+.email button:is(:hover, :focus-visible) { color: #2148dc; }
+.email button:is(:hover, :focus-visible) svg { transform: rotate(-9deg) scale(1.1); }
+.email:has([role="status"]:not(:empty)) button svg {
+  color: white;
+  background: #08775d;
+  border-radius: 50%;
+  padding: .12em;
+  transform: scale(1.18);
 }
 .contact__links {
   display: flex;
@@ -97,6 +84,5 @@
   .contact__links { gap: .32rem; font-size: clamp(.8rem, 3.6vw, 1rem); }
   .contact__links a { padding-inline: 0; flex: 1 1 auto; min-height: 44px; }
   .contact__links .profile-icon { display: none; }
-  .email { font-size: min(5.9vw, 1.42rem); }
-  .copy-email span { right: 0; }
+  .contact .email { font-size: min(5.6vw, 1.42rem); }
 }

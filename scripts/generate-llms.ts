@@ -116,7 +116,7 @@ const structured = {
   url: `${ORIGIN}/`,
   image: `${ORIGIN}/profile.png`,
   jobTitle: card.role,
-  email: 'mailto:dafandikri@gmail.com',
+  email: card.email,
   homeLocation: { '@type': 'Place', name: 'Jakarta, Indonesia' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: card.affiliation.name },
   award: [

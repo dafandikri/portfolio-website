@@ -61,7 +61,7 @@ export const cardSchema = z.object({
   role: text,
   affiliation: z.object({ name: text, detail: text }),
   linkedin: contactSchema,
-  email: contactSchema,
+  email: z.email(),
 })
 export type Card = z.infer<typeof cardSchema>
 

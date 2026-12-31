@@ -79,11 +79,17 @@ describe('Portfolio', () => {
     const experience = screen.getByRole('region', { name: 'Experience' })
     expect(experience.querySelectorAll(`a[href="${resumeUrl}"]`)).toHaveLength(1)
     expect(within(experience).getByRole('link', { name: 'View résumé' }).closest('article')).toBeNull()
-    const email = within(experience).getByRole('link', { name: 'Let’s talk' })
-    expect(email).toHaveAttribute('href', expect.stringMatching(/^mailto:/))
-    await user.click(screen.getByRole('button', { name: 'Copy email address' }))
-    expect('mailto:' + await navigator.clipboard.readText()).toBe(email.getAttribute('href'))
-    expect(screen.getByText('Copied!')).toBeVisible()
+    const address = 'dafandikri@gmail.com'
+    const footer = screen.getByRole('contentinfo')
+    for (const region of [experience, footer]) {
+      const email = within(region).getByRole('button', { name: 'Copy email address ' + address })
+      expect(email).toHaveTextContent(address)
+      expect(email.closest('a')).toBeNull()
+      await user.click(email)
+      expect(await navigator.clipboard.readText()).toBe(address)
+      expect(within(region).getByText('Email copied')).toHaveAttribute('role', 'status')
+    }
+    expect(document.querySelector('a[href^="mailto:"]')).toBeNull()
   })
 
   it('loads the game in the same footer when the section approaches', async () => {

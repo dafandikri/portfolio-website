@@ -7,7 +7,7 @@ import Organization from './Organization'
 import { timeline } from '../data/timeline'
 import type { Project } from '../data/schema'
 import { fragment, type Disclosures } from '../links'
-import CopyLink from './CopyLink'
+import CopyLink, { CopyEmail } from './CopyLink'
 import { Arrow, Hold, ProfileLinks } from './Ink'
 import RoleArt from './RoleArt'
 import Toolbox from './Toolbox'
@@ -72,14 +72,6 @@ function Album() {
   )
 }
 
-function PaperPlane() {
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <path fill="currentColor" d="M1 22 63 2 43 63 29 37 52 13 25 33Z" />
-    </svg>
-  )
-}
-
 function Experience({ open, toggle }: Disclosures) {
   const [selected, setSelected] = useState(timeline[0]!.id)
   return (
@@ -89,7 +81,7 @@ function Experience({ open, toggle }: Disclosures) {
         <RoleArt id={selected} />
         <div className="role-invite">
           <p>Have a role in mind?</p>
-          <a href={card.email.href ?? undefined}>Let’s talk <PaperPlane /></a>
+          <CopyEmail address={card.email} />
           <a href={resumeUrl} target="_blank" rel="noreferrer">View résumé <Arrow /></a>
         </div>
       </div>
@@ -164,47 +156,13 @@ export default function About({ onSelect, disclosures }: { onSelect: SelectProje
   )
 }
 
-function CopyEmail() {
-  const [notice, setNotice] = useState('')
-  useEffect(() => {
-    if (!notice) return
-    const timer = window.setTimeout(() => setNotice(''), 2000)
-    return () => window.clearTimeout(timer)
-  }, [notice])
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(card.email.label)
-      tap()
-      setNotice('Copied!')
-    } catch {
-      const address = document.querySelector('.email')
-      if (address) window.getSelection()?.selectAllChildren(address)
-      setNotice('Copy manually')
-    }
-  }
-
-  return (
-    <button className="copy-email" type="button" aria-label="Copy email address" onClick={copy}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {notice === 'Copied!' ? <path d="m4 12 5 5L20 6" /> :
-          <path d="M8 10a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2zM4 16H3V3h13v1" />}
-      </svg>
-      <span role="status">{notice}</span>
-    </button>
-  )
-}
-
 export function Contact() {
   return (
     <footer id="contact" className="chapter">
       <div className="contact">
         <div>
           <h2 className="headline">Say hello<Hold shape={0} color={2} /></h2>
-          <div className="contact__email">
-            <a className="email" href={card.email.href ?? undefined}><PaperPlane />{card.email.label}</a>
-            <CopyEmail />
-          </div>
+          <CopyEmail address={card.email} />
         </div>
         <div className="contact__links">
           <ProfileLinks />

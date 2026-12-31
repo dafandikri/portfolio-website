@@ -1,4 +1,4 @@
-import { email, linkedin } from './contact'
+import { linkedin } from './contact'
 import type { Card } from './schema'
 
 export const card: Card = {
@@ -8,6 +8,6 @@ export const card: Card = {
     name: 'Universitas Indonesia',
     detail: 'Majoring in Computer Science',
   },
-  email,
+  email: 'dafandikri@gmail.com',
   linkedin,
 }

@@ -18,7 +18,7 @@ export function PencilCircle() {
 }
 
 export function ProfileLinks() {
-  return contact.filter(line => line.role !== 'Email').map(({ role, href }) => (
+  return contact.map(({ role, href }) => (
     <a key={role} href={href} target="_blank" rel="noreferrer">
       <svg className="profile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         {role === 'Resume' ? (

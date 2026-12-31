@@ -164,9 +164,6 @@
 .role-invite { margin-top: clamp(3rem, 6vw, 6rem); display: flex; align-items: center; flex-wrap: wrap; column-gap: 1.5rem; }
 .role-invite p { width: 100%; font: 720 clamp(1.5rem, 2.1vw, 2.15rem)/1.25 var(--display); letter-spacing: -.035em; }
 .role-invite a { display: inline-flex; min-height: 44px; align-items: center; gap: .3em; font-weight: 670; }
-.role-invite a:first-of-type { color: var(--accent); }
-.role-invite a:first-of-type svg { width: 1em; transition: transform .4s var(--spring); }
-.role-invite a:first-of-type:is(:hover, :focus-visible) svg { transform: translate(25%, -20%) rotate(10deg); }
 .role-invite a:hover { color: #2148dc; }
 .role-art { margin-top: 3.5rem; font: 540 1rem/1.1 var(--body); }
 .role-art figcaption { display: flex; align-items: center; gap: .48em; color: var(--muted); margin-bottom: .65em; }
