@@ -1,13 +1,15 @@
-import { useId, useLayoutEffect, useRef } from 'react'
-import { projectId } from '../links'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { fragment, projectId } from '../links'
 import CopyLink from './CopyLink'
 import type { Project } from '../data/schema'
 import { techStackData } from '../data/skills'
 import { awardsData } from '../data/awards'
 import { toolLogo } from './tools'
 import Organization from './Organization'
+import ProjectFeatures from './ProjectFeatures'
 import { ProjectMark } from './Marks'
 import { Arrow } from './Ink'
+import { tap } from './soundEffects'
 import { projectMedia, type ProjectMedia } from './projectMedia'
 import './ProjectDialog.css'
 
@@ -50,41 +52,46 @@ function ProjectLink({ href, children }: { href: string; children: string }) {
   )
 }
 
-function ProjectScreen({ media, project }: { media: ProjectMedia; project: Project }) {
-  const still = media.kind === 'image'
-  const archive = project.image === 'interbio_project'
-  if (!still && media.youtubeId) {
-    return (
-      <figure className="project-dialog__screen">
+function LivePortfolio({ label }: { label: string }) {
+  const [step, setStep] = useState(0)
+  const replies = [label, 'You’re on it!', 'Still here.', 'Déjà vu?']
+  return (
+    <button className="live-portfolio" type="button" data-here={step > 0}
+      onClick={() => { setStep(current => (current + 1) % replies.length); tap() }}>
+      <span aria-live="polite">{replies[step]}</span>
+      {step === 0 ? <Arrow /> : (
+        <svg key={step} width="21" height="21" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10.5" />
+          <path d="M7.5 14c1.8 4.4 7.2 4.4 9 0M8.5 8.5v1.4m5.5-.2q1.5-2 3 0" />
+        </svg>
+      )}
+    </button>
+  )
+}
+
+function ProjectScreen({ media }: { media: ProjectMedia }) {
+  return (
+    <figure className="project-dialog__screen">
+      {media.kind === 'image' ? (
+        <img src={media.src} alt={media.alt} />
+      ) : 'youtubeId' in media ? (
         <iframe title={media.label} allowFullScreen loading="lazy"
           allow="encrypted-media; picture-in-picture"
           referrerPolicy="strict-origin-when-cross-origin"
           src={`https://www.youtube-nocookie.com/embed/${media.youtubeId}?playsinline=1&rel=0`}
         />
-        <figcaption>Demo by Praya<ProjectLink href={media.src}>Watch on YouTube</ProjectLink></figcaption>
-      </figure>
-    )
-  }
-  return (
-    <figure className="project-dialog__screen">
-      {still ? (
-        <img src={media.src} alt={media.alt} />
       ) : (
         <video
           controls
           playsInline
           preload="none"
-          src={media.detailSrc ?? media.src}
+          src={media.src}
           poster={media.poster}
           aria-label={media.label}
         />
       )}
-      <figcaption>
-        {still ? 'Product still' : archive ? '2024 walkthrough' : 'Walkthrough'}
-        <ProjectLink href={media.src}>
-          {still ? 'Full image' : media.detailSrc ? 'HD launch film' : 'Open video'}
-        </ProjectLink>
-      </figcaption>
+      {'youtubeId' in media && <figcaption>Narrated by Praya</figcaption>}
     </figure>
   )
 }
@@ -95,6 +102,7 @@ export default function ProjectDialog({ project, onClose }: ProjectDialogProps) 
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const media = projectMedia(project.image)
+  const [title, longName] = project.title.split(' — ')
   const award = awardsData.find(item => item.projectTitle === project.title)
   const coverage = award?.coverage
   const references = project.references ?? []
@@ -123,7 +131,7 @@ export default function ProjectDialog({ project, onClose }: ProjectDialogProps) 
       }}
     >
       <div className="project-dialog__bar">
-        <h2 id={titleId} tabIndex={-1}><ProjectMark name={project.image} />{project.title}</h2>
+        <h2 id={titleId} tabIndex={-1} aria-label={project.title}><ProjectMark name={project.image} />{title}</h2>
         <CopyLink href={'#' + projectId(project)} label={project.title} />
         <button type="button" onClick={onClose} aria-label="Close project">
           <svg aria-hidden="true" width="52" height="52" viewBox="0 0 52 52">
@@ -133,42 +141,48 @@ export default function ProjectDialog({ project, onClose }: ProjectDialogProps) 
         </button>
       </div>
       <div className="project-dialog__sheet">
-        <p className="project-dialog__context">{project.year} · {project.context}
-          {project.liveLabel === 'Private deployment' && ' · Private deployment'}
+        <p className="project-dialog__context">
+          <span>{project.year}</span> {project.context}
+          {project.liveLabel === 'Private deployment' && <span>
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <rect x="3.5" y="8" width="13" height="10" rx="2" />
+              <path d="M6.5 8V6a3.5 3.5 0 1 1 7 0v2M10 12v2" />
+            </svg>
+            Private deployment
+          </span>}
         </p>
         <div className="project-dialog__intro">
-          {media && <ProjectScreen media={media} project={project} />}
+          {media && <ProjectScreen media={media} />}
           <div>
+            <h3>{longName ?? project.subtitle}</h3>
             <p>{project.description}</p>
             <TechStack tools={project.techStack} />
-            {project.liveLabel !== 'Private deployment' && <div className="project-dialog__links">
-              {project.liveLink !== '#' ? (
+            {(project.liveLink !== '#' || project.repoLink !== '#') && <div className="project-dialog__links">
+              {project.image === 'portfolio_project' ? (
+                <LivePortfolio label={project.liveLabel} />
+              ) : project.liveLink !== '#' ? (
                 <ProjectLink href={project.liveLink}>{project.liveLabel}</ProjectLink>
-              ) : (
-                <span>{project.liveLabel === 'Unavailable' ? 'Live site unavailable' : project.liveLabel}</span>
-              )}
+              ) : null}
               {project.repoLink !== '#' && <ProjectLink href={project.repoLink}>Source code</ProjectLink>}
             </div>}
           </div>
         </div>
-        {award && <a className="project-dialog__result" href={award.recapUrl} target="_blank" rel="noreferrer">
-          <Organization name={award.issuer.asset} />
-          <span><strong>{award.title}</strong><span>{award.event}</span></span>
-          <span>{award.recapLabel} <Arrow /></span>
-        </a>}
-        <details className="disclosure">
-          <summary>Project details <span className="plus" aria-hidden="true" /></summary>
-          <ol>
-            {project.features.map((feature) => <li key={feature}>{feature}</li>)}
-          </ol>
-          {sources.length > 0 && (
-            <div className="evidence">
-              {sources.map(ref => ref.href.startsWith('/#')
-                ? <a key={ref.href} href={ref.href.slice(1)}>{ref.label} <Arrow /></a>
-                : <ProjectLink key={ref.href} href={ref.href}>{ref.label}</ProjectLink>)}
-            </div>
-          )}
-        </details>
+        <ProjectFeatures features={project.features} />
+        {award && <div className="project-dialog__result">
+          <a href={'#' + fragment('awards', award.title)}>
+            <Organization name={award.issuer.asset} />
+            <span><strong>{award.title}</strong>{award.event}</span>
+            <Arrow />
+          </a>
+          <ProjectLink href={award.recapUrl}>{award.recapLabel}</ProjectLink>
+        </div>}
+        {sources.length > 0 && (
+          <div className="evidence">
+            {sources.map(ref => ref.href.startsWith('/#')
+              ? <a key={ref.href} href={ref.href.slice(1)}>{ref.label} <Arrow /></a>
+              : <ProjectLink key={ref.href} href={ref.href}>{ref.label}</ProjectLink>)}
+          </div>
+        )}
       </div>
     </dialog>
   )

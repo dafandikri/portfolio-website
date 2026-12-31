@@ -15,28 +15,26 @@ import bursawatchProjectPoster from '../assets/img/bursawatch_project_poster.web
 
 export type ProjectMedia =
   | { kind: 'image'; src: string; alt: string }
-  | { kind: 'video'; src: string; previewSrc: string; detailSrc?: string; poster: string; label: string; youtubeId?: string }
-
-const monaraDemo = 'NkF_SbO0Zng'
+  | ({ kind: 'video'; previewSrc: string; poster: string; label: string } & (
+    { src: string } | { youtubeId: string }
+  ))
 
 /**
  * Media stays separate from portfolio copy so replacing a still with an MP4 or
  * WebM leaves project data unchanged. Cards play the light preview on hover.
- * The dialog plays the full recording and links to the original when available.
+ * The dialog plays the full recording in place.
  */
 const PROJECT_MEDIA: Readonly<Record<string, ProjectMedia>> = {
   bursawatch_project: {
     kind: 'video',
     src: '/bursawatch-launch.mp4',
     previewSrc: '/bursawatch-preview.mp4',
-    detailSrc: '/bursawatch-walkthrough.mp4',
     poster: bursawatchProjectPoster,
     label: 'Bursawatch launch: Indonesian market news, analyst plans and operator workspace',
   },
   monara_project: {
     kind: 'video',
-    src: `https://youtu.be/${monaraDemo}`,
-    youtubeId: monaraDemo,
+    youtubeId: 'NkF_SbO0Zng',
     previewSrc: '/monara-preview.mp4',
     poster: monaraProjectPoster,
     label: 'Monara demo narrated by Praya',

@@ -34,5 +34,4 @@
 }
 .project-dialog__bar .copy-link { margin-inline-start: auto; }
 .project-dialog__bar .copy-link [role="status"] { top: calc(100% + .4rem); bottom: auto; }
-.role__body a + .copy-link { margin-inline-start: .7rem; }
 .contact__links .copy-link:last-child [role="status"] { right: 0; }

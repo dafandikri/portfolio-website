@@ -207,13 +207,14 @@ describe('Portfolio', () => {
     }
     await user.click(within(screen.getByRole('region', { name: 'Selected work' })).getByText('Bursawatch'))
     const dialog = screen.getByRole('dialog', { name: 'Bursawatch' })
+    expect(within(work).getByRole('button', { name: /^Bursawatch —/ }))
+      .toHaveAccessibleDescription('Favorite Finalist at Jakarta AI Connect')
     expect(dialog.querySelector('video')).toHaveAttribute('preload', 'none')
-    await user.click(screen.getByText('Project details'))
-    expect(within(dialog).getByRole('list')).toBeVisible()
+    expect(within(dialog).getByRole('list', { name: 'Project details' })).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Close project' }))
     await user.click(screen.getByText('See more projects'))
     await user.click(screen.getByText('JagaRaga'))
-    expect(screen.getByRole('dialog', { name: 'JagaRaga' })).toHaveTextContent('Live site unavailable')
+    expect(screen.getByRole('dialog', { name: 'JagaRaga' })).toHaveTextContent('Workplace wellness app')
   })
 
   it('supports legacy section links, team credits and navigation from an award to its project', async () => {
@@ -230,13 +231,16 @@ describe('Portfolio', () => {
       window.dispatchEvent(new HashChangeEvent('hashchange'))
     })
     expect(document.getElementById('awards')).toBeVisible()
-    expect(screen.getByText('Tech Wizard Award')).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Tech Wizard Award' })).toBeVisible()
     expect(screen.getByText('Ideaton Battle T-Fest')).toBeVisible()
-    const result = screen.getByText('Favorite Finalist').closest('article')!
+    const photos = document.querySelectorAll('#awards figure img')
+    expect(photos).toHaveLength(3)
+    photos.forEach(photo => expect(photo.closest('a')).toBeNull())
+    const result = screen.getByRole('heading', { name: 'Favorite Finalist' }).closest('article')!
     expect(within(result).getByRole('link', { name: /Telkom AI Connect/ })).toHaveAttribute('href', expect.stringContaining('vritimes.com'))
     await user.click(within(result).getByText('Details'))
     expect(within(result).getByText('Daffa Abhipraya Putra')).toBeVisible()
-    const talk = screen.getByText('Best Presentation').closest('article')!
+    const talk = screen.getByRole('heading', { name: 'Best Presentation' }).closest('article')!
     await user.click(within(talk).getByText('Details'))
     expect(screen.getByRole('link', { name: /I Made Indra/ })).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'View Talk-Active' }))

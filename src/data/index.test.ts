@@ -88,7 +88,7 @@ describe('awards', () => {
     // The separation this site is built on: a project describes the product,
     // an award describes the competition. Enforced, not just intended.
     for (const project of projects) {
-      const copy = `${project.description} ${project.context} ${project.features.join(' ')}`
+      const copy = [project.description, project.context, ...project.features.flatMap(f => [f.title, f.text])].join(' ')
       expect(copy).not.toMatch(/hackathon|RISTEK|best presentation|favorite finalist|tech wizard award/i)
     }
   })

@@ -47,6 +47,20 @@ it('distinguishes the 2026 InterBio role from the 2024 internship', () => {
   const open = experience.querySelectorAll('details[open]')
   expect(open).toHaveLength(1)
   expect(open[0]).toHaveTextContent('Solution Engineer Intern')
+  expect(open[0]).toHaveTextContent('Report refresh time')
+  expect(open[0]).toHaveTextContent('≈3 min')
+})
+
+it('connects the biography and the 2024 role to their in-page projects', async () => {
+  const user = userEvent.setup()
+  visit('#experience/interbio-2024')
+  const bio = within(screen.getByRole('region', { name: 'About' }))
+  expect(bio.getByRole('link', { name: 'InterBio' })).toHaveAttribute('href', '#experience/interbio-2026')
+  await user.click(screen.getByRole('button', { name: 'View my redesign' }))
+  expect(screen.getByRole('dialog', { name: 'Interbio.id Website' })).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Close project' }))
+  await user.click(bio.getByRole('button', { name: 'Boulder Coach' }))
+  expect(screen.getByRole('dialog', { name: 'Boulder Coach' })).toBeVisible()
 })
 
 it('scrolls to the game and loads the wall without waiting for an intersection at #climb', async () => {

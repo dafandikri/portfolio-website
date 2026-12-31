@@ -14,12 +14,11 @@ For maintainers with access to `absolutepraya/bursawatch-engine`, the portfolio 
 
 ## Media
 
-The [project icon](../../src/assets/img/favicon/bursawatch.svg) uses the original Signal Fold avatar from `web-config/public/brand/bursawatch-avatar.svg`. The [media registry](../../src/components/projectMedia.ts) maps three exports of Erdafa’s supplied `launch-video_2026-10-08_08-08-06.mp4`.
+The [project icon](../../src/assets/img/favicon/bursawatch.svg) uses the original Signal Fold avatar from `web-config/public/brand/bursawatch-avatar.svg`. The [media registry](../../src/components/projectMedia.ts) maps two exports of Erdafa’s supplied `launch-video_2026-10-08_08-08-06.mp4`.
 
 | File under `public/` | Use | Source |
 | --- | --- | --- |
 | `bursawatch-preview.mp4` | Silent 720p gallery loop | 25.4–41.0 seconds |
-| `bursawatch-walkthrough.mp4` | 720p dialog video with audio | From 0.3 seconds |
-| `bursawatch-launch.mp4` | 1080p HD link with audio | From 0.3 seconds |
+| `bursawatch-launch.mp4` | 1080p dialog video with audio | From 0.3 seconds |
 
 The [poster](../../src/assets/img/bursawatch_project_poster.webp) uses the preview’s first frame. The [gallery still](../../src/assets/img/bursawatch_project_landscape.webp) comes from 37.7 seconds into the source.

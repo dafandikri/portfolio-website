@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { projectsData } from '../data/projects'
+import { awardsData } from '../data/awards'
 import type { Project } from '../data/schema'
 import { projectId } from '../links'
 import { projectCardTitle, projectMedia } from './projectMedia'
-import { ProjectMark } from './Marks'
+import { ProjectMark, Rosette } from './Marks'
 import { Arrow, Hold } from './Ink'
 import { tap } from './soundEffects'
 import './Work.css'
@@ -20,6 +21,7 @@ interface WorkProps {
 
 function ProjectPrint({ project, onSelect }: WorkProps & { project: Project }) {
   const media = projectMedia(project.image)
+  const award = awardsData.find(item => item.projectTitle === project.title)
   const still = stills[`../assets/img/${project.image}_landscape.webp`] ?? (media?.kind === 'video' ? media.poster : undefined)
   const [preview, setPreview] = useState(false)
   const [ready, setReady] = useState(false)
@@ -38,6 +40,7 @@ function ProjectPrint({ project, onSelect }: WorkProps & { project: Project }) {
   return (
     <button className="project-print" id={projectId(project)} type="button" aria-haspopup="dialog" data-art={project.image}
       aria-label={`${projectCardTitle(project.title)} — ${project.subtitle}`}
+      aria-description={award && `${award.title} at ${award.event}`}
       onPointerEnter={event => { if (event.pointerType === 'mouse') start() }}
       onPointerLeave={stop} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) start() }}
       onBlur={stop} onClick={() => { stop(); onSelect(project) }}>
@@ -45,6 +48,9 @@ function ProjectPrint({ project, onSelect }: WorkProps & { project: Project }) {
         <img alt="" src={still} loading="lazy" />
         {preview && media?.kind === 'video' && <video className={ready ? 'playing' : undefined}
           src={media.previewSrc} aria-hidden="true" autoPlay muted loop playsInline onPlaying={() => setReady(true)} />}
+      </span>}
+      {award && <span className="work-award" data-issuer={award.issuer.asset} aria-hidden="true">
+        <span>{award.title}</span><Rosette name={project.image} />
       </span>}
       <ProjectMark name={project.image} />
       <span className="project-label">

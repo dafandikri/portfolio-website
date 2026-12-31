@@ -17,7 +17,7 @@ const validProject = {
   context: 'Independent build',
   description: 'A mock project used for testing.',
   image: '',
-  features: ['mock feature one'],
+  features: [{ icon: 'code', title: 'Mock feature', text: 'Mock detail.' }],
   techStack: ['react'],
   liveLink: '#',
   liveLabel: 'Unavailable',
@@ -72,6 +72,11 @@ describe('projectSchema', () => {
 
   it('rejects a project with no features', () => {
     expect(projectSchema.safeParse({ ...validProject, features: [] }).success).toBe(false)
+  })
+
+  it('rejects unknown illustrations before a project can ship with an empty icon', () => {
+    const features = [{ ...validProject.features[0], icon: 'missing' }]
+    expect(projectSchema.safeParse({ ...validProject, features }).success).toBe(false)
   })
 
   it('rejects a project with no techStack', () => {

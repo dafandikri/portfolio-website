@@ -13,10 +13,9 @@ describe('project media registry', () => {
       kind: 'video',
       src: '/bursawatch-launch.mp4',
       previewSrc: '/bursawatch-preview.mp4',
-      detailSrc: '/bursawatch-walkthrough.mp4',
     })
     expect(sira?.kind).toBe('video')
-    expect(sira?.src).toBe('/sira-promo-2k-60fps.mp4')
+    expect(sira).toHaveProperty('src', '/sira-promo-2k-60fps.mp4')
     expect(sira).toHaveProperty('previewSrc', '/sira-preview.mp4')
     expect(boulder).toMatchObject({
       kind: 'video',

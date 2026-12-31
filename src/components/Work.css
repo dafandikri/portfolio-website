@@ -14,7 +14,28 @@
   width: 100%;
   gap: 1rem;
 }
-.gallery .project-print { grid-column: span 5; }
+.gallery .project-print { grid-column: span 5; position: relative; }
+.work-award {
+  position: absolute;
+  top: -.95rem;
+  right: .75rem;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  rotate: 4deg;
+  transition: rotate .44s var(--spring);
+}
+.work-award .rosette { width: clamp(2.7rem, 4.5vw, 4.2rem); rotate: 7deg; }
+.work-award > span {
+  background: var(--stamp);
+  padding: .38em 1.8em .38em .9em;
+  margin: 0 -1.45em .55em 0;
+  border-radius: 2rem;
+  font: 700 clamp(.84rem, 1.1vw, 1rem)/1.2 var(--display);
+  letter-spacing: -.02em;
+}
+.project-print:is(:hover, :focus-visible) .work-award { rotate: -2deg; }
+.project-print:is(:hover, :focus-visible) .rosette { rotate: -12deg; }
 .gallery .project-print:nth-child(4n+1), .gallery .project-print:nth-child(4n) {
   grid-column: span 7;
 }

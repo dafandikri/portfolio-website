@@ -5,6 +5,13 @@ import { z } from 'zod'
 const text = z.string().min(1)
 const link = z.object({ label: text, href: text })
 
+const feature = z.object({
+  icon: z.enum(['search', 'chart', 'sliders', 'receipt', 'wallet', 'play', 'message',
+    'timer', 'gauge', 'bell', 'calendar', 'shield', 'cube', 'code', 'pin']),
+  title: text,
+  text,
+})
+
 export const projectSchema = z.object({
   title: text,
   year: text,
@@ -13,7 +20,7 @@ export const projectSchema = z.object({
   context: text,
   description: text,
   image: z.string(), // Empty for projects without a preview.
-  features: z.array(text).min(1),
+  features: z.array(feature).min(1),
   techStack: z.array(text).min(1),
   liveLink: text,
   liveLabel: text,

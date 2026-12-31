@@ -12,6 +12,8 @@ export function Masthead() {
       <nav aria-label="Main" onClick={event => { if ((event.target as Element).closest('a')) tap() }}>
         <a href="#projects">Work<PencilCircle /></a>
         <a href="#about">About<PencilCircle /></a>
+        <a href="#experience">Experience<PencilCircle /></a>
+        <a href="#awards">Awards<PencilCircle /></a>
         <a href="#contact">Contact<PencilCircle /></a>
         <Sound />
       </nav>

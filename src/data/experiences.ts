@@ -10,7 +10,7 @@ export const experiencesData: Experiences = {
         org: 'InterBio',
         date: 'June 2026 - Present',
         description:
-          'I moved reporting off the live e-KTP database. A pipeline from MySQL to ClickHouse now refreshes reports in about three minutes, down from four hours.',
+          'I built a pipeline from MySQL to ClickHouse so reports could run without querying the live e-KTP database.',
         logo: 'totm-technologies',
         company: {
           name: 'InterBio Technologies',
@@ -24,7 +24,7 @@ export const experiencesData: Experiences = {
         org: 'Systatum',
         date: 'January 2026 - February 2026',
         description:
-          'I built the services behind a web app in Crystal, using the Marten framework.',
+          'I built the REST APIs behind a web app using Crystal and the Marten framework.',
         logo: 'systatum',
         company: {
           name: 'Systatum',
@@ -41,7 +41,7 @@ export const experiencesData: Experiences = {
         org: 'Kementrans',
         date: 'July 2025 - August 2025',
         description:
-          'Two other interns and I automated training evaluations and certificate delivery with Google Forms, Sheets and Slides. Our scripts made the admin process 75% faster.',
+          'Two other interns and I connected Google Forms, Sheets and Slides to automate training evaluations and certificate delivery.',
         logo: 'kementrans',
         company: {
           name: 'Kementerian Transmigrasi RI',
@@ -70,7 +70,7 @@ export const experiencesData: Experiences = {
         org: 'InterBio',
         date: 'June 2024 - August 2024',
         description:
-          'I redesigned interbio.id in WordPress and trained the communications team to publish updates. The relaunched site passed an independent security test with no critical findings.',
+          'I redesigned interbio.id in WordPress and taught the communications team to publish updates on their own.',
         logo: 'interbio',
         company: {
           name: 'InterBio Technologies',

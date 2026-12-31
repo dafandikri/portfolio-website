@@ -15,40 +15,40 @@
 7 featured projects and 5 more, 6 roles across 4 years.
 
 ### Bursawatch
-I built the website and operator dashboard for Bursawatch, a Discord service that turns Indonesian market news into short briefs. Editors can trace a brief back to the original report or find out why a scheduled post failed.
+I built the website and editor dashboard for a Discord service that turns Indonesian market news into short, sourced briefs.
 Built with: nextjs, typescript, react, supabase, python, fastapi.
 Links: https://bursawatch.abhipraya.dev/
 
 ### Monara
-Monara brings bank emails, e-wallet payments and receipts sent over WhatsApp into one spending journal. I built the mobile budget and transaction review screens, where people can check a purchase before it affects their daily budget.
+I built the mobile screens where people review receipts and see what they can still spend today. Monara pulls purchases from bank emails, e-wallets and WhatsApp.
 [My contributions](https://github.com/ZoeMohamed/Monara/commits/main/?author=dafandikri)
 Built with: nextjs, typescript, react, supabase, cloudflare.
 Links: https://monara-finance.vercel.app/demo · https://github.com/ZoeMohamed/Monara
 
 ### Talk-Active
-I led a team of five building a bilingual speech coach. Students rehearse a pitch or interview against a rubric, then answer a follow-up question about the weakest part of their argument.
+I led the team that built Talk-Active, a bilingual speech coach. It asks students to defend the weakest part of a practice pitch or interview answer.
 Built with: nextjs, typescript, react, postgresql, playwright.
 Links: https://talk-active-id.vercel.app · https://github.com/dafandikri/talk-active
 
 ### SIRA — Smart Invoice Reminder AI
-I built payment flows, an audit trail and rule-based risk scoring for a finance team tracking overdue invoices. I cut invoice lookup time from 217 ms to 18 ms.
+I built payment tracking, an audit trail and risk scoring for NashTa’s finance team. I cut invoice lookup time from 217 ms to 18 ms.
 [Team write-up](https://blog.abhipraya.dev/ppl/part-a/teamwork-tools/)
 [Deployment notes](https://blog.abhipraya.dev/ppl/part-b/s2w2-code-review/#mr-109--bluegreen-deployment-erdafa)
 Built with: python, fastapi, react, postgresql, tailwind, gitlab.
 
 ### Boulder Coach
-I built an offline training planner for V4–V6 climbers. It adjusts the next session using recent training load, performance and how the climber feels that day.
+I built an offline training planner for V4–V6 climbers. It adjusts each session to recent training, performance and how the climber feels that day.
 Built with: nextjs, typescript, react, tailwind, playwright, vitest.
 Links: https://boulder-coach-gamma.vercel.app · https://github.com/dafandikri/boulder-coach
 
 ### Portfolio Website
-I built this portfolio around my climbing footage and interactive 3D holds. Scroll through the page or tap a hold to set it in motion.
+I turned my climbing footage into a portfolio you can play with. Tap a hold to send it tumbling, or try the climbing game at the foot of the page.
 [Play Jakarta Climb](https://dafandikri.dev/#climb)
 Built with: react, typescript, three, cannon-es, vitest, github.
 Links: https://dafandikri.dev · https://github.com/dafandikri/portfolio-website
 
 ### Interbio.id Website
-I redesigned and relaunched Interbio’s website on WordPress in 2024. The walkthrough preserves my version. Interbio has since launched a new site.
+I redesigned and relaunched InterBio’s website in 2024. The walkthrough shows the version I built, which InterBio has since replaced.
 Built with: wordpress, figma, github.
 Links: https://interbio.id
 
@@ -61,7 +61,7 @@ Links: https://interbio.id
   [Finalist list](https://cs.ui.ac.id/2026/09/01/ristek-hackaton-2026-build-innovate-impact/)
   Huge shoutout to our mentor, [I Made Indra Mahaarta](https://id.linkedin.com/in/indramhrt)! He helped us decide what to build and how to present it.
   Team roster: [Sultan Ibnu Mansiz](https://id.linkedin.com/in/sultanibnumansiz), [Farrel Athalla Muljawan](https://id.linkedin.com/in/farrel-muljawan-ba8161289), [Erdafa Andikri](https://www.linkedin.com/in/dafandikri/), [Ivan Jehuda Angi](https://id.linkedin.com/in/ivan-jehuda-angi), [Abhiseka Susanto](https://id.linkedin.com/in/abhiseka-susanto).
-- **Tech Wizard Award**, PPL x Propensi 2026, Fakultas Ilmu Komputer, Universitas Indonesia, 4 June 2026. Won with SIRA — Smart Invoice Reminder AI as Kelompok C2 (9 members). PPL is the software engineering project course at Fasilkom UI: one client, one semester, one system you actually have to hand over. Nine of us built SIRA as Kelompok C2 and took the Tech Wizard Award at the exhibition that closes it.
+- **Tech Wizard Award**, PPL x Propensi 2026, Fakultas Ilmu Komputer, Universitas Indonesia, 4 June 2026. Won with SIRA — Smart Invoice Reminder AI as Kelompok C2 (9 members). In our software engineering course, we spent one semester building SIRA to help the finance team follow up on overdue invoices.
   [Official results](https://cs.ui.ac.id/2026/06/22/ppl-x-propensi-exhibition-2026-from-academic-projects-to-real-world-impact/) · [Daffa’s review of my deployment work](https://blog.abhipraya.dev/ppl/part-b/s2w2-code-review/#mr-109--bluegreen-deployment-erdafa)
 - **1st Place**, Ideaton Battle T-Fest, 2022. Technology business proposal and pitch. [Event coverage](https://fliphtml5.com/ccsjy/lrje/Majalah_Al_Azhar_Edisi_320_-_HAMKA%2C_Islam_dan_Pancasila/27/)
 

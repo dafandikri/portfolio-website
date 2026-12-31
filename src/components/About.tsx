@@ -5,10 +5,12 @@ import { card } from '../data/card'
 import { resumeUrl } from '../data/contact'
 import Organization from './Organization'
 import { timeline } from '../data/timeline'
+import { projectsData } from '../data/projects'
 import type { Project } from '../data/schema'
 import { fragment, type Disclosures } from '../links'
 import CopyLink, { CopyEmail } from './CopyLink'
 import { Arrow, Hold, ProfileLinks } from './Ink'
+import { ProjectMark } from './Marks'
 import RoleArt from './RoleArt'
 import Toolbox from './Toolbox'
 import { flip, tap } from './soundEffects'
@@ -72,13 +74,24 @@ function Album() {
   )
 }
 
-function Experience({ open, toggle }: Disclosures) {
-  const [selected, setSelected] = useState(timeline[0]!.id)
+type SelectProject = (project: Project) => void
+
+const roles = timeline.map(entry => {
+  const label = entry.org + ' ' + entry.id.slice(0, 4)
+  return { ...entry, label, anchor: fragment('experience', label) }
+})
+const boulder = projectsData.find(project => project.image === 'boulder_project')
+const redesign = projectsData.find(project => project.image === 'interbio_project')
+
+function Experience({ open, toggle, onSelect }: Disclosures & { onSelect: SelectProject }) {
+  const [preview, setPreview] = useState<string>()
+  const active = open.filter(id => id.startsWith('experience/')).at(-1)
+  const selected = roles.find(role => role.anchor === active)?.id ?? preview ?? roles[0]!.id
   return (
     <section id="experience" className="chapter roles" aria-label="Experience">
       <div className="role-heading">
         <h2 className="headline" aria-label="Experience">Experience<Hold shape={4} color={0} /></h2>
-        <RoleArt id={selected} />
+        <RoleArt id={selected} decorative />
         <div className="role-invite">
           <p>Have a role in mind?</p>
           <CopyEmail address={card.email} />
@@ -86,41 +99,47 @@ function Experience({ open, toggle }: Disclosures) {
         </div>
       </div>
       <div>
-        {timeline.map((entry) => {
-          const label = entry.org + ' ' + entry.id.slice(0, 4)
-          const id = fragment('experience', label)
-          return (
-            <article key={entry.id} id={id} onPointerEnter={event => {
-              if (event.pointerType === 'mouse') setSelected(entry.id)
-            }} onFocus={() => setSelected(entry.id)}>
-              <details className="disclosure role" open={open.includes(id)}>
-                <summary onClick={event => {
-                  event.preventDefault()
-                  setSelected(entry.id)
-                  toggle(id)
-                  tap()
-                }}>
-                  <Organization name={entry.logo} />
-                  <span><strong>{entry.org}</strong>{entry.role}</span>
-                  <time>{entry.date.replace(' - ', ' – ').replace(/([A-Za-z]{3})[a-z]+ (?=\d)/g, '$1 ')}</time>
-                  <span className="plus" aria-hidden="true" />
-                </summary>
-                <div className="role__body">
-                  <RoleArt id={entry.id} />
-                  <p>{entry.description}</p>
+        {roles.map(entry => (
+          <article key={entry.id} id={entry.anchor} onPointerEnter={event => {
+            if (event.pointerType === 'mouse') setPreview(entry.id)
+          }} onFocus={() => setPreview(entry.id)}>
+            <details className="disclosure role" open={open.includes(entry.anchor)}>
+              <summary onClick={event => {
+                event.preventDefault()
+                toggle(entry.anchor)
+                tap()
+              }}>
+                <Organization name={entry.logo} />
+                <span><strong>{entry.org}</strong>{entry.role}</span>
+                <time className={entry.date.endsWith('Present') ? 'current-role' : undefined}>
+                  {entry.date.replace(' - ', ' – ').replace(/([A-Za-z]{3})[a-z]+ (?=\d)/g, '$1 ')}
+                </time>
+                <span className="plus" aria-hidden="true" />
+              </summary>
+              <div className="role__body" data-selected={selected === entry.id}>
+                <RoleArt id={entry.id} />
+                <p>{entry.description}</p>
+                <div className="role__actions">
+                  {entry.id === '2024-06' && redesign && (
+                    <button type="button" aria-haspopup="dialog" onClick={() => onSelect(redesign)}>
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.8" />
+                        <path d="M10 7.5v9l7-4.5Z" fill="currentColor" />
+                      </svg>
+                      View my redesign
+                    </button>
+                  )}
                   {entry.company && <a href={entry.company.href} target="_blank" rel="noreferrer">{entry.company.linkName ?? entry.company.name} <Arrow /></a>}
-                  <CopyLink href={'#' + id} label={label} />
+                  <CopyLink href={'#' + entry.anchor} label={entry.label} />
                 </div>
-              </details>
-            </article>
-          )
-        })}
+              </div>
+            </details>
+          </article>
+        ))}
       </div>
     </section>
   )
 }
-
-type SelectProject = (project: Project) => void
 
 export default function About({ onSelect, disclosures }: { onSelect: SelectProject; disclosures: Disclosures }) {
   return (
@@ -136,8 +155,10 @@ export default function About({ onSelect, disclosures }: { onSelect: SelectProje
           </div>
           <div className="about__bio">
             <h2 className="headline">About me<Hold shape={5} color={4} /></h2>
-            <p>I study computer science at <a href="https://cs.ui.ac.id/" target="_blank" rel="noreferrer"><Organization name="fasilkom" />{card.affiliation.name}</a> and build data pipelines at <a href="#experience"><Organization name="totm-technologies" />InterBio</a>.</p>
-            <p>After class, I’m usually trying a new route at the climbing gym or logging films on <a href="https://letterboxd.com/dafandikri/" target="_blank" rel="noreferrer">
+            <p>I study computer science at <a href="https://cs.ui.ac.id/" target="_blank" rel="noreferrer"><Organization name="fasilkom" />{card.affiliation.name}</a> and build data pipelines at <a href="#experience/interbio-2026"><Organization name="totm-technologies" />InterBio</a>.</p>
+            <p>Off campus, I climb with friends{boulder && <>, work on <button type="button" aria-haspopup="dialog" onClick={() => onSelect(boulder)}>
+              <ProjectMark name={boulder.image} />{boulder.title}
+            </button></>} and log films on <a href="https://letterboxd.com/dafandikri/" target="_blank" rel="noreferrer">
               <svg className="letterboxd" viewBox="0 0 56 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="11" fill="#ff8000" /><circle cx="28" cy="12" r="11" fill="#00e054" />
                 <circle cx="44" cy="12" r="11" fill="#40bcf4" />
@@ -146,7 +167,7 @@ export default function About({ onSelect, disclosures }: { onSelect: SelectProje
           </div>
         </div>
       </section>
-      <Experience {...disclosures} />
+      <Experience {...disclosures} onSelect={onSelect} />
       <Awards onSelect={onSelect} disclosures={disclosures} />
       <section id="skills" className="chapter" aria-label="Skills and tools">
         <h2 className="headline">Skills &amp; tools<Hold shape={6} color={3} /></h2>

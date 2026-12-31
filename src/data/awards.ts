@@ -18,7 +18,7 @@ export const awardsData: Award[] = [
     date: '8 December 2026',
     team: 'Bursawatch',
     issuer: { asset: 'telkom', label: 'Telkom Indonesia', href: 'https://www.telkom.co.id/' },
-    summary: 'Bursawatch was one of 10 finalists selected from 274 entries.',
+    summary: 'I built the website and dashboard for Bursawatch, one of 10 finalists selected from 274 entries.',
     recapLabel: 'Official results',
     members: [
       { name: card.name, linkedin: card.linkedin.href },
@@ -36,9 +36,9 @@ export const awardsData: Award[] = [
       focusY: 50,
     },
     lesson: {
-      title: 'How I revised the pitch',
+      title: 'How I opened the pitch',
       body:
-        'I rewrote our opening for AI Connect to ask where Indonesian investors could find stock market news they could trust.',
+        'I asked where Indonesian investors could find market news they could trust. Our Discord briefs link each story back to its source.',
     },
   },
   {
@@ -74,9 +74,9 @@ export const awardsData: Award[] = [
       focusY: 62,
     },
     lesson: {
-      title: 'What we missed',
+      title: 'What I’d rehearse next',
       body:
-        'We rehearsed every click of the demo. Next time I’d give our market estimates just as much attention, especially TAM, SAM and SOM.',
+        'We rehearsed every click of the demo. Next time I’d give just as much attention to explaining our market estimates.',
     },
   },
   {
@@ -86,7 +86,7 @@ export const awardsData: Award[] = [
     date: '4 June 2026',
     team: 'Kelompok C2',
     issuer: { asset: 'fasilkom', label: 'Fasilkom UI', href: 'https://cs.ui.ac.id/' },
-    summary: 'Our team won for SIRA, a system that helps finance teams follow up on overdue invoices.',
+    summary: 'I cut invoice lookup time in SIRA from 217 ms to 18 ms for NashTa Group’s finance team.',
     recapLabel: 'Official results',
     coverage: {
       label: 'Daffa’s review of my deployment work',
@@ -96,7 +96,7 @@ export const awardsData: Award[] = [
     teamSize: 9,
     projectTitle: 'SIRA — Smart Invoice Reminder AI',
     story:
-      'PPL is the software engineering project course at Fasilkom UI: one client, one semester, one system you actually have to hand over. Nine of us built SIRA as Kelompok C2 and took the Tech Wizard Award at the exhibition that closes it.',
+      'In our software engineering course, we spent one semester building SIRA to help the finance team follow up on overdue invoices.',
     photo: {
       asset: 'team-sira-tech-wizard',
       alt: 'Kelompok C2 holding the Proyek Perangkat Lunak award certificate for SIRA at the PPL x Propensi exhibition',
@@ -104,9 +104,9 @@ export const awardsData: Award[] = [
       height: 960,
     },
     lesson: {
-      title: 'What carried it',
+      title: 'Handing SIRA over',
       body:
-        'NashTa Group needed to keep SIRA running after the semester ended. We spent the handover on tests, code reviews and deployment instructions.',
+        'We walked through the tests, code reviews and deployment instructions so the client could keep SIRA running after our course ended.',
     },
   },
 ]
