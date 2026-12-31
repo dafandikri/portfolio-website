@@ -21,11 +21,9 @@ export function makeRenderer(canvas: HTMLCanvasElement) {
     path.closePath()
     return { ...hold, path }
   })
-  let ratio = 1
   return {
     domElement: canvas,
-    setPixelRatio(value: number) { ratio = value },
-    setSize(width: number, height: number) {
+    setDrawingBufferSize(width: number, height: number, ratio: number) {
       canvas.width = width * ratio
       canvas.height = height * ratio
     },

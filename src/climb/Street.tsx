@@ -81,7 +81,7 @@ export default function Street({ score, paused }: { score: number; paused: boole
               data-gym={(cheer + milestone) % 2}>Allez!</span>}
           </div>
           <div className="city__east" />
-          <div className="city__cart">
+          <div className="city__cart" data-running={running}>
             {sate && <span className="shout" aria-hidden="true" onAnimationEnd={() => setSate(false)}>Sate!</span>}
           </div>
         </div>

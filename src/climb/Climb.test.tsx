@@ -104,13 +104,16 @@ it('alternates gym cheers and stops street calls when the scene leaves view', ()
   const observers = stubIntersectionObserver()
   const { container } = render(<Climb missing={false} embedded />)
   const street = container.querySelector('.city__blocks')!
+  const cart = street.querySelector('.city__cart')!
   const observer = observers.find(item => item.observed.has(street))!
   act(() => observer.trigger(street, true))
   act(() => observer.trigger(street, false))
+  expect(cart).toHaveAttribute('data-running', 'false')
   act(() => { vi.advanceTimersByTime(31000) })
   expect(screen.queryByText('Allez!')).toBeNull()
   expect(screen.queryByText('Sate!')).toBeNull()
   act(() => observer.trigger(street, true))
+  expect(cart).toHaveAttribute('data-running', 'true')
   const firstGym = screen.getByText('Allez!').dataset.gym
   act(() => { vi.advanceTimersByTime(9500) })
   expect(screen.getByText('Sate!')).toBeInTheDocument()

@@ -1,4 +1,6 @@
 import { useId, useLayoutEffect, useRef } from 'react'
+import { projectId } from '../links'
+import CopyLink from './CopyLink'
 import type { Project } from '../data/schema'
 import { techStackData } from '../data/skills'
 import { awardsData } from '../data/awards'
@@ -51,6 +53,18 @@ function ProjectLink({ href, children }: { href: string; children: string }) {
 function ProjectScreen({ media, project }: { media: ProjectMedia; project: Project }) {
   const still = media.kind === 'image'
   const archive = project.image === 'interbio_project'
+  if (!still && media.youtubeId) {
+    return (
+      <figure className="project-dialog__screen">
+        <iframe title={media.label} allowFullScreen loading="lazy"
+          allow="encrypted-media; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
+          src={`https://www.youtube-nocookie.com/embed/${media.youtubeId}?playsinline=1&rel=0`}
+        />
+        <figcaption>Demo by Praya<ProjectLink href={media.src}>Watch on YouTube</ProjectLink></figcaption>
+      </figure>
+    )
+  }
   return (
     <figure className="project-dialog__screen">
       {still ? (
@@ -66,9 +80,7 @@ function ProjectScreen({ media, project }: { media: ProjectMedia; project: Proje
         />
       )}
       <figcaption>
-        {project.image === 'monara_project' ? (
-          <ProjectLink href="https://youtu.be/NkF_SbO0Zng">Demo by Praya</ProjectLink>
-        ) : still ? 'Product still' : archive ? '2024 walkthrough' : 'Walkthrough'}
+        {still ? 'Product still' : archive ? '2024 walkthrough' : 'Walkthrough'}
         <ProjectLink href={media.src}>
           {still ? 'Full image' : media.detailSrc ? 'HD launch film' : 'Open video'}
         </ProjectLink>
@@ -111,7 +123,8 @@ export default function ProjectDialog({ project, onClose }: ProjectDialogProps) 
       }}
     >
       <div className="project-dialog__bar">
-        <h2 id={titleId}><ProjectMark name={project.image} />{project.title}</h2>
+        <h2 id={titleId} tabIndex={-1}><ProjectMark name={project.image} />{project.title}</h2>
+        <CopyLink href={'#' + projectId(project)} label={project.title} />
         <button type="button" onClick={onClose} aria-label="Close project">
           <svg aria-hidden="true" width="52" height="52" viewBox="0 0 52 52">
             <path fill="currentColor" d="M50 25c0 13-10 24-25 25C12 51 2 44 2 29 2 14 14 3 32 2 44 1 50 10 50 25Z" />
@@ -151,7 +164,7 @@ export default function ProjectDialog({ project, onClose }: ProjectDialogProps) 
           {sources.length > 0 && (
             <div className="evidence">
               {sources.map(ref => ref.href.startsWith('/#')
-                ? <a key={ref.href} href={ref.href.slice(1)} onClick={onClose}>{ref.label} <Arrow /></a>
+                ? <a key={ref.href} href={ref.href.slice(1)}>{ref.label} <Arrow /></a>
                 : <ProjectLink key={ref.href} href={ref.href}>{ref.label}</ProjectLink>)}
             </div>
           )}

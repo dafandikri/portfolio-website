@@ -40,18 +40,20 @@ export function mountHolds(root: HTMLElement) {
   function hold(kind: number, color: number, radius: number) {
     const mesh = new Mesh(shapes[kind], [resin[color]!, recess, bolt])
     mesh.scale.setScalar(radius)
-    scene.add(mesh)
     return mesh
   }
 
   // Derive the camera from the actual bounds, including when the canvas
   // changes from a frame around the film to a full-viewport overlay.
+  let buffer: { width: number; height: number; ratio: number } | undefined
   function size(dropping: boolean) {
     const width = canvas.clientWidth
     const height = Math.max(1, canvas.clientHeight)
     const aspect = width / height
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, dropping ? 1.35 : 2))
-    renderer.setSize(width, height, false)
+    const ratio = Math.min(window.devicePixelRatio, dropping ? 1.35 : 2)
+    if (buffer?.width === width && buffer.height === height && buffer.ratio === ratio) return aspect
+    buffer = { width, height, ratio }
+    renderer.setDrawingBufferSize(width, height, ratio)
     camera.left = -5 * aspect
     camera.right = 5 * aspect
     camera.updateProjectionMatrix()
@@ -73,6 +75,7 @@ export function mountHolds(root: HTMLElement) {
     mesh.rotation.set(rotation[0]!, rotation[1]!, rotation[2]!)
     return mesh
   })
+  scene.add(...grips)
   const poses = grips.map(grip => grip.rotation.clone())
   const render = () => renderer.render(scene, camera)
 
@@ -144,12 +147,10 @@ export function mountHolds(root: HTMLElement) {
     }
   }
 
-  function beginCrossing() {
-    cancelAnimationFrame(frame)
-    crossing = true
-    document.body.append(wipe)
-    intro.classList.add('departing')
-    work.classList.add('arriving')
+  // The scroll drop has a fixed seed. Reuse its meshes and recorded poses
+  // until layout changes, but start a fresh sound track on each crossing.
+  let recording: ReturnType<typeof recordCrossing> | undefined
+  function recordCrossing(aspect: number) {
     const unit = 10 / innerHeight
     const starts = mounts.map((button, i) => {
       const box = button.getBoundingClientRect()
@@ -161,14 +162,27 @@ export function mountHolds(root: HTMLElement) {
       }
     })
     let seed = 1747
-    const simulation = makeDrop(expand(), heights, () => {
+    const simulation = makeDrop(aspect, heights, () => {
       seed = seed * 16807 % 2147483647
       return seed / 2147483647
     }, starts)
-    const sample = recordDrop(simulation)
-    const playContacts = contacts(simulation)
     const pieces = simulation.items.map(({ kind, radius }, i) =>
       hold(kind, starts[i]?.color ?? (i * 3 + kind) % colors.length, radius))
+    return { simulation, pieces, sample: recordDrop(simulation) }
+  }
+
+  function beginCrossing() {
+    cancelAnimationFrame(frame)
+    crossing = true
+    document.body.append(wipe)
+    intro.classList.add('departing')
+    work.classList.add('arriving')
+    const aspect = expand()
+    recording ??= recordCrossing(aspect)
+    const { simulation, pieces, sample } = recording
+    const playContacts = contacts(simulation)
+    scene.add(...pieces)
+    let previous: Float32Array | undefined
     return {
       seek(p: number) {
         // The wave covers the cut from the portrait to the first row of work.
@@ -187,6 +201,8 @@ export function mountHolds(root: HTMLElement) {
         work.style.opacity = String(clamp((p - .28) * 10))
         wipe.style.translate = '0 ' + (100 * (clamp(p / .37) + clamp((p - .37) / .47) - 1)) + '%'
         const poses = sample(p * .89)
+        if (poses === previous) return
+        previous = poses
         playContacts(Math.round(p * .89 * 150))
         pieces.forEach((mesh, i) => {
           mesh.position.fromArray(poses, i * 7)
@@ -243,6 +259,7 @@ export function mountHolds(root: HTMLElement) {
     }).filter(({ y, radius }) => y + radius > -5 && y - radius < 5)
     const simulation = makeDrop(expand(), heights, Math.random, starts)
     const pieces = simulation.items.map(({ kind, radius }, i) => hold(kind, starts[i]?.color ?? (i * 3 + kind) % colors.length, radius))
+    scene.add(...pieces)
     const playContacts = contacts(simulation)
     let start: number | undefined
     function animate(now: number) {
@@ -273,6 +290,7 @@ export function mountHolds(root: HTMLElement) {
   function reflow() {
     transition?.end()
     transition = undefined
+    recording = undefined
     measure()
     layout()
     scrollFrame()
@@ -332,7 +350,7 @@ export function mountHolds(root: HTMLElement) {
       stamp.last = p
       if (!stageRenderer) {
         stageRenderer = makeRenderer(document.createElement('canvas'))
-        stageRenderer.setSize(256, 256)
+        stageRenderer.setDrawingBufferSize(256, 256, 1)
       }
       const turn = Math.max(0, p - .53)
       mesh.rotation.set(.25 + .36 * Math.sin(6 * p), .3 * Math.cos(6 * p) + 5 * turn, (p - .5) * 1.9 + turn * 4.3 - .3)

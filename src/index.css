@@ -71,10 +71,8 @@ img { display: block; max-width: 100%; }
   z-index: 4;
   padding: 1rem;
 }
-.arrow { width: 1.15em; height: 1.15em; vertical-align: middle; transition: translate .2s ease; }
-.arrow--up-right { rotate: -45deg; }
-.arrow--up { rotate: -90deg; }
-:is(a, button):is(:hover, :focus-visible) .arrow--up-right { translate: 2px -2px; }
+.arrow { width: 1.15em; height: 1.15em; vertical-align: middle; rotate: -45deg; transition: translate .2s ease; }
+:is(a, button):is(:hover, :focus-visible) .arrow { translate: 2px -2px; }
 .pencil-circle { position: absolute; width: 120%; height: 98%; inset: 1% -10%; pointer-events: none; }
 @media (max-width: 46rem) {
   :root { --page: min(88vw, 33rem); }
@@ -135,6 +133,10 @@ details[open] > summary .plus { rotate: 45deg; }
 .disclosure > summary:is(:hover, :focus-visible) { color: var(--accent); }
 .disclosure > summary:hover .plus { scale: 1.15; }
 html:has(dialog[open]) { overflow: hidden; }
+.following-link .disclosure::details-content { transition: none; }
+.following-link .prize, .following-link .gallery .project-print { animation: none; }
+.following-link .award__drawer,
+.following-link .award__photo > span { transition: none; }
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] { animation: appear .2s ease-out; }
   @keyframes appear { from { opacity: 0; transform: translateY(6px); } }
@@ -142,6 +144,8 @@ html:has(dialog[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+  /* Detail links are positioned when the corresponding drawer is open. */
+  html:has(.project-print:target, .chapter article:target) { scroll-behavior: auto; }
   .gallery .project-print, .about__bio, .contact .email {
     animation: lift 1s linear var(--seek, -1s) both paused;
   }

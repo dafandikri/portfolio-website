@@ -23,10 +23,14 @@ pnpm preview
 
 To test offline play, visit the preview on localhost, let the game worker install, go offline and reload `/climb`. The worker caches the game and its assets. Offline scores stay local.
 
+## Share a detail
+
+Use the chain icon on a project, role, award or the footer game. [Monara](https://www.dafandikri.dev/#projects/monara) opens its demo, [InterBio](https://www.dafandikri.dev/#experience/interbio-2026) opens the 2026 internship and [Best Presentation](https://www.dafandikri.dev/#awards/best-presentation) opens the team credits. The [link helpers](src/links.ts) build these fragments from titles and employer names. Keep published links working when editing those labels.
+
 ## Update the site
 
 - **Content.** Edit [the typed data](src/data/). The build regenerates `public/llms.txt`, `public/sitemap.xml` and the JSON-LD in `index.html`. Run `pnpm generate-llms` to refresh just those files.
-- **Work.** Match each project’s `image` key to [its media](src/components/projectMedia.ts). Cards use a matching `*_landscape.webp` when available, then fall back to the video poster. For a new screen recording, export a silent preview, a full walkthrough and a WebP poster from the preview’s first frame.
+- **Work.** Match each project’s `image` key to [its media](src/components/projectMedia.ts). Cards use a matching `*_landscape.webp` or the preview’s first frame as a WebP poster. Use a silent preview for hover and a full walkthrough for the dialog. Monara plays Praya’s original upload through the YouTube player.
 - **Photos.** Update `public/montage.mp4` and `public/portrait.webp` together. [About](src/components/About.tsx) pairs three Live Photos with silent H.264 clips. Keep each `about-*.webp` and `about-*.mp4` pair in `src/assets/img/` aligned. Only the front photo plays, once per appearance.
 - **Motion.** [Scroll timing](src/scrollMotion.ts) drives the same CSS keyframes in Safari and other browsers. Check that the [tool icons](src/components/Toolbox.tsx) drift at rest, speed up on downward scroll and reverse on upward scroll. With reduced motion enabled, the wave stops and About uses stills.
 - **Audio.** The header speaker controls effects. Tapping a hold or starting a climb enables them unless the visitor muted them. Music has its own toggle and pauses with the game. See [asset credits](docs/ATTRIBUTIONS.md) for the audio files and their sources.

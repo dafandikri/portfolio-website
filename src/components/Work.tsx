@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { projectsData } from '../data/projects'
 import type { Project } from '../data/schema'
+import { projectId } from '../links'
 import { projectCardTitle, projectMedia } from './projectMedia'
 import { ProjectMark } from './Marks'
 import { Arrow, Hold } from './Ink'
@@ -24,7 +25,7 @@ function ProjectPrint({ project, onSelect }: WorkProps & { project: Project }) {
   const [ready, setReady] = useState(false)
 
   function start() {
-    if (media?.kind === 'video' && media.previewSrc && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (media?.kind === 'video' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setPreview(true)
     }
   }
@@ -35,7 +36,7 @@ function ProjectPrint({ project, onSelect }: WorkProps & { project: Project }) {
   }
 
   return (
-    <button className="project-print" type="button" aria-haspopup="dialog" data-art={project.image}
+    <button className="project-print" id={projectId(project)} type="button" aria-haspopup="dialog" data-art={project.image}
       aria-label={`${projectCardTitle(project.title)} — ${project.subtitle}`}
       onPointerEnter={event => { if (event.pointerType === 'mouse') start() }}
       onPointerLeave={stop} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) start() }}

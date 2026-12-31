@@ -82,6 +82,10 @@
   background: linear-gradient(var(--paper), #7ecdfc);
   text-align: center;
 }
+/* The mobile wall and scoreboard stack vertically, even on a cold visit. */
+@media (max-width: 51rem) {
+  #climb:not(:has(.climb)) { min-height: 100svh; }
+}
 #climb:focus { outline: none; }
 
 @media (max-width: 58rem) {

@@ -1,8 +1,8 @@
 import { contact } from '../data/contact'
 
-export function Arrow({ direction = 'up-right' }: { direction?: 'up-right' | 'up' }) {
+export function Arrow() {
   return (
-    <svg className={`arrow arrow--${direction}`} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg className="arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M3 12H21M12 3L21 12L12 21" stroke="currentColor" strokeWidth="2.2" />
     </svg>
   )

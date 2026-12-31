@@ -36,11 +36,16 @@ describe('ProjectDialog', () => {
     expect(screen.getByRole('link', { name: /HD launch film/ })).toHaveAttribute('href', '/bursawatch-launch.mp4')
   })
 
-  it('credits Monara’s demo and links to the author’s actual changes', () => {
-    const { dialog } = openProject('monara_project')
-    expect(dialog.querySelector('video')).toHaveAttribute('src', '/monara-demo.mp4')
-    expect(screen.getByText('Demo by Praya')).toHaveAttribute('href', expect.stringContaining('youtu.be'))
+  it('loads Praya’s original Monara narration on demand and keeps a direct fallback', () => {
+    const { dialog, unmount } = openProject('monara_project')
+    expect(dialog.querySelector('video')).toBeNull()
+    const player = screen.getByTitle('Monara demo narrated by Praya')
+    expect(player).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/NkF_SbO0Zng?playsinline=1&rel=0')
+    expect(player).toHaveAttribute('loading', 'lazy')
+    expect(screen.getByText('Watch on YouTube')).toHaveAttribute('href', 'https://youtu.be/NkF_SbO0Zng')
     expect(screen.getByText('My contributions')).toHaveAttribute('href', expect.stringContaining('author=dafandikri'))
+    unmount()
+    expect(player).not.toBeInTheDocument()
   })
 
   it('uses the full video when there is no alternative and identifies private deployments', () => {

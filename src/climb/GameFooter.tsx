@@ -6,8 +6,9 @@ const Climb = lazy(() => import('./Climb'))
 // trip back up the page doesn't discard the current run or score settings.
 export default function GameFooter() {
   const section = useRef<HTMLElement>(null)
-  const [ready, setReady] = useState(false)
+  const [ready, setReady] = useState(() => location.hash === '#climb')
   useEffect(() => {
+    if (ready) return
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry?.isIntersecting) return
       observer.disconnect()
@@ -15,7 +16,7 @@ export default function GameFooter() {
     }, { rootMargin: '440px' })
     observer.observe(section.current!)
     return () => observer.disconnect()
-  }, [])
+  }, [ready])
 
   return (
     <section id="climb" aria-label="Jakarta Climb" ref={section} tabIndex={-1} onFocus={() => setReady(true)}>

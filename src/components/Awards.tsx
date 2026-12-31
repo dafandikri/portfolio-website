@@ -1,4 +1,5 @@
-import { useId, useState } from 'react'
+import { fragment, type Disclosures } from '../links'
+import CopyLink from './CopyLink'
 import { awardsData, earlierAwards } from '../data/awards'
 import { projectsData } from '../data/projects'
 import type { Award, Project } from '../data/schema'
@@ -23,14 +24,16 @@ function Symbol({ name }: { name: keyof typeof glyphs }) {
     strokeLinejoin="round" className="award-icon" aria-hidden="true"><path d={glyphs[name]} /></svg>
 }
 
-function AwardRecord({ award, onSelect }: { award: Award; onSelect: SelectProject }) {
+type AwardProps = { onSelect: SelectProject; disclosures: Disclosures }
+
+function AwardRecord({ award, onSelect, disclosures }: AwardProps & { award: Award }) {
   const project = projectsData.find(item => item.title === award.projectTitle)
   const { photo, mentor, lesson, issuer, coverage } = award
-  const [expanded, setExpanded] = useState(false)
-  const id = useId()
+  const id = fragment('awards', award.title)
+  const expanded = disclosures.open.includes(id)
   const source = photo && photos[`../assets/img/awards/${photo.asset}.webp`]
   return (
-    <article className="award" data-issuer={issuer.asset} data-expanded={expanded}>
+    <article className="award" id={id} data-issuer={issuer.asset} data-expanded={expanded}>
       {photo && <a className="award__photo" href={source} target="_blank" rel="noreferrer" title="Open full award photo">
         <span><img src={source} loading="lazy" alt={photo.alt} width={photo.width} height={photo.height}
           style={{ objectPosition: `50% ${photo.focusY ?? 60}%` }} /></span>
@@ -49,8 +52,8 @@ function AwardRecord({ award, onSelect }: { award: Award; onSelect: SelectProjec
         </div>
         <p>{award.summary}</p>
         <div className="award__actions">
-          <button type="button" aria-controls={id} aria-expanded={expanded}
-            onClick={() => { setExpanded(!expanded); tap() }}>Details <span className="plus" aria-hidden="true" /></button>
+          <button type="button" aria-controls={id + '-drawer'} aria-expanded={expanded}
+            onClick={() => { disclosures.toggle(id); tap() }}>Details <span className="plus" aria-hidden="true" /></button>
           <a href={award.recapUrl} target="_blank" rel="noreferrer"
             aria-label={`${award.recapLabel} · ${award.recapEvent ?? award.event}`}>
             <Symbol name="result" /> {award.recapLabel} <Arrow />
@@ -59,8 +62,9 @@ function AwardRecord({ award, onSelect }: { award: Award; onSelect: SelectProjec
             aria-label={`View ${projectCardTitle(project.title)}`}>
             <ProjectMark name={project.image} /> {projectCardTitle(project.title)} <Arrow />
           </button>}
+          <CopyLink href={'#' + id} label={award.title} />
         </div>
-        <div className="award__drawer" id={id} inert={!expanded} aria-hidden={!expanded}>
+        <div className="award__drawer" id={id + '-drawer'} inert={!expanded} aria-hidden={!expanded}>
           <div>
             <div className="award__story">
               <h4><Symbol name="team" /> {award.team}{award.teamSize && ` · ${award.teamSize} members`}</h4>
@@ -82,13 +86,13 @@ function AwardRecord({ award, onSelect }: { award: Award; onSelect: SelectProjec
   )
 }
 
-export default function Awards({ onSelect }: { onSelect: SelectProject }) {
+export default function Awards(props: AwardProps) {
   return (
     <section id="awards" className="chapter awards" aria-label="Awards">
       <h2 className="headline">Awards<Hold shape={1} color={2} /></h2>
-      {awardsData.map(award => <AwardRecord key={award.title} award={award} onSelect={onSelect} />)}
+      {awardsData.map(award => <AwardRecord key={award.title} award={award} {...props} />)}
       {earlierAwards.map(award => (
-        <article className="prize" key={award.event}>
+        <article className="prize" key={award.event} id={fragment('awards', award.event)}>
           <Rosette />
           <h3>{award.title}</h3>
           <div><strong>{award.event}</strong> · {award.date}
@@ -97,6 +101,7 @@ export default function Awards({ onSelect }: { onSelect: SelectProject }) {
             </a>)}</div>
           </div>
           <a href={award.coverage.href} target="_blank" rel="noreferrer"><Symbol name="press" />{award.coverage.label} <Arrow /></a>
+          <CopyLink href={'#' + fragment('awards', award.event)} label={award.event} />
         </article>
       ))}
     </section>

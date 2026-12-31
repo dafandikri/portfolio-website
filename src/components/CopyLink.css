@@ -1,0 +1,38 @@
+.copy-link {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+  justify-content: center;
+}
+.copy-link button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  outline-color: var(--ink);
+  transition: background-color .18s, transform .32s var(--spring);
+}
+.copy-link button:is(:hover, :focus-visible) { background: #ffd23c; transform: rotate(-10deg); }
+.copy-link button:active { transform: scale(.92); }
+.copy-link [role="status"] {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + .4rem);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.copy-link [role="status"]:not(:empty) {
+  background: var(--ink);
+  color: var(--paper);
+  padding: .35rem .65rem;
+  border-radius: .5rem;
+  font: 650 .88rem/1.35 var(--body);
+  animation: rise-in .24s var(--ease);
+}
+.project-dialog__bar .copy-link { margin-inline-start: auto; }
+.project-dialog__bar .copy-link [role="status"] { top: calc(100% + .4rem); bottom: auto; }
+.role__body a + .copy-link { margin-inline-start: .7rem; }
+.contact__links .copy-link:last-child [role="status"] { right: 0; }

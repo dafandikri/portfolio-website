@@ -15,7 +15,9 @@ import bursawatchProjectPoster from '../assets/img/bursawatch_project_poster.web
 
 export type ProjectMedia =
   | { kind: 'image'; src: string; alt: string }
-  | { kind: 'video'; src: string; previewSrc?: string; detailSrc?: string; poster?: string; label: string }
+  | { kind: 'video'; src: string; previewSrc: string; detailSrc?: string; poster: string; label: string; youtubeId?: string }
+
+const monaraDemo = 'NkF_SbO0Zng'
 
 /**
  * Media stays separate from portfolio copy so replacing a still with an MP4 or
@@ -33,10 +35,11 @@ const PROJECT_MEDIA: Readonly<Record<string, ProjectMedia>> = {
   },
   monara_project: {
     kind: 'video',
-    src: '/monara-demo.mp4',
+    src: `https://youtu.be/${monaraDemo}`,
+    youtubeId: monaraDemo,
     previewSrc: '/monara-preview.mp4',
     poster: monaraProjectPoster,
-    label: 'Monara product demo showing transaction review and daily budgets',
+    label: 'Monara demo narrated by Praya',
   },
   sira_project: {
     kind: 'video',

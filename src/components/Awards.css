@@ -204,6 +204,7 @@
   .award__actions > :last-child { margin-inline-start: 0; }
   .prize { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1rem; }
   .prize > div, .prize > a { grid-column: 2; }
+  .prize .copy-link { grid-area: 3 / 1; justify-self: center; }
   .prize > a { margin-left: 0; }
   .prize .rosette { align-self: start; grid-row: 1/3; }
 }

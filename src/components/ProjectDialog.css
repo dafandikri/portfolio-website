@@ -39,25 +39,26 @@
 }
 
 .project-dialog h2 {
+  outline: none;
   font: 800 clamp(1.65rem, 5vw, 3.8rem)/.99 var(--display);
   font-variation-settings: 'opsz' 52;
   letter-spacing: -.035em;
   text-wrap: balance;
 }
 
-.project-dialog__bar button {
+.project-dialog__bar > button {
   flex: none;
   color: #ffc310;
   border-radius: 48%;
   outline-color: var(--ink);
   transition: color .18s, transform .38s var(--spring);
 }
-.project-dialog__bar svg { display: block; width: clamp(44px, 5vw, 52px); height: auto; }
-.project-dialog__bar button:is(:hover, :focus-visible) {
+.project-dialog__bar > button svg { display: block; width: clamp(44px, 5vw, 52px); height: auto; }
+.project-dialog__bar > button:is(:hover, :focus-visible) {
   color: var(--red);
   transform: rotate(90deg);
 }
-.project-dialog__bar button:active { transform: rotate(90deg) scale(.9); }
+.project-dialog__bar > button:active { transform: rotate(90deg) scale(.9); }
 
 .project-dialog__sheet { padding: 0 var(--gutter) 1rem; }
 .project-dialog__context {
@@ -70,13 +71,14 @@
   gap: 1rem calc(var(--gutter) * .85);
 }
 .project-dialog__intro > div { max-width: 64ch; }
-.project-dialog__screen :is(video, img) {
+.project-dialog__screen :is(video, img, iframe) {
   display: block;
   width: 100%;
+  border: 0;
   background: var(--ink);
   border-radius: clamp(.6rem, 1.2vw, 1rem);
 }
-.project-dialog__screen video { aspect-ratio: 16 / 9; }
+.project-dialog__screen :is(video, iframe) { aspect-ratio: 16 / 9; }
 .project-dialog__screen figcaption {
   color: var(--muted);
   flex-wrap: wrap;

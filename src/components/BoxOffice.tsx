@@ -26,10 +26,20 @@ function Holds() {
     if (!window.ResizeObserver) return
     let cleanup: (() => void) | undefined
     let cancelled = false
-    void import('./holds/render').then(({ mountHolds }) => {
-      if (!cancelled) cleanup = mountHolds(root)
-    }).catch(() => { /* Keep the montage playable if canvas is unavailable. */ })
-    return () => { cancelled = true; cleanup?.() }
+    function load() {
+      void import('./holds/render').then(({ mountHolds }) => {
+        if (!cancelled) cleanup = mountHolds(root)
+      }).catch(() => { /* Keep the montage playable if canvas is unavailable. */ })
+    }
+    // Give the walkthrough priority when the first view is a shared project.
+    const dialog = document.querySelector('dialog[open]')
+    if (dialog) dialog.addEventListener('close', load, { once: true })
+    else load()
+    return () => {
+      cancelled = true
+      dialog?.removeEventListener('close', load)
+      cleanup?.()
+    }
   }, [])
   return (
     <div className="holds" ref={ref}>

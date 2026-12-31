@@ -36,6 +36,9 @@ certs/
 
 # Stray tooling output; also triggers dev-server page reloads when watched.
 .lavish/
+.serena/
+.impeccable/
+.wrangler/
 
 # Large reference assets — never deployed, never committed.
 reference/

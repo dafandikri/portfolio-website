@@ -376,6 +376,7 @@
 .game-audio button[aria-pressed="false"] { color: #afbedb; }
 .game-audio button:is(:hover,:focus-visible) { background: #33486d; }
 .game-audio button:active { scale: .91; }
+.city__cart[data-running="false"]::after,
 .city__bajaj[data-driving="false"] { animation-play-state: paused; }
 .shout {
   background: #fffbea;

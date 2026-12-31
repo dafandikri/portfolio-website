@@ -52,47 +52,18 @@ const redis: Store = async (player, action) => {
   if (!url || !token || new URL(url).protocol !== 'https:') throw new Error('Scores unavailable')
   const prefix = 'climb:{404}:'
   const args = action.method === 'POST' ? [action.name, action.score] : []
-  const run = async (lua: string, thirdKey: string, ...values: (string | number)[]) => {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(['EVAL', lua, 3, prefix + 'best', prefix + 'names', prefix + thirdKey, ...values]),
-      redirect: 'error',
-      signal: AbortSignal.timeout(3500),
-    })
-    if (!response.ok) throw new Error('Scores unavailable')
-    return (await response.json()).result
-  }
-  const snapshot = await run(script, 'rate:' + player, action.method, player, ...args)
-  if (process.env.VERCEL_ENV === 'production' && action.method === 'GET') {
-    // One rollout only. The server chooses the previously verified name/score
-    // pair from storage. No request parameter can select an entry to remove.
-    const [rows] = result.parse(snapshot)
-    const target = rows.find(([name, score]) => createHash('sha256').update(name + ':' + score).digest('hex')
-      === '77e3e7d99d5a0a706d4ad8135c91d7777a7250dfbed14b010da0368709ffbfaf')
-    if (target) {
-      const migrated = await run(`
-        local board, names, legacy = KEYS[1], KEYS[2], KEYS[3]
-        redis.call('PERSIST', board)
-        redis.call('PERSIST', names)
-        if redis.call('TTL', board) ~= -1 or redis.call('TTL', names) ~= -1 then return 0 end
-        local match
-        for _, id in ipairs(redis.call('ZRANGEBYSCORE', board, ARGV[2], ARGV[2])) do
-          if redis.call('HGET', names, id) == ARGV[1] then
-            if match then return 0 end
-            match = id
-          end
-        end
-        if not match or not redis.call('ZSCORE', legacy, match) then return 0 end
-        redis.call('ZREM', board, match)
-        redis.call('HDEL', names, match)
-        redis.call('DEL', legacy)
-        return 1
-      `, 'expiry', target[0], target[1])
-      if (migrated === 1) return run(script, 'rate:' + player, 'GET', player)
-    }
-  }
-  return snapshot
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify([
+      'EVAL', script, 3, prefix + 'best', prefix + 'names', prefix + 'rate:' + player,
+      action.method, player, ...args,
+    ]),
+    redirect: 'error',
+    signal: AbortSignal.timeout(3500),
+  })
+  if (!response.ok) throw new Error('Scores unavailable')
+  return (await response.json()).result
 }
 
 const maxBytes = 512

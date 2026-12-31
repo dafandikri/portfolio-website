@@ -22,15 +22,10 @@ and [Tim Verberne’s falling rocks](https://freesound.org/people/Tim_Verberne/s
 
 ## Monara
 
-[Praya’s product demo](https://youtu.be/NkF_SbO0Zng) is linked from the
-[Monara repository](https://github.com/ZoeMohamed/Monara). The project
-dialog plays the 41-second edit with the instrumental isolated from
-Erdafa’s Hackvidia 11.0 presentation mixes. The gallery preview is silent.
-The poster and preview use Praya’s recording.
-
-The presentation credits adapted piano samples from Alexander Holm’s
-[Salamander Grand Piano v3](https://sfzinstruments.github.io/pianos/salamander/),
-licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+The project dialog plays [Praya’s original narrated demo](https://youtu.be/NkF_SbO0Zng)
+from [the team’s FinTechathon submission](https://github.com/ZoeMohamed/Monara#fintechathon-2026-submission).
+The site hosts the poster and silent gallery preview from Praya’s recording.
+The privacy-enhanced YouTube player loads in the Monara dialog. Playback starts when a visitor presses play.
 
 ## Technology marks
 

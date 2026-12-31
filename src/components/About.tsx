@@ -6,6 +6,8 @@ import { resumeUrl } from '../data/contact'
 import Organization from './Organization'
 import { timeline } from '../data/timeline'
 import type { Project } from '../data/schema'
+import { fragment, type Disclosures } from '../links'
+import CopyLink from './CopyLink'
 import { Arrow, Hold, ProfileLinks } from './Ink'
 import RoleArt from './RoleArt'
 import Toolbox from './Toolbox'
@@ -78,7 +80,7 @@ function PaperPlane() {
   )
 }
 
-function Experience() {
+function Experience({ open, toggle }: Disclosures) {
   const [selected, setSelected] = useState(timeline[0]!.id)
   return (
     <section id="experience" className="chapter roles" aria-label="Experience">
@@ -93,12 +95,19 @@ function Experience() {
       </div>
       <div>
         {timeline.map((entry) => {
+          const label = entry.org + ' ' + entry.id.slice(0, 4)
+          const id = fragment('experience', label)
           return (
-            <article key={entry.id} onPointerEnter={event => {
+            <article key={entry.id} id={id} onPointerEnter={event => {
               if (event.pointerType === 'mouse') setSelected(entry.id)
             }} onFocus={() => setSelected(entry.id)}>
-              <details className="disclosure role">
-                <summary onClick={() => { setSelected(entry.id); tap() }}>
+              <details className="disclosure role" open={open.includes(id)}>
+                <summary onClick={event => {
+                  event.preventDefault()
+                  setSelected(entry.id)
+                  toggle(id)
+                  tap()
+                }}>
                   <Organization name={entry.logo} />
                   <span><strong>{entry.org}</strong>{entry.role}</span>
                   <time>{entry.date.replace(' - ', ' – ').replace(/([A-Za-z]{3})[a-z]+ (?=\d)/g, '$1 ')}</time>
@@ -108,6 +117,7 @@ function Experience() {
                   <RoleArt id={entry.id} />
                   <p>{entry.description}</p>
                   {entry.company && <a href={entry.company.href} target="_blank" rel="noreferrer">{entry.company.linkName ?? entry.company.name} <Arrow /></a>}
+                  <CopyLink href={'#' + id} label={label} />
                 </div>
               </details>
             </article>
@@ -120,7 +130,7 @@ function Experience() {
 
 type SelectProject = (project: Project) => void
 
-export default function About({ onSelect }: { onSelect: SelectProject }) {
+export default function About({ onSelect, disclosures }: { onSelect: SelectProject; disclosures: Disclosures }) {
   return (
     <>
       <section className="chapter about" id="about" aria-label="About">
@@ -144,8 +154,8 @@ export default function About({ onSelect }: { onSelect: SelectProject }) {
           </div>
         </div>
       </section>
-      <Experience />
-      <Awards onSelect={onSelect} />
+      <Experience {...disclosures} />
+      <Awards onSelect={onSelect} disclosures={disclosures} />
       <section id="skills" className="chapter" aria-label="Skills and tools">
         <h2 className="headline">Skills &amp; tools<Hold shape={6} color={3} /></h2>
         <Toolbox />
@@ -203,6 +213,7 @@ export function Contact() {
               <path fillRule="evenodd" d="M4 4h5V2h4v2h4V2h4v2h5v4h2v5h2v8h-6v-2h-3v-3H9v3H6v2H0v-8h2V8h2ZM8 7v3H5v2h3v3h2v-3h3v-2h-3V7Zm10 4v3h3v-3zm4-4v3h3V7z" />
             </svg>Play
           </a>
+          <CopyLink href="#climb" label="Jakarta Climb" />
         </div>
       </div>
       <GameFooter />

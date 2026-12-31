@@ -11,7 +11,8 @@ export default defineConfig({
       input: ['index.html', '404.html'],
       output: { manualChunks: { react: ['react', 'react-dom/client'] } },
     },
-    assetsInlineLimit: 2048,
+    // Let larger, below-the-fold logos use native lazy loading and caching.
+    assetsInlineLimit: 1536,
     chunkSizeWarningLimit: 700,
   },
 })

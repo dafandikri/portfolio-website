@@ -77,7 +77,6 @@
   align-items: center;
   transition: color .2s;
 }
-.profile-links .arrow { width: 1em; }
 .profile-links a:is(:hover, :focus-visible) { color: var(--accent); }
 .film {
   position: relative;
